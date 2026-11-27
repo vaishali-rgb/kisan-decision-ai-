@@ -7,10 +7,22 @@
  * Based on empirical NSO 77th Round SAS & NABCONS 2022 Post-Harvest Loss data.
  */
 
+export interface DataSourceInfo {
+  sourceName: string;
+  sourceType: 'AGMARKNET_HISTORICAL_BENCHMARK' | 'FARMGATE_SURVEY_SAMPLE' | 'FPO_LOGISTICS_MODEL' | 'WDRA_REGISTRY_MODEL';
+  isLiveFeed: false; // Explicitly never claim sample data is live
+  statusLabel: string;
+  statusLabelHi: string;
+  statusLabelGu: string;
+  referenceDate: string;
+  notes: string;
+}
+
 export interface ExpenseItem {
   id: string;
   name: string;
   nameHi: string;
+  nameGu?: string;
   amount: number; // in Rupees
   rateDescription?: string;
   category: 'freight' | 'market_fee' | 'handling' | 'deduction' | 'storage_finance';
@@ -30,12 +42,14 @@ export interface ChannelCalculationInput {
   paymentSettlementDays: number; // 0 = same day, 1 = T+1, etc.
   isFpoPooled?: boolean;
   fpoMemberSavings?: number;
+  dataSource?: DataSourceInfo;
 }
 
 export interface ChannelResult {
   channelId: string;
   channelName: string;
   channelNameHi: string;
+  channelNameGu?: string;
   channelType: 'local_trader' | 'mandi_direct' | 'fpo_pooled' | 'wdra_warehouse';
   grossRealization: number;
   acceptedQuantityQuintals: number;
@@ -46,11 +60,14 @@ export interface ChannelResult {
   paymentSettlementDays: number;
   paymentSettlementLabel: string;
   paymentSettlementLabelHi: string;
+  paymentSettlementLabelGu?: string;
   isViableUnderDeadline: boolean;
   status: 'RECOMMENDED' | 'FEASIBLE_BASELINE' | 'REJECTED_DEADLINE' | 'REJECTED_FINANCIAL_LOSS' | 'STORAGE_ALTERNATIVE';
   statusReason: string;
   statusReasonHi: string;
+  statusReasonGu?: string;
   expenses: ExpenseItem[];
+  dataSource?: DataSourceInfo;
 }
 
 export interface StorageBreakEvenInput {
@@ -92,7 +109,8 @@ export function calculateChannelRealization(
   channelNameHi: string,
   channelType: 'local_trader' | 'mandi_direct' | 'fpo_pooled' | 'wdra_warehouse',
   input: ChannelCalculationInput,
-  farmerMaxPaymentDays: number
+  farmerMaxPaymentDays: number,
+  channelNameGu?: string
 ): ChannelResult {
   const {
     harvestQuantityQuintals,
@@ -105,6 +123,7 @@ export function calculateChannelRealization(
     commissionFarmerPercent = 0,
     assayingWeighingFeeTotal = 0,
     paymentSettlementDays,
+    dataSource,
   } = input;
 
   // Calculate accepted quantity after physical transit shrinkage / assay refraction
@@ -122,6 +141,7 @@ export function calculateChannelRealization(
       id: 'freight',
       name: 'Transportation & Freight',
       nameHi: 'गाड़ी भाड़ा (परिवहन)',
+      nameGu: 'વાહન ભાડું (પરિવહન)',
       amount: Math.round(freightCostTotal),
       rateDescription: input.isFpoPooled ? 'Shared FPO mini-truck' : 'Dedicated vehicle hire',
       category: 'freight',
@@ -133,6 +153,7 @@ export function calculateChannelRealization(
       id: 'handling',
       name: 'Loading & Unloading Hamali',
       nameHi: 'हमाली व उतराई खर्च',
+      nameGu: 'હમાલી અને ઉતરાઈ ખર્ચ',
       amount: Math.round(loadingUnloadingCost),
       category: 'handling',
     });
@@ -144,6 +165,7 @@ export function calculateChannelRealization(
       id: 'mandi_cess',
       name: `Mandi Cess (${mandiCessPercent}%)`,
       nameHi: `मंडी शुल्क (${mandiCessPercent}%)`,
+      nameGu: `મંડી સેસ / શુલ્ક (${mandiCessPercent}%)`,
       amount: cessAmount,
       category: 'market_fee',
     });
@@ -155,6 +177,7 @@ export function calculateChannelRealization(
       id: 'commission',
       name: `Agent Commission (${commissionFarmerPercent}%)`,
       nameHi: `कमीशन / दलाली (${commissionFarmerPercent}%)`,
+      nameGu: `દલાલી / કમિશન (${commissionFarmerPercent}%)`,
       amount: commAmount,
       category: 'market_fee',
     });
@@ -165,6 +188,7 @@ export function calculateChannelRealization(
       id: 'weighing',
       name: 'Weighbridge & Assaying',
       nameHi: 'तुलाई व गुणवत्ता जांच',
+      nameGu: 'તોલાઈ અને ગુણવત્તા ચકાસણી',
       amount: Math.round(assayingWeighingFeeTotal),
       category: 'handling',
     });
@@ -178,6 +202,7 @@ export function calculateChannelRealization(
       id: 'shrinkage',
       name: `Physical Shrinkage / Refraction (${shrinkagePercent}%)`,
       nameHi: `वजन घट / सूख (${shrinkagePercent}%)`,
+      nameGu: `વજન ઘટ / સુકવણી (${shrinkagePercent}%)`,
       amount: lossValue,
       rateDescription: `${(harvestQuantityQuintals - acceptedQuantityQuintals).toFixed(2)} quintals`,
       category: 'deduction',
@@ -199,23 +224,28 @@ export function calculateChannelRealization(
   let status: ChannelResult['status'] = 'FEASIBLE_BASELINE';
   let statusReason = '';
   let statusReasonHi = '';
+  let statusReasonGu = '';
 
   if (channelType === 'local_trader') {
     status = 'FEASIBLE_BASELINE';
     statusReason = 'Immediate same-day cash baseline at farmgate. Trader absorbs all transit and handling.';
     statusReasonHi = 'खेत पर तुरंत नकद भुगतान का आधार। गाड़ी और मंडी का कोई खर्च नहीं।';
+    statusReasonGu = 'ખેતર પર જ તાત્કાલિક રોકડ ચૂકવણી. વાહન કે મંડીનો કોઈ ખર્ચ નહીં.';
   } else if (!isViableUnderDeadline) {
     status = 'REJECTED_DEADLINE';
     statusReason = `Payment takes ${paymentSettlementDays} day(s), but you strictly need cash in ${farmerMaxPaymentDays} day(s). Higher nominal price cannot offset urgent liquidity distress.`;
     statusReasonHi = `भुगतान में ${paymentSettlementDays} दिन लगेंगे, जबकि आपको ${farmerMaxPaymentDays} दिन में नकद चाहिए। देर से मिलने वाला पैसा आपकी ज़रूरत पूरी नहीं कर सकता।`;
+    statusReasonGu = `ચૂકવણીમાં ${paymentSettlementDays} દિવસ થશે, જ્યારે તમારે ${farmerMaxPaymentDays} દિવસમાં રોકડ જોઈએ છે. મોડા મળતા નાણાં તમારી જરૂરિયાત પૂરી નહીં કરી શકે.`;
   } else if (varianceVsBaseline < 0) {
     status = 'REJECTED_FINANCIAL_LOSS';
     statusReason = `Despite a higher quoted price, transport and market deductions cause a net loss of ₹${Math.abs(varianceVsBaseline).toLocaleString('en-IN')} compared to selling locally.`;
     statusReasonHi = `मंडी का भाव ऊंचा दिखने के बावजूद भाड़ा और खर्च कटने के बाद खेत पर बेचने से ₹${Math.abs(varianceVsBaseline).toLocaleString('en-IN')} का नुकसान है।`;
+    statusReasonGu = `મંડીનો ભાવ ઊંચો હોવા છતાં ભાડું અને ખર્ચ કપાતા સ્થાનિક વેચવા કરતાં ₹${Math.abs(varianceVsBaseline).toLocaleString('gu-IN')} ની ખોટ જાય છે.`;
   } else {
     status = 'RECOMMENDED';
     statusReason = `Verified net gain of +₹${varianceVsBaseline.toLocaleString('en-IN')} after all expenses, settling within your cash deadline.`;
     statusReasonHi = `सारे खर्च काटने के बाद भी +₹${varianceVsBaseline.toLocaleString('en-IN')} का पक्का मुनाफा और पैसा समय पर सुरक्षित।`;
+    statusReasonGu = `બધા ખર્ચ બાદ કર્યા પછી પણ +₹${varianceVsBaseline.toLocaleString('gu-IN')} નો ચોખ્ખો વધારાનો નફો અને નાણાં સમયસર.`;
   }
 
   const paymentSettlementLabel =
@@ -232,10 +262,18 @@ export function calculateChannelRealization(
       ? 'अगले दिन (T+1 बैंक खाता)'
       : `${paymentSettlementDays} दिन में भुगतान`;
 
+  const paymentSettlementLabelGu =
+    paymentSettlementDays === 0
+      ? 'આજે જ (તાત્કાલિક રોકડ)'
+      : paymentSettlementDays === 1
+      ? 'આવતીકાલે (T+1 બેંક ખાતામાં)'
+      : `${paymentSettlementDays} દિવસમાં ચૂકવણી`;
+
   return {
     channelId,
     channelName,
     channelNameHi,
+    channelNameGu: channelNameGu || channelName,
     channelType,
     grossRealization,
     acceptedQuantityQuintals,
@@ -246,11 +284,14 @@ export function calculateChannelRealization(
     paymentSettlementDays,
     paymentSettlementLabel,
     paymentSettlementLabelHi,
+    paymentSettlementLabelGu,
     isViableUnderDeadline,
     status,
     statusReason,
     statusReasonHi,
+    statusReasonGu,
     expenses,
+    dataSource,
   };
 }
 

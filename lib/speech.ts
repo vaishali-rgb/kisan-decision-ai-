@@ -148,7 +148,7 @@ export class VoiceController {
   }
 
   /**
-   * Speak back in natural Hindi or Indian English voice
+   * Speak back in natural Gujarati, Hindi or Indian English voice
    */
   public speak(
     text: string,
@@ -158,9 +158,10 @@ export class VoiceController {
   ) {
     if (typeof window === 'undefined' || !window.speechSynthesis) return;
 
-    // Detect if text contains Devanagari Hindi characters
-    const hasDevanagari = /[\u0900-\u097F]/.test(text);
-    const targetLang = hasDevanagari ? 'hi-IN' : (lang || 'en-IN');
+    // Detect script from text
+    const hasGujarati = /[\u0A80-\u0AFF]/.test(text) || lang.startsWith('gu');
+    const hasDevanagari = /[\u0900-\u097F]/.test(text) || lang.startsWith('hi');
+    const targetLang = hasGujarati ? 'gu-IN' : hasDevanagari ? 'hi-IN' : (lang || 'en-IN');
 
     // Chrome resume workaround
     try {
@@ -178,11 +179,30 @@ export class VoiceController {
     utterance.rate = 0.95;
     utterance.pitch = 1.0;
 
-    // Pick best matching voice
+    // Pick best matching voice from available system voices
     const availableVoices = this.voices.length > 0 ? this.voices : window.speechSynthesis.getVoices();
     let matchingVoice: SpeechSynthesisVoice | undefined;
 
-    if (hasDevanagari) {
+    if (hasGujarati) {
+      // 1. Look for native Gujarati voice
+      matchingVoice = availableVoices.find(
+        (v) =>
+          v.lang.toLowerCase().includes('gu') ||
+          v.name.toLowerCase().includes('gujarati') ||
+          v.name.toLowerCase().includes('dhwani') ||
+          v.name.toLowerCase().includes('niranjan')
+      );
+      // 2. If OS has no Gujarati TTS, fall back to Hindi voice (phonetically compatible)
+      if (!matchingVoice) {
+        matchingVoice = availableVoices.find(
+          (v) =>
+            v.lang.toLowerCase().includes('hi') ||
+            v.name.toLowerCase().includes('hindi') ||
+            v.name.toLowerCase().includes('kalpana') ||
+            v.name.toLowerCase().includes('hemant')
+        );
+      }
+    } else if (hasDevanagari) {
       // Look for Hindi voice
       matchingVoice = availableVoices.find(
         (v) =>

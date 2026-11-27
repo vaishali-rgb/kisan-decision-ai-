@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { extractFarmerIntentOffline, generateVoiceNarration, generateVoiceNarrationEn } from '@/lib/agent-brain';
+import {
+  extractFarmerIntentOffline,
+  generateVoiceNarration,
+  generateVoiceNarrationEn,
+  generateVoiceNarrationGu,
+} from '@/lib/agent-brain';
 import { CROP_MARKET_DATABASE, createDynamicCropProfile, identifyCropFromTranscript } from '@/lib/mandi-data';
 import {
   calculateChannelRealization,
@@ -7,7 +12,7 @@ import {
   ChannelResult,
   StorageBreakEvenResult,
 } from '@/lib/math-engine';
-import { FarmerHarvestState } from '@/lib/agent-state';
+import { FarmerHarvestState, A2UIMessage, A2UIComponentNode } from '@/lib/agent-state';
 
 export async function POST(req: NextRequest) {
   try {
@@ -28,10 +33,10 @@ export async function POST(req: NextRequest) {
           messages: [
             {
               role: 'system',
-              content: `You are an Indian agricultural voice assistant extracting structured harvest parameters from Hindi, English, or mixed farmer speech.
+              content: `You are an Indian agricultural voice assistant extracting structured harvest parameters from Hindi, Gujarati, English, or mixed farmer speech.
 Output valid JSON only with keys:
-- cropName: name of the crop in English or Hindi (e.g. "banana", "okra", "wheat", "tomato", "onion", "potato", etc.) or null
-- cropKey: normalized lowercase single-word key (e.g. "banana", "okra", "wheat") or null
+- cropName: name of the crop in English, Hindi, or Gujarati (e.g. "banana", "okra", "wheat", "strawberry", "tomato", "onion", "potato", etc.) or null
+- cropKey: normalized lowercase single-word key (e.g. "banana", "okra", "wheat", "strawberry") or null
 - quantityQuintals: number or null
 - localOfferPerQuintal: number or null
 - cashDeadlineDays: number (0 for today, 1 for tomorrow, 2 for 2 days, etc.) or null`,
@@ -81,7 +86,7 @@ Output valid JSON only with keys:
       cropProfile = CROP_MARKET_DATABASE[previousState.cropKey] || createDynamicCropProfile(previousState.cropName || previousState.cropKey);
     } else {
       // Default fallback if transcript has no crop mentioned
-      cropProfile = CROP_MARKET_DATABASE.banana; // Or default crop
+      cropProfile = CROP_MARKET_DATABASE.banana;
     }
 
     const quantity = extraction.quantityQuintals ?? previousState?.quantityQuintals ?? 10;
@@ -95,6 +100,7 @@ Output valid JSON only with keys:
       cropKey: cropProfile.cropKey,
       cropName: cropProfile.nameEn,
       cropNameHi: cropProfile.nameHi,
+      cropNameGu: cropProfile.nameGu || cropProfile.nameEn,
       quantityQuintals: quantity,
       localOfferPerQuintal: localOffer,
       cashDeadlineDays: cashDeadlineDays,
@@ -110,6 +116,12 @@ Output valid JSON only with keys:
           : cashDeadlineDays === 1
           ? 'कल तक (T+1)'
           : `${cashDeadlineDays} दिन में चलेगा`,
+      cashDeadlineLabelGu:
+        cashDeadlineDays === 0
+          ? 'આજે જ (તાત્કાલિક જરૂર)'
+          : cashDeadlineDays === 1
+          ? 'આવતીકાલે (T+1)'
+          : `${cashDeadlineDays} દિવસમાં ચાલશે`,
       district: 'Navsari / Surat Corridor',
       rawTranscript: transcript,
     };
@@ -133,8 +145,19 @@ Output valid JSON only with keys:
           freightCostTotal: 0,
           loadingUnloadingCost: 0,
           paymentSettlementDays: 0,
+          dataSource: {
+            sourceName: 'Farmgate Village Survey Benchmark',
+            sourceType: 'FARMGATE_SURVEY_SAMPLE',
+            isLiveFeed: false,
+            statusLabel: 'Sample Baseline (Not Live Feed)',
+            statusLabelHi: 'खेत सर्वेक्षण नमूना (लाइव फीड नहीं)',
+            statusLabelGu: 'ગામ મોડેલ સર્વે (લાઇવ ફીડ નથી)',
+            referenceDate: 'Nov 2026 Model Benchmark',
+            notes: 'Calculated baseline cash price offered by village aggregators in South Gujarat corridor.',
+          },
         },
-        farmerState.cashDeadlineDays
+        farmerState.cashDeadlineDays,
+        'ગામનો સ્થાનિક વેપારી (ખેતરે)'
       )
     );
 
@@ -157,8 +180,19 @@ Output valid JSON only with keys:
             loadingUnloadingCost: Math.round(mandi.handlingCostPerQuintal * farmerState.quantityQuintals),
             mandiCessPercent: mandi.mandiCessPercent,
             paymentSettlementDays: mandi.settlementDays,
+            dataSource: {
+              sourceName: 'Agmarknet APMC Modal Benchmark (Govt. of India)',
+              sourceType: 'AGMARKNET_HISTORICAL_BENCHMARK',
+              isLiveFeed: false,
+              statusLabel: 'Benchmark Model (Not Live Feed)',
+              statusLabelHi: 'एगमार्कनेट बेंचमार्क मॉडल (लाइव नहीं)',
+              statusLabelGu: 'એગમાર્કનેટ મોડેલ ભાવ (લાઇવ નથી)',
+              referenceDate: 'Nov 2026 APMC Model Data',
+              notes: 'Illustrative modal auction price and transport freight quotes for South Gujarat APMCs.',
+            },
           },
-          farmerState.cashDeadlineDays
+          farmerState.cashDeadlineDays,
+          `${mandi.mandiNameGu || mandi.mandiNameHi} (પોતાનું વાહન)`
         )
       );
 
@@ -183,8 +217,19 @@ Output valid JSON only with keys:
               mandiCessPercent: mandi.mandiCessPercent,
               paymentSettlementDays: mandi.settlementDays,
               isFpoPooled: true,
+              dataSource: {
+                sourceName: 'FPO Collective Logistics & Freight Model',
+                sourceType: 'FPO_LOGISTICS_MODEL',
+                isLiveFeed: false,
+                statusLabel: 'FPO Pooling Model (Shared)',
+                statusLabelHi: 'सामूहिक परिवहन मॉडल (अनुमानित)',
+                statusLabelGu: 'સહકારી વાહન વ્યવસ્થા (અંદાજિત)',
+                referenceDate: 'Nov 2026 FPO Schedule',
+                notes: 'Shared mini-truck logistics pooling savings when 3+ farmers consolidate produce.',
+              },
             },
-            farmerState.cashDeadlineDays
+            farmerState.cashDeadlineDays,
+            `${mandi.mandiNameGu || mandi.mandiNameHi} (FPO સહકારી વાહન)`
           )
         );
       }
@@ -215,9 +260,10 @@ Output valid JSON only with keys:
       });
     }
 
-    // 5. Generate Natural Narration (Hindi + English)
+    // 5. Generate Natural Narration (Gujarati, Hindi + English)
     const recommended = channelResults.find((c) => c.status === 'RECOMMENDED');
     const deadlineViolated = channelResults.find((c) => c.status === 'REJECTED_DEADLINE');
+
     const voiceNarrationHi = generateVoiceNarration(
       recommended?.channelNameHi || 'खेत पर लोकल व्यापारी',
       recommended?.varianceVsBaseline || 0,
@@ -234,7 +280,80 @@ Output valid JSON only with keys:
       storageBreakEven?.breakEvenFuturePricePerQuintal
     );
 
-    const voiceNarration = lang === 'en' ? voiceNarrationEn : voiceNarrationHi;
+    const voiceNarrationGu = generateVoiceNarrationGu(
+      recommended?.channelNameGu || recommended?.channelNameHi || 'ગામનો સ્થાનિક વેપારી (ખેતરે)',
+      recommended?.varianceVsBaseline || 0,
+      deadlineViolated?.channelNameGu || deadlineViolated?.channelNameHi,
+      Boolean(storageBreakEven),
+      storageBreakEven?.breakEvenFuturePricePerQuintal
+    );
+
+    const voiceNarration =
+      lang === 'gu' ? voiceNarrationGu : lang === 'en' ? voiceNarrationEn : voiceNarrationHi;
+
+    // 6. Formal Google A2UI Declarative Protocol Message Stream
+    const a2uiComponents: A2UIComponentNode[] = [
+      {
+        id: 'node-harvest-summary',
+        component: 'HarvestSummaryCard',
+        properties: { farmerState, activeLanguage: lang },
+      },
+      {
+        id: 'node-agent-narration',
+        component: 'AgentDialogueBubble',
+        properties: {
+          speechText: voiceNarration,
+          isSpeaking: false,
+        },
+      },
+      {
+        id: 'node-selling-channels',
+        component: 'SellingChannelDeck',
+        properties: {
+          channels: channelResults,
+          hasStorageOption: Boolean(storageBreakEven),
+          activeLanguage: lang,
+        },
+      },
+      {
+        id: 'node-voice-controls',
+        component: 'VoiceControlBar',
+        properties: {
+          isListening: false,
+          hasActiveHarvest: true,
+        },
+      },
+    ];
+
+    const a2uiMessages: A2UIMessage[] = [
+      {
+        version: '1.0',
+        createSurface: {
+          surfaceId: 'kisan-main-surface',
+          catalogId: 'kisan-farmer-catalog-v1',
+        },
+      },
+      {
+        version: '1.0',
+        updateComponents: {
+          surfaceId: 'kisan-main-surface',
+          components: a2uiComponents,
+        },
+      },
+      {
+        version: '1.0',
+        updateDataModel: {
+          surfaceId: 'kisan-main-surface',
+          dataModel: {
+            farmerState,
+            channelResults,
+            storageBreakEven,
+            voiceNarration,
+            activeLanguage: lang,
+          },
+        },
+      },
+    ];
 
     return NextResponse.json({
       success: true,
@@ -245,6 +364,8 @@ Output valid JSON only with keys:
       voiceNarration,
       voiceNarrationHi,
       voiceNarrationEn,
+      voiceNarrationGu,
+      a2uiMessages,
     });
   } catch (error: any) {
     console.error('API Error in /api/agent:', error);

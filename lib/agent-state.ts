@@ -22,29 +22,69 @@ export interface FarmerHarvestState {
   cropKey: string;
   cropName: string;
   cropNameHi: string;
+  cropNameGu?: string;
   quantityQuintals: number;
   localOfferPerQuintal: number;
   cashDeadlineDays: number; // 0 = today, 1 = tomorrow, 2 = 2 days, etc.
   cashDeadlineLabel: string;
   cashDeadlineLabelHi: string;
+  cashDeadlineLabelGu?: string;
   district: string;
   rawTranscript?: string; // What the farmer actually spoke
 }
 
 /**
- * A2UI Component Catalog Definitions
+ * Official Google A2UI (Agent-to-User Interface) Protocol Types
+ * Spec: Declarative, streaming component updates bound to an agreed catalog.
  */
 export type A2UIComponentType =
   | 'WelcomeBanner'
   | 'VoicePulseIndicator'
   | 'HarvestSummaryCard'
   | 'AgentDialogueBubble'
+  | 'DataSourceTrustBadge'
   | 'MissingParamQuickChips'
   | 'ThinkingProgress'
   | 'SellingChannelDeck'
   | 'DeductionBreakdownSheet'
   | 'StorageBreakEvenCard'
   | 'VoiceControlBar';
+
+export interface A2UIComponentNode {
+  id: string;
+  component: A2UIComponentType;
+  properties: Record<string, any>;
+  children?: string[];
+}
+
+export interface A2UICreateSurfaceMessage {
+  version: '1.0';
+  createSurface: {
+    surfaceId: string;
+    catalogId: string;
+  };
+}
+
+export interface A2UIUpdateComponentsMessage {
+  version: '1.0';
+  updateComponents: {
+    surfaceId: string;
+    components: A2UIComponentNode[];
+  };
+}
+
+export interface A2UIUpdateDataModelMessage {
+  version: '1.0';
+  updateDataModel: {
+    surfaceId: string;
+    dataModel: Record<string, any>;
+  };
+}
+
+export type A2UIMessage =
+  | A2UICreateSurfaceMessage
+  | A2UIUpdateComponentsMessage
+  | A2UIUpdateDataModelMessage;
 
 export interface A2UIComponent {
   id: string;

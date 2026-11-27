@@ -16,6 +16,7 @@ export interface CropMarketProfile {
   nearbyMandis: {
     mandiName: string;
     mandiNameHi: string;
+    mandiNameGu?: string;
     distanceKm: number;
     modalPricePerQuintal: number;
     transitShrinkagePercent: number;
@@ -28,6 +29,7 @@ export interface CropMarketProfile {
   wdraWarehouseOption?: {
     warehouseName: string;
     warehouseNameHi: string;
+    warehouseNameGu?: string;
     monthlyRentPerQuintal: number;
     shrinkagePercent60Days: number;
     handlingAssaying: number;
@@ -51,6 +53,7 @@ export const CROP_MARKET_DATABASE: Record<string, CropMarketProfile> = {
       {
         mandiName: 'Surat Premium Fruit Yard',
         mandiNameHi: 'सूरत फल मंडी',
+        mandiNameGu: 'સુરત ફ્રુટ માર્કેટ',
         distanceKm: 38,
         modalPricePerQuintal: 16800,
         transitShrinkagePercent: 1.5,
@@ -63,6 +66,7 @@ export const CROP_MARKET_DATABASE: Record<string, CropMarketProfile> = {
       {
         mandiName: 'Navsari Market Yard',
         mandiNameHi: 'नवसारी फल यार्ड',
+        mandiNameGu: 'નવસારી માર્કેટ યાર્ડ',
         distanceKm: 18,
         modalPricePerQuintal: 15900,
         transitShrinkagePercent: 1.0,
@@ -89,6 +93,8 @@ export const CROP_MARKET_DATABASE: Record<string, CropMarketProfile> = {
       'केलों',
       'केळ',
       'કેળા',
+      'કેળ',
+      'બનાના',
       'बनना',
       'बनाना',
     ],
@@ -99,6 +105,7 @@ export const CROP_MARKET_DATABASE: Record<string, CropMarketProfile> = {
       {
         mandiName: 'Surat Wholesale Fruit Yard',
         mandiNameHi: 'सूरत थोक फल मंडी',
+        mandiNameGu: 'સુરત જથ્થાબંધ ફળ બજાર',
         distanceKm: 38,
         modalPricePerQuintal: 1720,
         transitShrinkagePercent: 1.0,
@@ -111,6 +118,7 @@ export const CROP_MARKET_DATABASE: Record<string, CropMarketProfile> = {
       {
         mandiName: 'Navsari Fruit Market',
         mandiNameHi: 'नवसारी फल मंडी',
+        mandiNameGu: 'નવસારી ફળ બજાર',
         distanceKm: 18,
         modalPricePerQuintal: 1650,
         transitShrinkagePercent: 0.5,
@@ -139,6 +147,7 @@ export const CROP_MARKET_DATABASE: Record<string, CropMarketProfile> = {
       'ओकरा',
       'लेडीफिंगर',
       'ભીંડા',
+      'ભીંડી',
     ],
     isPerishable: true,
     perishabilityDays: 1, // Rapid respiration; must clear in 24-36 hours
@@ -147,6 +156,7 @@ export const CROP_MARKET_DATABASE: Record<string, CropMarketProfile> = {
       {
         mandiName: 'Surat APMC Mandi',
         mandiNameHi: 'सूरत एपीएमसी मंडी',
+        mandiNameGu: 'સુરત એપીએમસી માર્કેટ',
         distanceKm: 42,
         modalPricePerQuintal: 2720,
         transitShrinkagePercent: 0,
@@ -159,6 +169,7 @@ export const CROP_MARKET_DATABASE: Record<string, CropMarketProfile> = {
       {
         mandiName: 'Navsari Vegetable Market',
         mandiNameHi: 'नवसारी सब्ज़ी मंडी',
+        mandiNameGu: 'નવસારી શાકભાજી માર્કેટ',
         distanceKm: 18,
         modalPricePerQuintal: 2840,
         transitShrinkagePercent: 0,
@@ -197,6 +208,7 @@ export const CROP_MARKET_DATABASE: Record<string, CropMarketProfile> = {
       {
         mandiName: 'Bardoli Grain APMC',
         mandiNameHi: 'बारडोली अनाज मंडी',
+        mandiNameGu: 'બારડોલી અનાજ માર્કેટ',
         distanceKm: 28,
         modalPricePerQuintal: 2700,
         transitShrinkagePercent: 1.0, // Assaying and refraction loss
@@ -209,6 +221,7 @@ export const CROP_MARKET_DATABASE: Record<string, CropMarketProfile> = {
       {
         mandiName: 'Surat Central APMC',
         mandiNameHi: 'सूरत मुख्य एपीएमसी',
+        mandiNameGu: 'સુરત સેન્ટ્રલ એપીએમસી',
         distanceKm: 55,
         modalPricePerQuintal: 2780,
         transitShrinkagePercent: 1.2,
@@ -222,6 +235,7 @@ export const CROP_MARKET_DATABASE: Record<string, CropMarketProfile> = {
     wdraWarehouseOption: {
       warehouseName: 'Navsari WDRA Registered Grain Godown',
       warehouseNameHi: 'नवसारी डब्ल्यूडीआरए अनाज भंडार',
+      warehouseNameGu: 'નવસારી WDRA માન્ય અનાજ ગોડાઉન',
       monthlyRentPerQuintal: 15,
       shrinkagePercent60Days: 2.0,
       handlingAssaying: 450,
@@ -492,42 +506,42 @@ export function createDynamicCropProfile(cropName: string, estimatedLocalPrice?:
 }
 
 /**
- * Match crop key from user voice transcript
+ * Match crop key from user voice transcript (English, Hindi, and Gujarati)
  */
 export function identifyCropFromTranscript(text: string): CropMarketProfile | null {
   const normalized = text.toLowerCase();
 
   // 1. Direct alias matching across database (Okra, Wheat, Banana, Strawberry, Onion, Tomato, etc.)
   for (const crop of Object.values(CROP_MARKET_DATABASE)) {
-    if (crop.hindiAliases.some((alias) => normalized.includes(alias))) {
+    if (crop.hindiAliases.some((alias) => normalized.includes(alias.toLowerCase()))) {
       return crop;
     }
   }
 
-  // 2. Pattern A: "[number] quintals of [CROP]" (e.g. "20 Quintels of strawberry", "50 kg of mango")
+  // 2. Pattern A: "[number] quintals of [CROP]" (e.g. "20 Quintels of strawberry", "50 kg of mango", "10 ક્વિન્ટલ ઘઉં")
   const ofCropMatch = normalized.match(
-    /(?:\d+(?:\.\d+)?)\s*(?:quintals?|quintels?|qtl|q|kuintals?|क्विंटल|क्विन्टल|kg|kilo|किलो|tons?|टन|बोरी|bags)\s*(?:of\s+|की\s+|का\s+)?([a-z\u0900-\u097F]+)/i
+    /(?:\d+(?:\.\d+)?)\s*(?:quintals?|quintels?|qtl|q|kuintals?|क्विंटल|क्विन्टल|ક્વિન્ટલ|ક્વિન્વિન્ટલ|kg|kilo|કિલો|किलो|tons?|टन|ટન|બોરી|ગુણી|बोरी|bags)\s*(?:of\s+|की\s+|का\s+|નો\s+|ની\s+|નું\s+)?([a-z\u0900-\u097F\u0A80-\u0AFF]+)/i
   );
   if (ofCropMatch && ofCropMatch[1]) {
     const candidate = ofCropMatch[1].trim();
-    if (!['today', 'cash', 'money', 'urgent', 'rate', 'price', 'aaj', 'kal', 'available'].includes(candidate)) {
+    if (!['today', 'cash', 'money', 'urgent', 'rate', 'price', 'aaj', 'kal', 'available', 'આજે', 'કાલે', 'પૈસા', 'ભાવ'].includes(candidate)) {
       return CROP_MARKET_DATABASE[candidate] || createDynamicCropProfile(candidate);
     }
   }
 
-  // 3. Pattern B: "[CROP] [number] quintals" (e.g. "strawberry 20 quintals")
+  // 3. Pattern B: "[CROP] [number] quintals" (e.g. "strawberry 20 quintals", "કેળા 15 ક્વિન્ટલ")
   const cropBeforeQtyMatch = normalized.match(
-    /([a-z\u0900-\u097F]+)\s+(?:\d+(?:\.\d+)?)\s*(?:quintals?|quintels?|qtl|q|kuintals?|क्विंटल|क्विन्टल|kg|kilo|किलो|tons?|टन|बोरी|bags)/i
+    /([a-z\u0900-\u097F\u0A80-\u0AFF]+)\s+(?:\d+(?:\.\d+)?)\s*(?:quintals?|quintels?|qtl|q|kuintals?|क्विंटल|क्विन्टल|ક્વિન્ટલ|kg|kilo|કિલો|किलो|tons?|टन|બોરી|bags)/i
   );
   if (cropBeforeQtyMatch && cropBeforeQtyMatch[1]) {
     const candidate = cropBeforeQtyMatch[1].trim();
-    if (!['i', 'have', 'mere', 'paas', 'total', 'selling', 'rate', 'about'].includes(candidate)) {
+    if (!['i', 'have', 'mere', 'paas', 'total', 'selling', 'rate', 'about', 'મારી', 'પાસે', 'કુલ'].includes(candidate)) {
       return CROP_MARKET_DATABASE[candidate] || createDynamicCropProfile(candidate);
     }
   }
 
   // 4. Pattern C: "I have [CROP]" (e.g. "i have strawberry", "selling strawberry")
-  const englishCropMatch = normalized.match(/(?:i have|selling|harvest of|about|rate for|price of)\s+(?:a\s+|some\s+)?([a-z\u0900-\u097F]+)/i);
+  const englishCropMatch = normalized.match(/(?:i have|selling|harvest of|about|rate for|price of)\s+(?:a\s+|some\s+)?([a-z\u0900-\u097F\u0A80-\u0AFF]+)/i);
   if (englishCropMatch && englishCropMatch[1]) {
     const candidate = englishCropMatch[1].trim();
     if (!['quintal', 'quintals', 'quintel', 'quintels', 'today', 'cash', 'money', 'urgent'].includes(candidate)) {
@@ -544,8 +558,17 @@ export function identifyCropFromTranscript(text: string): CropMarketProfile | nu
     }
   }
 
-  // 6. Token-based fallback: filter out common English & Hindi stopwords
-  const words = normalized.replace(/[^\w\s\u0900-\u097F]/g, ' ').split(/\s+/).filter(Boolean);
+  // 6. Pattern E: "મારી પાસે [CROP] છે" (Gujarati)
+  const gujaratiCropMatch = normalized.match(/(?:મારી પાસે|અમારી પાસે|મારો પાક|પાક)\s+([\u0A80-\u0AFF]+)/);
+  if (gujaratiCropMatch && gujaratiCropMatch[1]) {
+    const candidate = gujaratiCropMatch[1].trim();
+    if (!['ક્વિન્ટલ', 'આજે', 'કાલે', 'પૈસા', 'રૂપિયા', 'ભાવ'].includes(candidate)) {
+      return CROP_MARKET_DATABASE[candidate] || createDynamicCropProfile(candidate);
+    }
+  }
+
+  // 7. Token-based fallback: filter out common English, Hindi & Gujarati stopwords
+  const words = normalized.replace(/[^\w\s\u0900-\u097F\u0A80-\u0AFF]/g, ' ').split(/\s+/).filter(Boolean);
   const STOP_WORDS = new Set([
     'i', 'have', 'my', 'we', 'our', 'he', 'she', 'they', 'a', 'an', 'the',
     'is', 'are', 'was', 'were', 'am', 'and', 'or', 'of', 'in', 'on', 'at', 'to', 'for',
@@ -555,6 +578,7 @@ export function identifyCropFromTranscript(text: string): CropMarketProfile | nu
     'mere', 'paas', 'hai', 'hain', 'ka', 'ki', 'ke', 'ko', 'se', 'mein', 'par',
     'aaj', 'kal', 'parso', 'paisa', 'paise', 'rupay', 'rupaye', 'batao', 'chahiye',
     'de', 'raha', 'rahe', 'kya', 'kitna', 'kitne', 'ek', 'do', 'teen', 'char', 'paanch',
+    'મારી', 'પાસે', 'છે', 'અમારી', 'આજે', 'કાલે', 'પૈસા', 'રૂપિયા', 'ભાવ', 'જોઈએ', 'વેચવું', 'સ્થાનિક', 'વેપારી', 'આપે', 'માર્કેટ', 'મંડી', 'વાહન', 'ભાડું', 'બજાર', 'ક્વિન્ટલ', 'કિલો', 'ટન', 'બોરી', 'ગુણી'
   ]);
 
   for (const word of words) {

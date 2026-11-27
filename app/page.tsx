@@ -7,7 +7,7 @@ import { AgentSurface } from '@/components/AgentSurface';
 import { Sprout } from 'lucide-react';
 
 export default function Home() {
-  const [speechLang, setSpeechLang] = useState<'hi-IN' | 'en-IN'>('hi-IN');
+  const [speechLang, setSpeechLang] = useState<'gu-IN' | 'hi-IN' | 'en-IN'>('hi-IN');
   const [surfaceState, setSurfaceState] = useState<A2UISurfaceState>({
     surfaceId: 'kisan-main-surface',
     phase: 'WELCOME',
@@ -48,6 +48,8 @@ export default function Home() {
       transcript: queryText,
     }));
 
+    const currentLangCode = speechLang === 'gu-IN' ? 'gu' : speechLang === 'en-IN' ? 'en' : 'hi';
+
     try {
       const res = await fetch('/api/agent', {
         method: 'POST',
@@ -55,7 +57,7 @@ export default function Home() {
         body: JSON.stringify({
           transcript: queryText,
           previousState: surfaceState.farmerState,
-          lang: speechLang === 'en-IN' ? 'en' : 'hi',
+          lang: currentLangCode,
         }),
       });
 
@@ -64,6 +66,7 @@ export default function Home() {
         setSurfaceState((prev) => ({
           ...prev,
           phase: 'RESULTS',
+          activeLanguage: currentLangCode,
           transcript: queryText,
           farmerState: {
             ...data.farmerState,
@@ -88,10 +91,16 @@ export default function Home() {
       }
     } catch (err: any) {
       console.error('Error contacting agent:', err);
+      const fallbackMsg =
+        currentLangCode === 'gu'
+          ? 'ક્ષમા કરશો, અવાજ સમજવામાં સમસ્યા આવી. કૃપા કરીને ફરીથી બોલો.'
+          : currentLangCode === 'en'
+          ? 'Sorry, could not understand your voice. Please speak again.'
+          : 'क्षमा करें, आवाज़ समझने में समस्या हुई। कृपया दोबारा बोलें।';
       setSurfaceState((prev) => ({
         ...prev,
         phase: 'WELCOME',
-        agentSpeechText: 'क्षमा करें, आवाज़ समझने में समस्या हुई। कृपया दोबारा बोलें।',
+        agentSpeechText: fallbackMsg,
       }));
     }
   };
@@ -167,15 +176,22 @@ export default function Home() {
     voiceControllerRef.current?.stopSpeaking();
     voiceControllerRef.current?.stopListening();
     activeTranscriptRef.current = '';
+    const resetLangCode = speechLang === 'gu-IN' ? 'gu' : speechLang === 'en-IN' ? 'en' : 'hi';
+    const defaultGreeting =
+      resetLangCode === 'gu'
+        ? 'નમસ્તે ખેડૂત મિત્ર! તમારી પાક વિશે બોલીને જણાવો—જેમ કે તમારી પાસે કેટલો માલ છે અને સ્થાનિક વેપારી શું ભાવ આપે છે?'
+        : resetLangCode === 'en'
+        ? 'Namaste Kisan brother! Speak and tell us about your harvest—such as which crop you have and what price your local trader is offering.'
+        : 'नमस्ते किसान भाई! अपनी फसल के बारे में बोलकर बताएं—जैसे आपके पास कितनी फसल है और लोकल व्यापारी क्या भाव दे रहा है?';
+
     setSurfaceState({
       surfaceId: 'kisan-main-surface',
       phase: 'WELCOME',
-      activeLanguage: speechLang === 'hi-IN' ? 'hi' : 'en',
+      activeLanguage: resetLangCode,
       isListening: false,
       isSpeaking: false,
       transcript: '',
-      agentSpeechText:
-        'नमस्ते किसान भाई! अपनी फसल के बारे में बोलकर बताएं—जैसे आपके पास कितनी फसल है और लोकल व्यापारी क्या भाव दे रहा है?',
+      agentSpeechText: defaultGreeting,
       farmerState: null,
       channelResults: null,
       storageBreakEven: null,
@@ -201,8 +217,28 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Language Selection Toggle */}
-        <div className="flex items-center bg-slate-100 p-1 rounded-full border border-slate-200">
+        {/* 3-Way Multilingual Selector (Gujarati, Hindi, English) */}
+        <div className="flex items-center bg-slate-100 p-1 rounded-full border border-slate-200 gap-0.5">
+          <button
+            onClick={() => {
+              setSpeechLang('gu-IN');
+              if (surfaceState.phase === 'WELCOME') {
+                setSurfaceState((p) => ({
+                  ...p,
+                  activeLanguage: 'gu',
+                  agentSpeechText:
+                    'નમસ્તે ખેડૂત મિત્ર! તમારી પાક વિશે બોલીને જણાવો—જેમ કે તમારી પાસે કેટલો માલ છે અને સ્થાનિક વેપારી શું ભાવ આપે છે?',
+                }));
+              }
+            }}
+            className={`text-xs font-bold px-3 py-1 rounded-full transition-all ${
+              speechLang === 'gu-IN'
+                ? 'bg-emerald-700 text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            ગુજરાતી
+          </button>
           <button
             onClick={() => {
               setSpeechLang('hi-IN');

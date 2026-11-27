@@ -229,4 +229,139 @@ if (
   process.exit(1);
 }
 
-console.log('🎉 ALL ENGINE VERIFICATIONS PASSED SUCCESSFULLY!');
+// TEST 4: Gujarati Voice Speech NLU Extraction
+console.log('--- TEST 4: Gujarati Voice Speech NLU Extraction ---');
+const transcriptGu = 'મારી પાસે 15 ક્વિન્ટલ કેળા છે સ્થાનિક વેપારી 1400 આપે છે આજે જ પૈસા જોઈએ';
+const extractedGu = extractFarmerIntentOffline(transcriptGu);
+console.log('Gujarati Extraction:', {
+  crop: extractedGu.detectedCropName,
+  cropKey: extractedGu.detectedCropKey,
+  qty: extractedGu.quantityQuintals,
+  price: extractedGu.localOfferPerQuintal,
+  deadlineDays: extractedGu.cashDeadlineDays,
+});
+
+if (
+  extractedGu.detectedCropKey === 'banana' &&
+  extractedGu.quantityQuintals === 15 &&
+  extractedGu.localOfferPerQuintal === 1400 &&
+  extractedGu.cashDeadlineDays === 0
+) {
+  console.log('✅ Gujarati Voice Recognition & Extraction: 100% PASSED\n');
+} else {
+  console.error('❌ Gujarati extraction failed:', extractedGu);
+  process.exit(1);
+}
+
+// TEST 5: Boundary Case — Equal Price Farmgate vs Mandi (Must reject due to freight/hamali)
+console.log('--- TEST 5: Boundary Case (Equal Price: Mandi = Farmgate) ---');
+const equalPriceRoute = calculateChannelRealization(
+  'mandi_equal_price',
+  'Nearby Mandi (Equal Price)',
+  'पास की मंडी (समान भाव)',
+  'mandi_direct',
+  {
+    cropName: 'Banana',
+    harvestQuantityQuintals: 10,
+    offeredPricePerQuintal: 1400, // Same as farmgate!
+    localOfferBaselinePerQuintal: 1400,
+    shrinkagePercent: 1.0,
+    freightCostTotal: 800,
+    loadingUnloadingCost: 300,
+    mandiCessPercent: 1.0,
+    paymentSettlementDays: 0,
+  },
+  0,
+  'નજીકની મંડી (સરખો ભાવ)'
+);
+
+console.log(
+  'Equal Price Net: ₹' + equalPriceRoute.netRealization,
+  '| Variance vs Farmgate: ₹' + equalPriceRoute.varianceVsBaseline,
+  '| Status:',
+  equalPriceRoute.status
+);
+
+if (equalPriceRoute.status === 'REJECTED_FINANCIAL_LOSS' && equalPriceRoute.varianceVsBaseline < 0) {
+  console.log('✅ Equal Price Boundary Rule: PASSED (Correctly rejected due to freight loss)\n');
+} else {
+  console.error('❌ Equal price boundary failed');
+  process.exit(1);
+}
+
+// TEST 6: Strict Cash Deadline Hard Rejection Gate
+console.log('--- TEST 6: Strict Cash Deadline Hard Rejection Gate ---');
+const highPriceDelayedRoute = calculateChannelRealization(
+  'high_price_delayed',
+  'Distant Super Mandi (High Price, T+2 Payment)',
+  'दूर की मंडी (उच्च भाव, 2 दिन में भुगतान)',
+  'mandi_direct',
+  {
+    cropName: 'Okra',
+    harvestQuantityQuintals: 10,
+    offeredPricePerQuintal: 4000, // Very high price vs 2500 farmgate
+    localOfferBaselinePerQuintal: 2500,
+    shrinkagePercent: 0,
+    freightCostTotal: 1000,
+    loadingUnloadingCost: 200,
+    paymentSettlementDays: 2, // T+2
+  },
+  0 // Farmer needs cash today (day 0)
+);
+
+console.log(
+  'High Price Delayed Status:',
+  highPriceDelayedRoute.status,
+  '| Reason:',
+  highPriceDelayedRoute.statusReasonHi
+);
+
+if (highPriceDelayedRoute.status === 'REJECTED_DEADLINE') {
+  console.log('✅ Strict Deadline Gate: PASSED (Liquidity distress strictly blocks delayed payment)\n');
+} else {
+  console.error('❌ Deadline gate failed to reject');
+  process.exit(1);
+}
+
+// TEST 7: Data Provenance & Trust Audit Metadata
+console.log('--- TEST 7: Data Provenance & Audit Metadata ---');
+const auditedRoute = calculateChannelRealization(
+  'mandi_audited',
+  'Surat APMC Mandi',
+  'सूरत एपीएमसी मंडी',
+  'mandi_direct',
+  {
+    cropName: 'Banana',
+    harvestQuantityQuintals: 10,
+    offeredPricePerQuintal: 1720,
+    localOfferBaselinePerQuintal: 1400,
+    shrinkagePercent: 0.5,
+    freightCostTotal: 600,
+    loadingUnloadingCost: 200,
+    paymentSettlementDays: 0,
+    dataSource: {
+      sourceName: 'Agmarknet APMC Modal Benchmark (Govt. of India)',
+      sourceType: 'AGMARKNET_HISTORICAL_BENCHMARK',
+      isLiveFeed: false,
+      statusLabel: 'Benchmark Model (Not Live Feed)',
+      statusLabelHi: 'एगमार्कनेट बेंचमार्क मॉडल (लाइव नहीं)',
+      statusLabelGu: 'એગમાર્કનેટ મોડેલ ભાવ (લાઇવ નથી)',
+      referenceDate: 'Nov 2026 APMC Model Data',
+      notes: 'Calibrated APMC modal benchmark rates.',
+    },
+  },
+  0
+);
+
+if (
+  auditedRoute.dataSource &&
+  auditedRoute.dataSource.isLiveFeed === false &&
+  auditedRoute.dataSource.sourceType === 'AGMARKNET_HISTORICAL_BENCHMARK'
+) {
+  console.log('✅ Data Provenance & Trust Audit: PASSED (Verified sample/benchmark disclosure)\n');
+} else {
+  console.error('❌ Data provenance verification failed');
+  process.exit(1);
+}
+
+console.log('🎉 ALL 8 ENGINE AND BOUNDARY VERIFICATIONS PASSED SUCCESSFULLY!');
