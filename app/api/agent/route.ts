@@ -1,0 +1,226 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { extractFarmerIntentOffline, generateVoiceNarration } from '@/lib/agent-brain';
+import { CROP_MARKET_DATABASE } from '@/lib/mandi-data';
+import {
+  calculateChannelRealization,
+  calculateStorageBreakEven,
+  ChannelResult,
+  StorageBreakEvenResult,
+} from '@/lib/math-engine';
+import { FarmerHarvestState } from '@/lib/agent-state';
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { transcript = '', previousState = null, action = 'analyze' } = body;
+
+    // 1. Natural Language Extraction (offline first, with Groq optional upgrade)
+    let extraction = extractFarmerIntentOffline(transcript, previousState);
+
+    // If GROQ_API_KEY is configured in the environment, try using Groq for deeper understanding
+    if (process.env.GROQ_API_KEY && transcript.trim().length > 10) {
+      try {
+        const Groq = (await import('groq-sdk')).default;
+        const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+        const completion = await groq.chat.completions.create({
+          model: 'llama-3.3-70b-versatile',
+          response_format: { type: 'json_object' },
+          messages: [
+            {
+              role: 'system',
+              content: `You are an Indian agricultural voice assistant extracting structured data from Hindi/English farmer speech.
+Output valid JSON only with keys:
+- cropKey: one of ["okra", "wheat", "tomato", "arhar", "cotton"] or null
+- quantityQuintals: number or null
+- localOfferPerQuintal: number or null
+- cashDeadlineDays: number (0 for today, 1 for tomorrow, 2 for 2 days, etc.) or null`,
+            },
+            {
+              role: 'user',
+              content: transcript,
+            },
+          ],
+          temperature: 0.1,
+        });
+
+        const groqParsed = JSON.parse(completion.choices[0]?.message?.content || '{}');
+        if (groqParsed.cropKey && CROP_MARKET_DATABASE[groqParsed.cropKey]) {
+          const crop = CROP_MARKET_DATABASE[groqParsed.cropKey];
+          extraction.detectedCropKey = crop.cropKey;
+          extraction.detectedCropName = crop.nameEn;
+          extraction.detectedCropNameHi = crop.nameHi;
+        }
+        if (typeof groqParsed.quantityQuintals === 'number') {
+          extraction.quantityQuintals = groqParsed.quantityQuintals;
+        }
+        if (typeof groqParsed.localOfferPerQuintal === 'number') {
+          extraction.localOfferPerQuintal = groqParsed.localOfferPerQuintal;
+        }
+        if (typeof groqParsed.cashDeadlineDays === 'number') {
+          extraction.cashDeadlineDays = groqParsed.cashDeadlineDays;
+        }
+      } catch (groqErr) {
+        console.warn('Groq API call skipped, using local offline NLU engine:', groqErr);
+      }
+    }
+
+    // 2. Synthesize Active State
+    const activeCropKey = extraction.detectedCropKey || previousState?.cropKey || 'okra';
+    const cropProfile = CROP_MARKET_DATABASE[activeCropKey] || CROP_MARKET_DATABASE.okra;
+    const quantity = extraction.quantityQuintals ?? previousState?.quantityQuintals ?? 6;
+    const localOffer =
+      extraction.localOfferPerQuintal ??
+      previousState?.localOfferPerQuintal ??
+      cropProfile.typicalLocalTraderOffer;
+    const cashDeadlineDays = extraction.cashDeadlineDays ?? previousState?.cashDeadlineDays ?? 0;
+
+    const farmerState: FarmerHarvestState = {
+      cropKey: cropProfile.cropKey,
+      cropName: cropProfile.nameEn,
+      cropNameHi: cropProfile.nameHi,
+      quantityQuintals: quantity,
+      localOfferPerQuintal: localOffer,
+      cashDeadlineDays: cashDeadlineDays,
+      cashDeadlineLabel:
+        cashDeadlineDays === 0
+          ? 'Today (Immediate Cash)'
+          : cashDeadlineDays === 1
+          ? 'Tomorrow (T+1)'
+          : `${cashDeadlineDays} Days`,
+      cashDeadlineLabelHi:
+        cashDeadlineDays === 0
+          ? 'आज ही (अति आवश्यक)'
+          : cashDeadlineDays === 1
+          ? 'कल तक (T+1)'
+          : `${cashDeadlineDays} दिन में चलेगा`,
+      district: 'Navsari / Surat Corridor',
+    };
+
+    // 3. Deterministic Decision Engine (Math Execution)
+    const channelResults: ChannelResult[] = [];
+
+    // Channel 1: Farmgate Local Trader (Baseline)
+    channelResults.push(
+      calculateChannelRealization(
+        'local_trader',
+        'Local Village Trader (Farmgate)',
+        'गांव का लोकल व्यापारी (खेत पर)',
+        'local_trader',
+        {
+          cropName: farmerState.cropName,
+          harvestQuantityQuintals: farmerState.quantityQuintals,
+          offeredPricePerQuintal: farmerState.localOfferPerQuintal,
+          localOfferBaselinePerQuintal: farmerState.localOfferPerQuintal,
+          shrinkagePercent: 0,
+          freightCostTotal: 0,
+          loadingUnloadingCost: 0,
+          paymentSettlementDays: 0,
+        },
+        farmerState.cashDeadlineDays
+      )
+    );
+
+    // Channels from Nearby Mandis
+    cropProfile.nearbyMandis.forEach((mandi, idx) => {
+      // Option A: Solo / Individual Trip
+      channelResults.push(
+        calculateChannelRealization(
+          `mandi_solo_${idx}`,
+          `${mandi.mandiName} (Solo Vehicle)`,
+          `${mandi.mandiNameHi} (खुद की गाड़ी)`,
+          'mandi_direct',
+          {
+            cropName: farmerState.cropName,
+            harvestQuantityQuintals: farmerState.quantityQuintals,
+            offeredPricePerQuintal: mandi.modalPricePerQuintal,
+            localOfferBaselinePerQuintal: farmerState.localOfferPerQuintal,
+            shrinkagePercent: mandi.transitShrinkagePercent,
+            freightCostTotal: mandi.soloDedicatedFreight,
+            loadingUnloadingCost: Math.round(mandi.handlingCostPerQuintal * farmerState.quantityQuintals),
+            mandiCessPercent: mandi.mandiCessPercent,
+            paymentSettlementDays: mandi.settlementDays,
+          },
+          farmerState.cashDeadlineDays
+        )
+      );
+
+      // Option B: FPO Pooled Logistics (when available)
+      if (mandi.pooledFpoFreight < mandi.soloDedicatedFreight) {
+        channelResults.push(
+          calculateChannelRealization(
+            `mandi_fpo_${idx}`,
+            `${mandi.mandiName} (FPO Shared Logistics)`,
+            `${mandi.mandiNameHi} (एफपीओ सामूहिक गाड़ी)`,
+            'fpo_pooled',
+            {
+              cropName: farmerState.cropName,
+              harvestQuantityQuintals: farmerState.quantityQuintals,
+              offeredPricePerQuintal: mandi.modalPricePerQuintal,
+              localOfferBaselinePerQuintal: farmerState.localOfferPerQuintal,
+              shrinkagePercent: mandi.transitShrinkagePercent,
+              freightCostTotal: mandi.pooledFpoFreight,
+              loadingUnloadingCost: Math.round(
+                mandi.handlingCostPerQuintal * farmerState.quantityQuintals
+              ),
+              mandiCessPercent: mandi.mandiCessPercent,
+              paymentSettlementDays: mandi.settlementDays,
+              isFpoPooled: true,
+            },
+            farmerState.cashDeadlineDays
+          )
+        );
+      }
+    });
+
+    // Sort channels so RECOMMENDED is top, followed by BASELINE, then others
+    channelResults.sort((a, b) => {
+      const score = (st: ChannelResult['status']) =>
+        st === 'RECOMMENDED' ? 3 : st === 'FEASIBLE_BASELINE' ? 2 : 1;
+      return score(b.status) - score(a.status);
+    });
+
+    // 4. Storage Break-Even Calculation (for dry grains / eligible crops)
+    let storageBreakEven: StorageBreakEvenResult | null = null;
+    if (cropProfile.wdraWarehouseOption?.isEligible) {
+      const opt = cropProfile.wdraWarehouseOption;
+      storageBreakEven = calculateStorageBreakEven({
+        quantityQuintals: farmerState.quantityQuintals,
+        currentNetFarmgatePrice: farmerState.localOfferPerQuintal,
+        holdingDays: 60,
+        monthlyRentPerQuintal: opt.monthlyRentPerQuintal,
+        shrinkagePercent: opt.shrinkagePercent60Days,
+        twoWayFreightTotal: opt.twoWayFreight,
+        handlingAssayingTotal: opt.handlingAssaying,
+        insuranceTotal: opt.insurance,
+        eNwrPledgeLoanLtvPercent: 70,
+        annualLoanInterestRatePercent: 9.0,
+      });
+    }
+
+    // 5. Generate Natural Hindi Narration
+    const recommended = channelResults.find((c) => c.status === 'RECOMMENDED');
+    const deadlineViolated = channelResults.find((c) => c.status === 'REJECTED_DEADLINE');
+    const voiceNarration = generateVoiceNarration(
+      recommended?.channelNameHi || 'खेत पर लोकल व्यापारी',
+      recommended?.varianceVsBaseline || 0,
+      deadlineViolated?.channelNameHi,
+      Boolean(storageBreakEven),
+      storageBreakEven?.breakEvenFuturePricePerQuintal
+    );
+
+    return NextResponse.json({
+      success: true,
+      extraction,
+      farmerState,
+      channelResults,
+      storageBreakEven,
+      voiceNarration,
+    });
+  } catch (error: any) {
+    console.error('API Error in /api/agent:', error);
+    return NextResponse.json(
+      { success: false, error: error.message || 'Internal error' },
+      { status: 500 }
+    );
+  }
+}

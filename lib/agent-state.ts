@@ -1,0 +1,79 @@
+/**
+ * Google A2UI (Agent-to-User Interface) Specification & Reactive State Machine
+ * 
+ * CORE CONTRACT: The agent controls the UI surface via declarative component messages.
+ * The farmer NEVER navigates. The agent materializes components dynamically.
+ */
+
+import { ChannelResult, StorageBreakEvenResult } from './math-engine';
+
+export type LanguageCode = 'hi' | 'en' | 'gu';
+
+export type ConversationPhase =
+  | 'WELCOME'         // Big accessible microphone + friendly Indian greeting
+  | 'LISTENING'       // Actively capturing audio stream with live transcript preview
+  | 'EXTRACTED'       // Live harvest badge visible; confirming or clarifying missing fields
+  | 'THINKING'        // Agent orchestrates: fetching mandi rates, applying math engine
+  | 'RESULTS'         // Agent dynamically renders channel comparison cards with voice narration
+  | 'EXPLANATION'     // Rupee-by-rupee deduction breakdown for transparency
+  | 'STORAGE_BREAKEVEN'; // Deep-dive into WDRA pledge loan and 60-day holding math
+
+export interface FarmerHarvestState {
+  cropKey: string;
+  cropName: string;
+  cropNameHi: string;
+  quantityQuintals: number;
+  localOfferPerQuintal: number;
+  cashDeadlineDays: number; // 0 = today, 1 = tomorrow, 2 = 2 days, etc.
+  cashDeadlineLabel: string;
+  cashDeadlineLabelHi: string;
+  district: string;
+}
+
+/**
+ * A2UI Component Catalog Definitions
+ */
+export type A2UIComponentType =
+  | 'WelcomeBanner'
+  | 'VoicePulseIndicator'
+  | 'HarvestSummaryCard'
+  | 'AgentDialogueBubble'
+  | 'MissingParamQuickChips'
+  | 'ThinkingProgress'
+  | 'SellingChannelDeck'
+  | 'DeductionBreakdownSheet'
+  | 'StorageBreakEvenCard'
+  | 'VoiceControlBar';
+
+export interface A2UIComponent {
+  id: string;
+  type: A2UIComponentType;
+  props: Record<string, any>;
+}
+
+export interface A2UISurfaceState {
+  surfaceId: string;
+  phase: ConversationPhase;
+  activeLanguage: LanguageCode;
+  isListening: boolean;
+  isSpeaking: boolean;
+  transcript: string;
+  agentSpeechText: string;
+  farmerState: FarmerHarvestState | null;
+  channelResults: ChannelResult[] | null;
+  storageBreakEven: StorageBreakEvenResult | null;
+  activeExplanationChannelId?: string;
+  components: A2UIComponent[];
+}
+
+export const INITIAL_HARVEST_STATE: FarmerHarvestState = {
+  cropKey: 'okra',
+  cropName: 'Okra (Ladyfinger)',
+  cropNameHi: 'भिंडी',
+  quantityQuintals: 6,
+  localOfferPerQuintal: 2550,
+  cashDeadlineDays: 0, // Today
+  cashDeadlineLabel: 'Today (Immediate Need)',
+  cashDeadlineLabelHi: 'आज ही चाहिए (अति आवश्यक)',
+  district: 'Navsari / Surat Corridor',
+};
