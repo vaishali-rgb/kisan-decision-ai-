@@ -85,11 +85,11 @@ Output valid JSON only with keys:
     } else if (previousState?.cropKey) {
       cropProfile = CROP_MARKET_DATABASE[previousState.cropKey] || createDynamicCropProfile(previousState.cropName || previousState.cropKey);
     } else {
-      // Default fallback if transcript has no crop mentioned
-      cropProfile = CROP_MARKET_DATABASE.banana;
+      // Default fallback if transcript has no crop mentioned (Round 2 Primary Case: Okra)
+      cropProfile = CROP_MARKET_DATABASE.okra;
     }
 
-    const quantity = extraction.quantityQuintals ?? previousState?.quantityQuintals ?? 10;
+    const quantity = extraction.quantityQuintals ?? previousState?.quantityQuintals ?? (cropProfile.cropKey === 'okra' ? 6 : 10);
     const localOffer =
       extraction.localOfferPerQuintal ??
       previousState?.localOfferPerQuintal ??

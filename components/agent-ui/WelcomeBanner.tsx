@@ -17,23 +17,23 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({
   activeLanguage = 'hi',
 }) => {
   const samplePromptsGu = [
-    'મારી પાસે 20 ક્વિન્ટલ કેળા છે, સ્થાનિક વેપારી 1400 આપે છે, આજે જ પૈસા જોઈએ',
     'મારી પાસે 6 ક્વિન્ટલ ભીંડા છે, સ્થાનિક વેપારી 2550 આપે છે, આજે જ પૈસા જોઈએ',
     '10 ક્વિન્ટલ ઘઉં વેચવા છે, ગામમાં 2500 નો ભાવ મળે છે',
+    'મારી પાસે 20 ક્વિન્ટલ કેળા છે, સ્થાનિક વેપારી 1400 આપે છે',
     'મારી પાસે 20 ક્વિન્ટલ બટાકા છે, ક્યાં વેચવાથી વધુ નફો થશે?',
   ];
 
   const samplePromptsHi = [
-    'मेरे पास 20 क्विंटल केला है, लोकल व्यापारी 1400 दे रहा है, पैसा आज ही चाहिए',
     'मेरे पास 6 क्विंटल भिंडी है, लोकल व्यापारी 2550 दे रहा है, पैसा आज ही चाहिए',
     '10 क्विंटल गेहूं बेचना है, गांव में 2500 का भाव मिल रहा है',
+    'मेरे पास 20 क्विंटल केला है, लोकल व्यापारी 1400 दे रहा है',
     'मेरे पास 20 क्विंटल आलू है, कहां बेचने से सबसे ज्यादा फायदा होगा?',
   ];
 
   const samplePromptsEn = [
-    'I have 20 quintals of banana, local trader is offering 1400, need cash today',
     'I have 6 quintals of okra, local offer is 2550, need cash today',
     'I want to sell 10 quintals of wheat, village price is 2500',
+    'I have 20 quintals of banana, local trader is offering 1400',
     'I have 20 quintals of strawberry, where should I sell?',
   ];
 

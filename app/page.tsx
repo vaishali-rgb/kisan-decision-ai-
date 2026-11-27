@@ -63,6 +63,10 @@ export default function Home() {
 
       const data = await res.json();
       if (data.success) {
+        // Extract declarative A2UI Component Nodes from the agent's A2UI protocol message stream
+        const updateComponentsMsg = data.a2uiMessages?.find((m: any) => 'updateComponents' in m);
+        const a2uiNodes = updateComponentsMsg?.updateComponents?.components || [];
+
         setSurfaceState((prev) => ({
           ...prev,
           phase: 'RESULTS',
@@ -75,6 +79,7 @@ export default function Home() {
           channelResults: data.channelResults,
           storageBreakEven: data.storageBreakEven,
           agentSpeechText: data.voiceNarration,
+          components: a2uiNodes,
         }));
 
         // Automatically narrate agent recommendation

@@ -246,9 +246,9 @@ export function calculateChannelRealization(
     statusReasonGu = `મંડીનો ભાવ ઊંચો હોવા છતાં ભાડું અને ખર્ચ કપાતા સ્થાનિક વેચવા કરતાં ₹${Math.abs(varianceVsBaseline).toLocaleString('gu-IN')} ની ખોટ જાય છે.`;
   } else {
     status = 'RECOMMENDED';
-    statusReason = `Verified net gain of +₹${varianceVsBaseline.toLocaleString('en-IN')} after all expenses, settling within your cash deadline.`;
-    statusReasonHi = `सारे खर्च काटने के बाद भी +₹${varianceVsBaseline.toLocaleString('en-IN')} का पक्का मुनाफा और पैसा समय पर सुरक्षित।`;
-    statusReasonGu = `બધા ખર્ચ બાદ કર્યા પછી પણ +₹${varianceVsBaseline.toLocaleString('gu-IN')} નો ચોખ્ખો વધારાનો નફો અને નાણાં સમયસર.`;
+    statusReason = `Calculated net gain of +₹${varianceVsBaseline.toLocaleString('en-IN')} after transport & market deductions (Benchmark Model).`;
+    statusReasonHi = `सारे अनुमानित खर्च काटने के बाद +₹${varianceVsBaseline.toLocaleString('en-IN')} का शुद्ध लाभ (मॉडल बेंचमार्क आधार)।`;
+    statusReasonGu = `તમામ અંદાજિત ખર્ચ બાદ કર્યા પછી +₹${varianceVsBaseline.toLocaleString('gu-IN')} નો ચોખ્ખો વધારાનો નફો (મોડેલ બેંચમાર્ક આધાર).`;
   }
 
   const paymentSettlementLabel =

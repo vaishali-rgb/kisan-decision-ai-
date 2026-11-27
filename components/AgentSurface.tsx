@@ -71,97 +71,70 @@ export const AgentSurface: React.FC<AgentSurfaceProps> = ({
 
   return (
     <div className="w-full flex flex-col items-center pb-24">
-      {/* 1. Catalog Component: WELCOME (Active when awaiting farmer voice) */}
-      {phase === 'WELCOME' && (
-        <WelcomeBanner
-          onStartListening={onToggleMic}
-          onSelectSamplePrompt={onSelectPrompt}
-          isListening={isListening}
-          activeLanguage={activeLanguage}
-        />
-      )}
+      {/* Dynamic Google A2UI Declarative Component Catalog Renderer */}
+      {surfaceState.components && surfaceState.components.length > 0 && phase !== 'WELCOME' ? (
+        <>
+          {surfaceState.components.map((node: any) => {
+            const CatalogComponent = A2UI_COMPONENT_CATALOG[node.component as A2UIComponentType];
+            if (!CatalogComponent) return null;
 
-      {/* 2. Catalog Component: VoicePulseIndicator (Reactive audio capture waveform) */}
-      {isListening && (
-        <VoicePulseIndicator
-          transcript={transcript}
-          onStopListening={onStopListening}
-        />
-      )}
+            // Wire reactive callbacks and dynamic props to catalog components
+            const dynamicProps: Record<string, any> = {
+              ...node.properties,
+              activeLanguage,
+              onToggleMic,
+              onStopListening,
+              onSelectPrompt,
+              onReplaySpeech,
+              onReset,
+              onOpenBreakdown: (chId: string) => setSelectedBreakdownChannelId(chId),
+              onOpenStorageModal: () => setIsStorageModalOpen(true),
+            };
 
-      {/* 3. Catalog Component: HarvestSummaryCard (Agent-extracted parameters) */}
-      {farmerState && phase !== 'WELCOME' && (
-        <HarvestSummaryCard
-          farmerState={farmerState}
-          activeLanguage={activeLanguage}
-        />
-      )}
+            return <CatalogComponent key={node.id} {...dynamicProps} />;
+          })}
 
-      {/* 4. Catalog Component: AgentDialogueBubble (Spoken agent explanation & advice) */}
-      {agentSpeechText && phase !== 'WELCOME' && (
-        <AgentDialogueBubble
-          speechText={agentSpeechText}
-          onReplaySpeech={onReplaySpeech}
-          isSpeaking={isSpeaking}
-          quickChips={
-            phase === 'EXTRACTED'
-              ? activeLanguage === 'gu'
-                ? [
-                    { label: '⚡ આજે જ જોઈએ રોકડ', textToSubmit: 'પૈસા આજે જ જોઈએ' },
-                    { label: '📅 1-2 દિવસમાં ચાલશે', textToSubmit: 'બે દિવસમાં પૈસા ચાલશે' },
-                    { label: '🌾 10 ક્વિન્ટલ ઘઉં', textToSubmit: '10 ક્વિન્ટલ ઘઉં છે' },
-                  ]
-                : [
-                    { label: '⚡ आज ही चाहिए नकद', textToSubmit: 'पैसा आज ही चाहिए' },
-                    { label: '📅 1-2 दिन में चलेगा', textToSubmit: 'दो दिन में पैसा चलेगा' },
-                    { label: '🌾 10 क्विंटल गेहूं', textToSubmit: '10 क्विंटल गेहूं है' },
-                  ]
-              : undefined
-          }
-          onSelectChip={(chipText) => onSelectPrompt(chipText)}
-        />
-      )}
+          {/* Modal Overlay: DeductionBreakdownSheet */}
+          {activeBreakdownChannel && (
+            <DeductionBreakdownSheet
+              channel={activeBreakdownChannel}
+              onClose={() => setSelectedBreakdownChannelId(null)}
+              activeLanguage={activeLanguage}
+            />
+          )}
 
-      {/* 5. Catalog Component: ThinkingProgress (Deterministic decision solving) */}
-      {phase === 'THINKING' && <ThinkingProgress />}
+          {/* Modal Overlay: StorageBreakEvenModal */}
+          {isStorageModalOpen && storageBreakEven && (
+            <StorageBreakEvenModal
+              storageData={storageBreakEven}
+              onClose={() => setIsStorageModalOpen(false)}
+            />
+          )}
+        </>
+      ) : (
+        /* Initial / Fallback Phase Components */
+        <>
+          {/* 1. Catalog Component: WELCOME (Active when awaiting farmer voice) */}
+          {phase === 'WELCOME' && (
+            <WelcomeBanner
+              onStartListening={onToggleMic}
+              onSelectSamplePrompt={onSelectPrompt}
+              isListening={isListening}
+              activeLanguage={activeLanguage}
+            />
+          )}
 
-      {/* 6. Catalog Component: SellingChannelDeck (A2UI comparison surface) */}
-      {(phase === 'RESULTS' || phase === 'EXPLANATION') && channelResults && (
-        <SellingChannelDeck
-          channels={channelResults}
-          onOpenBreakdown={(chId) => setSelectedBreakdownChannelId(chId)}
-          onOpenStorageModal={() => setIsStorageModalOpen(true)}
-          hasStorageOption={Boolean(storageBreakEven)}
-          activeLanguage={activeLanguage}
-        />
-      )}
+          {/* 2. Catalog Component: VoicePulseIndicator (Reactive audio capture waveform) */}
+          {isListening && (
+            <VoicePulseIndicator
+              transcript={transcript}
+              onStopListening={onStopListening}
+            />
+          )}
 
-      {/* 7. Catalog Modal: DeductionBreakdownSheet */}
-      {activeBreakdownChannel && (
-        <DeductionBreakdownSheet
-          channel={activeBreakdownChannel}
-          onClose={() => setSelectedBreakdownChannelId(null)}
-          activeLanguage={activeLanguage}
-        />
-      )}
-
-      {/* 8. Catalog Modal: StorageBreakEvenModal */}
-      {isStorageModalOpen && storageBreakEven && (
-        <StorageBreakEvenModal
-          storageData={storageBreakEven}
-          onClose={() => setIsStorageModalOpen(false)}
-        />
-      )}
-
-      {/* 9. Catalog Component: VoiceControlBar (Always accessible persistent control) */}
-      {phase !== 'WELCOME' && (
-        <VoiceControlBar
-          isListening={isListening}
-          isSpeaking={isSpeaking}
-          onToggleMic={onToggleMic}
-          onReplaySpeech={onReplaySpeech}
-          onReset={onReset}
-        />
+          {/* 3. Catalog Component: ThinkingProgress (Deterministic decision solving) */}
+          {phase === 'THINKING' && <ThinkingProgress />}
+        </>
       )}
     </div>
   );
