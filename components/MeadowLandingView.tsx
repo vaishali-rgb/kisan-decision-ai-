@@ -6,7 +6,8 @@ import MeadowRiseFooter from '@/components/ui/meadow-rise-footer';
 import { HarvestSummaryCard } from './agent-ui/HarvestSummaryCard';
 import { VoicePulseIndicator } from './agent-ui/VoicePulseIndicator';
 import { ThinkingProgress } from './agent-ui/ThinkingProgress';
-import { Sprout, Mic, Volume2, Sparkles, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { Sprout, Mic, Volume2, Sparkles, ArrowRight, ArrowUpRight, Globe } from 'lucide-react';
+import { getLanguageByCode } from '@/lib/languages';
 
 interface MeadowLandingViewProps {
   surfaceState: A2UISurfaceState;
@@ -17,8 +18,9 @@ interface MeadowLandingViewProps {
   onReset: () => void;
   onEditHarvest: () => void;
   onViewDashboard: () => void;
-  speechLang: 'gu-IN' | 'hi-IN' | 'en-IN';
-  onLanguageChange: (lang: 'gu-IN' | 'hi-IN' | 'en-IN') => void;
+  speechLang: string;
+  onLanguageChange: (lang: string) => void;
+  onOpenAllLanguages: () => void;
 }
 
 interface DemoScenario {
@@ -42,7 +44,9 @@ export const MeadowLandingView: React.FC<MeadowLandingViewProps> = ({
   onViewDashboard,
   speechLang,
   onLanguageChange,
+  onOpenAllLanguages,
 }) => {
+  const currentLangMeta = getLanguageByCode(speechLang);
   const {
     phase,
     activeLanguage = 'hi',
@@ -163,11 +167,11 @@ export const MeadowLandingView: React.FC<MeadowLandingViewProps> = ({
         </div>
       </div>
 
-      {/* 3-Way Language Selector */}
+      {/* Multilingual Selector: 3 Quick Access + All 22 Languages Modal Trigger */}
       <div className="flex items-center bg-[#FAF9F4]/90 backdrop-blur-sm p-1 rounded-full border border-[#D9D5C5] shadow-xs gap-0.5">
         <button
           onClick={() => onLanguageChange('gu-IN')}
-          className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
+          className={`text-xs font-bold px-2.5 sm:px-3 py-1.2 rounded-full transition-all active:scale-95 ${
             speechLang === 'gu-IN'
               ? 'bg-[#145A3A] text-white font-black shadow-xs'
               : 'text-slate-700 hover:text-[#172338] hover:bg-[#E2DFD2]'
@@ -177,7 +181,7 @@ export const MeadowLandingView: React.FC<MeadowLandingViewProps> = ({
         </button>
         <button
           onClick={() => onLanguageChange('hi-IN')}
-          className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
+          className={`text-xs font-bold px-2.5 sm:px-3 py-1.2 rounded-full transition-all active:scale-95 ${
             speechLang === 'hi-IN'
               ? 'bg-[#145A3A] text-white font-black shadow-xs'
               : 'text-slate-700 hover:text-[#172338] hover:bg-[#E2DFD2]'
@@ -187,13 +191,32 @@ export const MeadowLandingView: React.FC<MeadowLandingViewProps> = ({
         </button>
         <button
           onClick={() => onLanguageChange('en-IN')}
-          className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
+          className={`text-xs font-bold px-2.5 sm:px-3 py-1.2 rounded-full transition-all active:scale-95 ${
             speechLang === 'en-IN'
               ? 'bg-[#145A3A] text-white font-black shadow-xs'
               : 'text-slate-700 hover:text-[#172338] hover:bg-[#E2DFD2]'
           }`}
         >
           English
+        </button>
+
+        {/* 22 Languages Modal Trigger Button */}
+        <button
+          type="button"
+          onClick={onOpenAllLanguages}
+          className={`text-xs font-bold px-2.5 sm:px-3 py-1.2 rounded-full transition-all active:scale-95 flex items-center gap-1.5 border ${
+            !['gu-IN', 'hi-IN', 'en-IN'].includes(speechLang)
+              ? 'bg-[#145A3A] text-white font-black shadow-xs border-[#145A3A]'
+              : 'bg-white text-[#145A3A] hover:bg-[#E2DFD2] border-[#D9D5C5] font-extrabold'
+          }`}
+          title="All 22 Official Indian Languages"
+        >
+          <Globe className="w-3.5 h-3.5 stroke-[2.2]" />
+          <span>
+            {!['gu-IN', 'hi-IN', 'en-IN'].includes(speechLang)
+              ? currentLangMeta.nativeName
+              : '+19 भाषाएं'}
+          </span>
         </button>
       </div>
     </header>

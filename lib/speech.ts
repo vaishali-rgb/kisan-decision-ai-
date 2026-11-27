@@ -183,17 +183,23 @@ export class VoiceController {
     const availableVoices = this.voices.length > 0 ? this.voices : window.speechSynthesis.getVoices();
     let matchingVoice: SpeechSynthesisVoice | undefined;
 
-    if (hasGujarati) {
-      // 1. Look for native Gujarati voice
-      matchingVoice = availableVoices.find(
-        (v) =>
-          v.lang.toLowerCase().includes('gu') ||
-          v.name.toLowerCase().includes('gujarati') ||
-          v.name.toLowerCase().includes('dhwani') ||
-          v.name.toLowerCase().includes('niranjan')
-      );
-      // 2. If OS has no Gujarati TTS, fall back to Hindi voice (phonetically compatible)
-      if (!matchingVoice) {
+    // 1. Exact match or prefix match for requested language (e.g. mr, ta, pa, bn, hi, gu)
+    const targetPrefix = targetLang.split('-')[0].toLowerCase();
+    matchingVoice = availableVoices.find(
+      (v) => v.lang.toLowerCase().startsWith(targetPrefix) || v.lang.toLowerCase().includes(targetPrefix)
+    );
+
+    if (!matchingVoice) {
+      if (hasGujarati) {
+        matchingVoice = availableVoices.find(
+          (v) =>
+            v.lang.toLowerCase().includes('gu') ||
+            v.name.toLowerCase().includes('gujarati') ||
+            v.name.toLowerCase().includes('dhwani') ||
+            v.name.toLowerCase().includes('niranjan') ||
+            v.lang.toLowerCase().includes('hi')
+        );
+      } else if (hasDevanagari) {
         matchingVoice = availableVoices.find(
           (v) =>
             v.lang.toLowerCase().includes('hi') ||
@@ -201,21 +207,11 @@ export class VoiceController {
             v.name.toLowerCase().includes('kalpana') ||
             v.name.toLowerCase().includes('hemant')
         );
+      } else {
+        matchingVoice =
+          availableVoices.find((v) => v.lang.toLowerCase().includes('en-in')) ||
+          availableVoices.find((v) => v.lang.toLowerCase().startsWith('en'));
       }
-    } else if (hasDevanagari) {
-      // Look for Hindi voice
-      matchingVoice = availableVoices.find(
-        (v) =>
-          v.lang.toLowerCase().includes('hi') ||
-          v.name.toLowerCase().includes('hindi') ||
-          v.name.toLowerCase().includes('kalpana') ||
-          v.name.toLowerCase().includes('hemant')
-      );
-    } else {
-      // Look for English voice (prefer Indian English, then any English)
-      matchingVoice =
-        availableVoices.find((v) => v.lang.toLowerCase().includes('en-in')) ||
-        availableVoices.find((v) => v.lang.toLowerCase().startsWith('en'));
     }
 
     if (matchingVoice) {

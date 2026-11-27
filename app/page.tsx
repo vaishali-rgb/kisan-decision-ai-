@@ -6,11 +6,14 @@ import { VoiceController } from '@/lib/speech';
 import { MeadowLandingView } from '@/components/MeadowLandingView';
 import { MarketDecisionDashboard } from '@/components/MarketDecisionDashboard';
 import { EditHarvestModal } from '@/components/EditHarvestModal';
+import { LanguageSelectorModal } from '@/components/LanguageSelectorModal';
+import { getLanguageByCode } from '@/lib/languages';
 
 export default function Home() {
-  const [speechLang, setSpeechLang] = useState<'gu-IN' | 'hi-IN' | 'en-IN'>('hi-IN');
+  const [speechLang, setSpeechLang] = useState<string>('hi-IN');
   const [activeView, setActiveView] = useState<'landing' | 'dashboard'>('landing');
   const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
+  const [isLanguageModalOpen, setIsLanguageModalOpen] = useState<boolean>(false);
 
   const [surfaceState, setSurfaceState] = useState<A2UISurfaceState>({
     surfaceId: 'kisan-main-surface',
@@ -135,10 +138,11 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Handle multilingual switch with seamless recalculation
-  const handleLanguageChange = (newLang: 'gu-IN' | 'hi-IN' | 'en-IN') => {
+  // Handle multilingual switch with seamless recalculation across all 22 languages
+  const handleLanguageChange = (newLang: string) => {
     setSpeechLang(newLang);
-    const newLangCode = newLang === 'gu-IN' ? 'gu' : newLang === 'en-IN' ? 'en' : 'hi';
+    const meta = getLanguageByCode(newLang);
+    const newLangCode: 'hi' | 'en' | 'gu' = meta.shortCode === 'gu' ? 'gu' : meta.shortCode === 'en' ? 'en' : 'hi';
     setSurfaceState((p) => ({ ...p, activeLanguage: newLangCode }));
 
     const currentQuery =
@@ -340,6 +344,7 @@ export default function Home() {
           onViewDashboard={handleViewDashboard}
           speechLang={speechLang}
           onLanguageChange={handleLanguageChange}
+          onOpenAllLanguages={() => setIsLanguageModalOpen(true)}
         />
       )}
 
@@ -354,6 +359,7 @@ export default function Home() {
           onReset={handleReset}
           speechLang={speechLang}
           onLanguageChange={handleLanguageChange}
+          onOpenAllLanguages={() => setIsLanguageModalOpen(true)}
         />
       )}
 
@@ -364,6 +370,18 @@ export default function Home() {
           onSave={handleSaveHarvest}
           onClose={() => setIsEditModalOpen(false)}
           activeLanguage={activeLangCode}
+        />
+      )}
+
+      {/* 22 Indian Official Languages Selector Modal */}
+      {isLanguageModalOpen && (
+        <LanguageSelectorModal
+          currentLanguageCode={speechLang}
+          onSelectLanguage={(langMeta) => {
+            handleLanguageChange(langMeta.code);
+            setIsLanguageModalOpen(false);
+          }}
+          onClose={() => setIsLanguageModalOpen(false)}
         />
       )}
     </div>
