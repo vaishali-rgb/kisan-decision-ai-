@@ -42,18 +42,18 @@ export const AgentDialogueBubble: React.FC<AgentDialogueBubbleProps> = ({
 
   return (
     <div className="w-full max-w-xl mx-auto my-3 animate-fade-up">
-      <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-[#072418] to-slate-900 text-white rounded-3xl p-4 md:p-5 shadow-xl border border-emerald-500/30">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#09130e] via-[#0e2217] to-[#09130e] text-white rounded-3xl p-4 md:p-5 shadow-2xl border border-emerald-500/40">
         {/* Subtle Ambient Radial Glow */}
-        <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-48 h-48 bg-lime-400/10 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="flex items-start gap-3 relative z-10">
+        <div className="flex items-start gap-3.5 relative z-10">
           {/* Animated Avatar */}
           <div className="relative shrink-0">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 text-white flex items-center justify-center shadow-lg shadow-emerald-500/30 ring-2 ring-emerald-400/40">
-              <Bot className="w-5 h-5 text-white" />
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 to-lime-400 text-slate-950 flex items-center justify-center shadow-lg shadow-lime-500/25 ring-2 ring-lime-400/40">
+              <Bot className="w-5 h-5 text-slate-950 stroke-[2.5]" />
             </div>
             {isSpeaking && (
-              <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-400 rounded-full ring-2 ring-slate-900 animate-ping" />
+              <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-lime-400 rounded-full ring-2 ring-[#080e0a] animate-ping" />
             )}
           </div>
 
@@ -61,19 +61,19 @@ export const AgentDialogueBubble: React.FC<AgentDialogueBubbleProps> = ({
             {/* Top Bar with Status & Waveform */}
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-emerald-400" />
+                <span className="text-[11px] font-black uppercase tracking-wider text-lime-400 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-lime-400" />
                   {agentTitle}
                 </span>
 
-                {/* Live Soundwave Visualizer Bars */}
+                {/* Live Soundwave Visualizer Bars in Electric Lime */}
                 {isSpeaking && (
-                  <div className="flex items-end gap-0.5 h-3">
-                    <span className="w-1 bg-emerald-400 rounded-full animate-soundwave-1" />
-                    <span className="w-1 bg-emerald-400 rounded-full animate-soundwave-2" />
-                    <span className="w-1 bg-emerald-400 rounded-full animate-soundwave-3" />
-                    <span className="w-1 bg-emerald-400 rounded-full animate-soundwave-4" />
-                    <span className="w-1 bg-emerald-400 rounded-full animate-soundwave-5" />
+                  <div className="flex items-end gap-1 h-3.5">
+                    <span className="w-1 bg-lime-400 rounded-full animate-soundwave-1" />
+                    <span className="w-1 bg-lime-400 rounded-full animate-soundwave-2" />
+                    <span className="w-1 bg-lime-400 rounded-full animate-soundwave-3" />
+                    <span className="w-1 bg-lime-400 rounded-full animate-soundwave-4" />
+                    <span className="w-1 bg-lime-400 rounded-full animate-soundwave-5" />
                   </div>
                 )}
               </div>
@@ -82,15 +82,15 @@ export const AgentDialogueBubble: React.FC<AgentDialogueBubbleProps> = ({
               <button
                 onClick={onReplaySpeech}
                 aria-label={replayLabel}
-                className="inline-flex items-center gap-1.5 text-xs text-slate-200 hover:text-white bg-white/10 hover:bg-emerald-600/40 px-3 py-1 rounded-full transition-all border border-white/10 active:scale-95 shadow-sm"
+                className="inline-flex items-center gap-1.5 text-xs text-slate-200 hover:text-slate-950 bg-white/10 hover:bg-lime-400 px-3 py-1 rounded-full transition-all border border-white/15 active:scale-95 shadow-sm font-bold"
               >
-                <Volume2 className={`w-3.5 h-3.5 ${isSpeaking ? 'text-emerald-400 animate-pulse' : 'text-slate-300'}`} />
-                <span className="font-semibold text-[11px]">{replayLabel}</span>
+                <Volume2 className={`w-3.5 h-3.5 ${isSpeaking ? 'text-lime-300 animate-pulse' : 'text-slate-300'}`} />
+                <span className="font-bold text-[11px]">{replayLabel}</span>
               </button>
             </div>
 
-            {/* Agent Speech Prose */}
-            <p className="text-slate-100 text-sm md:text-base leading-relaxed font-normal">
+            {/* Agent Speech Prose with Ultra-Defined Legible Font */}
+            <p className="text-white text-sm md:text-base leading-relaxed font-medium">
               {speechText}
             </p>
           </div>
@@ -103,7 +103,7 @@ export const AgentDialogueBubble: React.FC<AgentDialogueBubbleProps> = ({
               <button
                 key={idx}
                 onClick={() => onSelectChip?.(chip.textToSubmit)}
-                className="text-xs font-semibold bg-white/10 hover:bg-emerald-600 text-slate-200 hover:text-white px-3 py-1.5 rounded-xl border border-white/15 transition-all active:scale-95 shadow-sm"
+                className="text-xs font-bold bg-[#14281d] hover:bg-lime-400 hover:text-slate-950 text-slate-200 px-3 py-1.5 rounded-xl border border-emerald-500/30 transition-all active:scale-95 shadow-sm"
               >
                 {chip.label}
               </button>

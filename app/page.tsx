@@ -207,29 +207,29 @@ export default function Home() {
   return (
     <main className="min-h-screen flex flex-col justify-between max-w-2xl mx-auto px-4 py-4 md:py-6 relative">
       {/* Top Brand Bar */}
-      <header className="flex items-center justify-between border-b border-emerald-950/10 pb-3 mb-4 backdrop-blur-sm">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-700 to-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-700/20 ring-2 ring-emerald-500/20">
-            <Sprout className="w-5 h-5 text-white" />
+      <header className="flex items-center justify-between border-b border-emerald-500/20 pb-3.5 mb-5 backdrop-blur-md">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 via-emerald-500 to-lime-400 text-slate-950 flex items-center justify-center shadow-lg shadow-emerald-500/25 ring-2 ring-lime-400/40">
+            <Sprout className="w-5 h-5 text-slate-950 stroke-[2.5]" />
           </div>
           <div className="text-left">
-            <div className="flex items-center gap-1.5">
-              <h1 className="font-black text-slate-900 text-sm md:text-base tracking-tight leading-tight">
+            <div className="flex items-center gap-2">
+              <h1 className="font-black text-white text-base md:text-lg tracking-tight leading-none">
                 Kisan Decision AI
               </h1>
-              <span className="hidden sm:inline-flex items-center gap-1 bg-emerald-100/80 text-emerald-800 text-[10px] font-bold px-1.5 py-0.2 rounded-full border border-emerald-300/60">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-                A2UI
+              <span className="inline-flex items-center gap-1 bg-lime-400/10 text-lime-400 text-[10px] font-black px-2 py-0.5 rounded-full border border-lime-400/30">
+                <span className="w-1.5 h-1.5 rounded-full bg-lime-400 animate-pulse"></span>
+                A2UI ENGINE
               </span>
             </div>
-            <p className="text-[11px] text-emerald-800 font-medium">
-              Voice-First Decision Platform for Bharat
+            <p className="text-[11px] text-emerald-400/90 font-semibold mt-0.5">
+              Voice-First Decision Intelligence for Bharat
             </p>
           </div>
         </div>
 
         {/* 3-Way Multilingual Selector (Gujarati, Hindi, English) */}
-        <div className="flex items-center bg-white/90 p-1 rounded-full border border-emerald-200/80 shadow-sm gap-0.5">
+        <div className="flex items-center bg-[#0d1712] p-1 rounded-full border border-emerald-500/30 shadow-inner gap-0.5">
           <button
             onClick={() => {
               setSpeechLang('gu-IN');
@@ -246,8 +246,8 @@ export default function Home() {
             }}
             className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
               speechLang === 'gu-IN'
-                ? 'bg-gradient-to-r from-emerald-700 to-emerald-600 text-white shadow-sm shadow-emerald-700/20'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                ? 'bg-gradient-to-r from-emerald-500 to-lime-400 text-slate-950 font-black shadow-md shadow-lime-400/20'
+                : 'text-slate-300 hover:text-white hover:bg-white/5'
             }`}
           >
             ગુજરાતી
@@ -268,8 +268,8 @@ export default function Home() {
             }}
             className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
               speechLang === 'hi-IN'
-                ? 'bg-gradient-to-r from-emerald-700 to-emerald-600 text-white shadow-sm shadow-emerald-700/20'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                ? 'bg-gradient-to-r from-emerald-500 to-lime-400 text-slate-950 font-black shadow-md shadow-lime-400/20'
+                : 'text-slate-300 hover:text-white hover:bg-white/5'
             }`}
           >
             हिंदी
@@ -290,8 +290,8 @@ export default function Home() {
             }}
             className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
               speechLang === 'en-IN'
-                ? 'bg-gradient-to-r from-emerald-700 to-emerald-600 text-white shadow-sm shadow-emerald-700/20'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                ? 'bg-gradient-to-r from-emerald-500 to-lime-400 text-slate-950 font-black shadow-md shadow-lime-400/20'
+                : 'text-slate-300 hover:text-white hover:bg-white/5'
             }`}
           >
             English
