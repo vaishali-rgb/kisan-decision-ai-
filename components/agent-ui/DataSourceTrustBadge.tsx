@@ -7,20 +7,23 @@ import { ShieldCheck, Info } from 'lucide-react';
 interface DataSourceTrustBadgeProps {
   dataSource?: DataSourceInfo;
   lang?: 'gu' | 'hi' | 'en';
+  activeLanguage?: 'gu' | 'hi' | 'en';
 }
 
 export const DataSourceTrustBadge: React.FC<DataSourceTrustBadgeProps> = ({
   dataSource,
-  lang = 'hi',
+  lang,
+  activeLanguage = 'hi',
 }) => {
   const [showDetails, setShowDetails] = useState(false);
+  const effectiveLang = lang || activeLanguage;
 
   // Fallback if not populated
   const defaultInfo: DataSourceInfo = {
     sourceName:
-      lang === 'gu'
+      effectiveLang === 'gu'
         ? 'એગમાર્કનેટ સરકારી મોડેલ ભાવ'
-        : lang === 'en'
+        : effectiveLang === 'en'
         ? 'Agmarknet APMC Modal Benchmark (Govt. of India)'
         : 'एगमार्कनेट एपीएमसी मॉडल बेंचमार्क (भारत सरकार)',
     sourceType: 'AGMARKNET_HISTORICAL_BENCHMARK',
@@ -36,9 +39,9 @@ export const DataSourceTrustBadge: React.FC<DataSourceTrustBadgeProps> = ({
   const info = dataSource || defaultInfo;
 
   const labelText =
-    lang === 'gu'
+    effectiveLang === 'gu'
       ? info.statusLabelGu || info.statusLabel
-      : lang === 'en'
+      : effectiveLang === 'en'
       ? info.statusLabel
       : info.statusLabelHi || info.statusLabel;
 

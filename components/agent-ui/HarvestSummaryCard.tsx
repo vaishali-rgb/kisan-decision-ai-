@@ -176,27 +176,30 @@ export const HarvestSummaryCard: React.FC<HarvestSummaryCardProps> = ({
         </div>
       </div>
 
-      {/* Confirmation Actions (Section 3.E) */}
-      {showConfirmationActions && (
-        <div className="mt-5 pt-4 border-t border-[#F1EFE5] flex flex-col sm:flex-row items-center gap-2.5">
-          {/* Primary Confirm Button */}
-          <button
-            type="button"
-            onClick={onConfirm}
-            className="w-full sm:flex-1 bg-[#145A3A] hover:bg-[#0C3D2B] text-white font-black text-xs md:text-sm py-3 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 active:scale-95"
-          >
-            <span>
-              {activeLanguage === 'gu'
-                ? 'વિગતો સાચી છે: બજારોની સરખામણી કરો'
-                : activeLanguage === 'en'
-                ? 'Confirm Details & Compare Markets'
-                : 'विवरण सही है: मंडियों की तुलना करें'}
-            </span>
-            <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-          </button>
+      {/* Action Controls for Single Page (Section 3.E) */}
+      <div className="mt-5 pt-4 border-t border-[#F1EFE5] flex flex-col sm:flex-row items-center gap-2.5">
+        {/* Quick Jump / Scroll to Markets Analysis */}
+        <button
+          type="button"
+          onClick={() => {
+            if (onConfirm) onConfirm();
+            document.getElementById('market-decision-section')?.scrollIntoView({ behavior: 'smooth' });
+          }}
+          className="w-full sm:flex-1 bg-[#145A3A] hover:bg-[#0C3D2B] text-white font-black text-xs md:text-sm py-3 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 active:scale-95"
+        >
+          <span>
+            {activeLanguage === 'gu'
+              ? 'બજાર સરખામણી અને નિર્ણય જુઓ'
+              : activeLanguage === 'en'
+              ? 'View Market Decision Analysis'
+              : 'मंडी तुलना और निर्णय देखें'}
+          </span>
+          <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+        </button>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            {/* Edit Details Button */}
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          {/* Edit Details Button */}
+          {onEdit && (
             <button
               type="button"
               onClick={onEdit}
@@ -205,8 +208,10 @@ export const HarvestSummaryCard: React.FC<HarvestSummaryCardProps> = ({
               <Edit3 className="w-3.5 h-3.5" />
               <span>{activeLanguage === 'gu' ? 'સુધારો' : activeLanguage === 'en' ? 'Edit Details' : 'बदलें'}</span>
             </button>
+          )}
 
-            {/* Retry Voice Input Button */}
+          {/* Retry Voice Input Button */}
+          {onRetry && (
             <button
               type="button"
               onClick={onRetry}
@@ -215,9 +220,9 @@ export const HarvestSummaryCard: React.FC<HarvestSummaryCardProps> = ({
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{activeLanguage === 'gu' ? 'ફરીથી બોલો' : activeLanguage === 'en' ? 'Retry Voice' : 'दोबारा बोलें'}</span>
             </button>
-          </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 };

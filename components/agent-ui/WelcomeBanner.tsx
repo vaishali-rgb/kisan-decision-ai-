@@ -111,26 +111,34 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({
   ];
 
   return (
-    <div className="flex flex-col items-center justify-center text-center px-2 py-2 max-w-xl mx-auto animate-fade-up">
+    <div id="main-voice-hero" className="flex flex-col items-center justify-center text-center px-2 py-2 max-w-xl mx-auto animate-fade-up">
       {/* Section 3.B: HERO SECTION */}
-      <div className="w-full bg-gradient-to-br from-white via-[#FAF9F4] to-[#EAF4ED] border border-[#D9D5C5] rounded-3xl p-6 md:p-8 mb-7 shadow-xs">
+      <div className="w-full bg-gradient-to-b from-[#f4f4ef] via-white to-[#e9ece3] border border-[#D9D5C5] rounded-3xl p-6 md:p-8 mb-7 shadow-xs">
         {/* Subtle Badge */}
         <div className="inline-flex items-center gap-1.5 bg-[#145A3A]/10 text-[#145A3A] text-xs font-bold px-3.5 py-1 rounded-full mb-4 border border-[#145A3A]/20">
           <Sparkles className="w-3.5 h-3.5 text-[#299B62]" />
           <span>Bharat Agricultural Voice AI · Scaler × Wispr</span>
         </div>
 
-        {/* Section 3.B Required Heading */}
-        <h1 className="text-2xl md:text-4xl font-black tracking-tight text-[#172338] mb-2 leading-tight">
-          {activeLanguage === 'gu'
-            ? 'તમારા પાક માટે સર્વશ્રેષ્ઠ વેચાણ નિર્ણય લો.'
-            : activeLanguage === 'en'
-            ? 'Make the best decision for your harvest.'
-            : 'अपनी फसल के लिए सबसे सही बिक्री निर्णय लें।'}
+        {/* Section 3.B Required Heading with Meadow Serif-Italic Accent */}
+        <h1 className="text-2xl md:text-4xl font-extrabold tracking-tight text-[#11140d] mb-2 leading-tight">
+          {activeLanguage === 'gu' ? (
+            <>
+              તમારા પાક માટે <span className="font-serif-accent font-normal italic text-[#145A3A]">સર્વશ્રેષ્ઠ વેચાણ નિર્ણય</span> લો.
+            </>
+          ) : activeLanguage === 'en' ? (
+            <>
+              Make the <span className="font-serif-accent font-normal italic text-[#145A3A]">best decision</span> for your harvest.
+            </>
+          ) : (
+            <>
+              अपनी फसल के लिए <span className="font-serif-accent font-normal italic text-[#145A3A]">सबसे सही बिक्री निर्णय</span> लें।
+            </>
+          )}
         </h1>
 
         {/* Section 3.B Required Supporting Text */}
-        <p className="text-slate-600 text-sm md:text-base font-medium max-w-md mx-auto leading-relaxed">
+        <p className="text-[#3b4234] text-sm md:text-base font-medium max-w-md mx-auto leading-relaxed">
           {activeLanguage === 'gu'
             ? 'સરળતાથી બોલો. મંડીઓની સરખામણી કરો. સાચો ચોખ્ખો નફો સમજો.'
             : activeLanguage === 'en'

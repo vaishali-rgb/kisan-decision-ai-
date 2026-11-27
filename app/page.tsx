@@ -31,9 +31,12 @@ export default function Home() {
   const voiceControllerRef = useRef<VoiceController | null>(null);
   const activeTranscriptRef = useRef<string>('');
 
-  // Initialize Speech Controller on mount
+  // Initialize Speech Controller and pre-load Okra Primary Demo Case on mount
   useEffect(() => {
     voiceControllerRef.current = new VoiceController();
+    // Pre-populate with Okra primary demo scenario on initial load
+    // so the entire single-page dashboard is immediately live and visible!
+    processTranscript('मेरे पास 6 क्विंटल भिंडी है लोकल व्यापारी 2550 दे रहा है पैसा आज ही चाहिए', false);
     return () => {
       voiceControllerRef.current?.stopListening();
       voiceControllerRef.current?.stopSpeaking();
@@ -41,7 +44,7 @@ export default function Home() {
   }, []);
 
   // Process text prompt through the Agent Decision Pipeline
-  const processTranscript = async (text: string) => {
+  const processTranscript = async (text: string, autoSpeak: boolean = true) => {
     const queryText = text?.trim() || activeTranscriptRef.current?.trim();
     if (!queryText) return;
 
@@ -72,8 +75,7 @@ export default function Home() {
         const updateComponentsMsg = data.a2uiMessages?.find((m: any) => 'updateComponents' in m);
         const a2uiNodes = updateComponentsMsg?.updateComponents?.components || [];
 
-        // Always show Confirmation screen (Page 1 Stage 2) first
-        setIsConfirmed(false);
+        setIsConfirmed(true);
 
         setSurfaceState((prev) => ({
           ...prev,
@@ -90,17 +92,9 @@ export default function Home() {
           components: a2uiNodes,
         }));
 
-        // Spoken confirmation prompt to guide farmer
-        const confirmPrompt =
-          currentLangCode === 'gu'
-            ? 'ખેડૂત મિત્ર, અમે તમારા પાકની વિગતો નોંધી લીધી છે. આગળ બજારોની સરખામણી જોવા માટે નીચે પુષ્ટિ કરો.'
-            : currentLangCode === 'en'
-            ? 'Harvest parameters recognized. Please review and confirm below to compare markets.'
-            : 'किसान भाई, हमने आपकी फसल का विवरण पहचान लिया है। आगे मंडियों की तुलना देखने के लिए नीचे पुष्टि करें।';
-
-        if (voiceControllerRef.current) {
+        if (autoSpeak && voiceControllerRef.current && data.voiceNarration) {
           voiceControllerRef.current.speak(
-            confirmPrompt,
+            data.voiceNarration,
             speechLang,
             () => setSurfaceState((prev) => ({ ...prev, isSpeaking: true })),
             () => setSurfaceState((prev) => ({ ...prev, isSpeaking: false }))
@@ -125,10 +119,10 @@ export default function Home() {
     }
   };
 
-  // Farmer confirms details on Page 1 -> Transition to Page 2 (Smart Market Decision Dashboard)
+  // Farmer confirms details -> smooth scroll to decision section & narrate advice
   const handleConfirmHarvest = () => {
     setIsConfirmed(true);
-    // Auto-narrate recommendation on Page 2
+    document.getElementById('market-decision-section')?.scrollIntoView({ behavior: 'smooth' });
     if (voiceControllerRef.current && surfaceState.agentSpeechText) {
       voiceControllerRef.current.speak(
         surfaceState.agentSpeechText,
@@ -137,6 +131,51 @@ export default function Home() {
         () => setSurfaceState((prev) => ({ ...prev, isSpeaking: false }))
       );
     }
+  };
+
+  // Handle multilingual switch with seamless recalculation across single page
+  const handleLanguageChange = (newLang: 'gu-IN' | 'hi-IN' | 'en-IN') => {
+    setSpeechLang(newLang);
+    const newLangCode = newLang === 'gu-IN' ? 'gu' : newLang === 'en-IN' ? 'en' : 'hi';
+    setSurfaceState((p) => ({ ...p, activeLanguage: newLangCode }));
+
+    const currentQuery =
+      surfaceState.transcript ||
+      (newLangCode === 'gu'
+        ? 'મારી પાસે 6 ક્વિન્ટલ ભીંડા છે, સ્થાનિક વેપારી 2550 આપે છે, આજે જ પૈસા જોઈએ'
+        : newLangCode === 'en'
+        ? 'I have 6 quintals of okra, local offer is 2550, need cash today'
+        : 'मेरे पास 6 क्विंटल भिंडी है, लोकल व्यापारी 2550 दे रहा है, पैसा आज ही चाहिए');
+
+    fetch('/api/agent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        transcript: currentQuery,
+        previousState: surfaceState.farmerState,
+        lang: newLangCode,
+      }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) {
+          const updateComponentsMsg = data.a2uiMessages?.find((m: any) => 'updateComponents' in m);
+          const a2uiNodes = updateComponentsMsg?.updateComponents?.components || [];
+          setSurfaceState((prev) => ({
+            ...prev,
+            activeLanguage: newLangCode,
+            farmerState: {
+              ...data.farmerState,
+              rawTranscript: currentQuery,
+            },
+            channelResults: data.channelResults,
+            storageBreakEven: data.storageBreakEven,
+            agentSpeechText: data.voiceNarration,
+            components: a2uiNodes,
+          }));
+        }
+      })
+      .catch((err) => console.warn('Language switch refresh error:', err));
   };
 
   // Farmer edits details via modal
@@ -315,19 +354,7 @@ export default function Home() {
           {/* 3-Way Multilingual Selector (Gujarati, Hindi, English) */}
           <div className="flex items-center bg-[#F1EFE5] p-1 rounded-full border border-[#D9D5C5] shadow-xs gap-0.5">
             <button
-              onClick={() => {
-                setSpeechLang('gu-IN');
-                setSurfaceState((p) => ({
-                  ...p,
-                  activeLanguage: 'gu',
-                  ...(p.phase === 'WELCOME'
-                    ? {
-                        agentSpeechText:
-                          'નમસ્તે ખેડૂત મિત્ર! તમારી પાક વિશે બોલીને જણાવો—જેમ કે તમારી પાસે કેટલો માલ છે અને સ્થાનિક વેપારી શું ભાવ આપે છે?',
-                      }
-                    : {}),
-                }));
-              }}
+              onClick={() => handleLanguageChange('gu-IN')}
               className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
                 speechLang === 'gu-IN'
                   ? 'bg-[#145A3A] text-white font-black shadow-xs'
@@ -337,19 +364,7 @@ export default function Home() {
               ગુજરાતી
             </button>
             <button
-              onClick={() => {
-                setSpeechLang('hi-IN');
-                setSurfaceState((p) => ({
-                  ...p,
-                  activeLanguage: 'hi',
-                  ...(p.phase === 'WELCOME'
-                    ? {
-                        agentSpeechText:
-                          'नमस्ते किसान भाई! अपनी फसल के बारे में बोलकर बताएं—जैसे आपके पास कितनी फसल है और लोकल व्यापारी क्या भाव दे रहा है?',
-                      }
-                    : {}),
-                }));
-              }}
+              onClick={() => handleLanguageChange('hi-IN')}
               className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
                 speechLang === 'hi-IN'
                   ? 'bg-[#145A3A] text-white font-black shadow-xs'
@@ -359,19 +374,7 @@ export default function Home() {
               हिंदी
             </button>
             <button
-              onClick={() => {
-                setSpeechLang('en-IN');
-                setSurfaceState((p) => ({
-                  ...p,
-                  activeLanguage: 'en',
-                  ...(p.phase === 'WELCOME'
-                    ? {
-                        agentSpeechText:
-                          'Namaste Kisan brother! Speak and tell us about your harvest—such as which crop you have and what price your local trader is offering.',
-                      }
-                    : {}),
-                }));
-              }}
+              onClick={() => handleLanguageChange('en-IN')}
               className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
                 speechLang === 'en-IN'
                   ? 'bg-[#145A3A] text-white font-black shadow-xs'
@@ -383,16 +386,18 @@ export default function Home() {
           </div>
         </header>
 
-        {/* Reactive Agent Surface (A2UI Canvas managing Page 1 & Page 2) */}
+        {/* Reactive Agent Surface (A2UI Single-Page Canvas) */}
         <AgentSurface
           surfaceState={surfaceState}
           isConfirmed={isConfirmed}
           onConfirmHarvest={handleConfirmHarvest}
           onEditHarvest={() => setIsEditModalOpen(true)}
-          onBackToEdit={() => setIsConfirmed(false)}
+          onBackToEdit={() => {
+            document.getElementById('harvest-summary-section')?.scrollIntoView({ behavior: 'smooth' });
+          }}
           onToggleMic={handleToggleMic}
           onStopListening={handleStopListening}
-          onSelectPrompt={(prompt) => processTranscript(prompt)}
+          onSelectPrompt={(prompt) => processTranscript(prompt, true)}
           onReplaySpeech={handleReplaySpeech}
           onReset={handleReset}
         />
@@ -414,10 +419,10 @@ export default function Home() {
           name="Kisan Decision AI"
           heading={
             activeLangCode === 'gu'
-              ? 'તમારા પાક માટે સર્વશ્રેષ્ઠ વેચાણ નિર્ણય લો.'
+              ? 'તમારા પાક માટે\n*સર્વશ્રેષ્ઠ વેચાણ નિર્ણય* લો.'
               : activeLangCode === 'en'
-              ? 'Make the *best decision* for your harvest today.'
-              : 'अपनी फसल के लिए सर्वश्रेष्ठ बिक्री निर्णय लें।'
+              ? 'Make the *best decision*\nfor your harvest today.'
+              : 'अपनी फसल के लिए\n*सर्वश्रेष्ठ बिक्री निर्णय* लें।'
           }
           subheading={
             activeLangCode === 'gu'
@@ -433,7 +438,7 @@ export default function Home() {
                 : activeLangCode === 'en'
                 ? 'Start Voice Consultation'
                 : 'बोलकर शुरू करें',
-            href: '#',
+            href: '#main-voice-hero',
           }}
           tagline={
             activeLangCode === 'gu'

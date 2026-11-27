@@ -20,7 +20,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="hi">
-      <body className="min-h-screen antialiased bg-[#FAF9F4] text-[#172338] selection:bg-[#299B62]/20 selection:text-[#0C3D2B]">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:ital,wght@0,300..800;1,300..800&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="min-h-screen antialiased text-[#11140d] selection:bg-[#299B62]/20 selection:text-[#0C3D2B]">
         {children}
       </body>
     </html>
