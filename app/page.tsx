@@ -207,39 +207,47 @@ export default function Home() {
   return (
     <main className="min-h-screen flex flex-col justify-between max-w-2xl mx-auto px-4 py-4 md:py-6 relative">
       {/* Top Brand Bar */}
-      <header className="flex items-center justify-between border-b border-slate-200/80 pb-3 mb-4">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center shadow-sm">
-            <Sprout className="w-5 h-5" />
+      <header className="flex items-center justify-between border-b border-emerald-950/10 pb-3 mb-4 backdrop-blur-sm">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-700 to-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-700/20 ring-2 ring-emerald-500/20">
+            <Sprout className="w-5 h-5 text-white" />
           </div>
           <div className="text-left">
-            <h1 className="font-black text-slate-900 text-sm md:text-base leading-tight">
-              Kisan Decision AI
-            </h1>
-            <p className="text-[11px] text-emerald-800 font-semibold">
-              Voice-First A2UI Platform for Bharat
+            <div className="flex items-center gap-1.5">
+              <h1 className="font-black text-slate-900 text-sm md:text-base tracking-tight leading-tight">
+                Kisan Decision AI
+              </h1>
+              <span className="hidden sm:inline-flex items-center gap-1 bg-emerald-100/80 text-emerald-800 text-[10px] font-bold px-1.5 py-0.2 rounded-full border border-emerald-300/60">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                A2UI
+              </span>
+            </div>
+            <p className="text-[11px] text-emerald-800 font-medium">
+              Voice-First Decision Platform for Bharat
             </p>
           </div>
         </div>
 
         {/* 3-Way Multilingual Selector (Gujarati, Hindi, English) */}
-        <div className="flex items-center bg-slate-100 p-1 rounded-full border border-slate-200 gap-0.5">
+        <div className="flex items-center bg-white/90 p-1 rounded-full border border-emerald-200/80 shadow-sm gap-0.5">
           <button
             onClick={() => {
               setSpeechLang('gu-IN');
-              if (surfaceState.phase === 'WELCOME') {
-                setSurfaceState((p) => ({
-                  ...p,
-                  activeLanguage: 'gu',
-                  agentSpeechText:
-                    'નમસ્તે ખેડૂત મિત્ર! તમારી પાક વિશે બોલીને જણાવો—જેમ કે તમારી પાસે કેટલો માલ છે અને સ્થાનિક વેપારી શું ભાવ આપે છે?',
-                }));
-              }
+              setSurfaceState((p) => ({
+                ...p,
+                activeLanguage: 'gu',
+                ...(p.phase === 'WELCOME'
+                  ? {
+                      agentSpeechText:
+                        'નમસ્તે ખેડૂત મિત્ર! તમારી પાક વિશે બોલીને જણાવો—જેમ કે તમારી પાસે કેટલો માલ છે અને સ્થાનિક વેપારી શું ભાવ આપે છે?',
+                    }
+                  : {}),
+              }));
             }}
-            className={`text-xs font-bold px-3 py-1 rounded-full transition-all ${
+            className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
               speechLang === 'gu-IN'
-                ? 'bg-emerald-700 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-gradient-to-r from-emerald-700 to-emerald-600 text-white shadow-sm shadow-emerald-700/20'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
             ગુજરાતી
@@ -247,19 +255,21 @@ export default function Home() {
           <button
             onClick={() => {
               setSpeechLang('hi-IN');
-              if (surfaceState.phase === 'WELCOME') {
-                setSurfaceState((p) => ({
-                  ...p,
-                  activeLanguage: 'hi',
-                  agentSpeechText:
-                    'नमस्ते किसान भाई! अपनी फसल के बारे में बोलकर बताएं—जैसे आपके पास कितनी फसल है और लोकल व्यापारी क्या भाव दे रहा है?',
-                }));
-              }
+              setSurfaceState((p) => ({
+                ...p,
+                activeLanguage: 'hi',
+                ...(p.phase === 'WELCOME'
+                  ? {
+                      agentSpeechText:
+                        'नमस्ते किसान भाई! अपनी फसल के बारे में बोलकर बताएं—जैसे आपके पास कितनी फसल है और लोकल व्यापारी क्या भाव दे रहा है?',
+                    }
+                  : {}),
+              }));
             }}
-            className={`text-xs font-bold px-3 py-1 rounded-full transition-all ${
+            className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
               speechLang === 'hi-IN'
-                ? 'bg-emerald-700 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-gradient-to-r from-emerald-700 to-emerald-600 text-white shadow-sm shadow-emerald-700/20'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
             हिंदी
@@ -267,19 +277,21 @@ export default function Home() {
           <button
             onClick={() => {
               setSpeechLang('en-IN');
-              if (surfaceState.phase === 'WELCOME') {
-                setSurfaceState((p) => ({
-                  ...p,
-                  activeLanguage: 'en',
-                  agentSpeechText:
-                    'Namaste Kisan brother! Speak and tell us about your harvest—such as which crop you have and what price your local trader is offering.',
-                }));
-              }
+              setSurfaceState((p) => ({
+                ...p,
+                activeLanguage: 'en',
+                ...(p.phase === 'WELCOME'
+                  ? {
+                      agentSpeechText:
+                        'Namaste Kisan brother! Speak and tell us about your harvest—such as which crop you have and what price your local trader is offering.',
+                    }
+                  : {}),
+              }));
             }}
-            className={`text-xs font-bold px-3 py-1 rounded-full transition-all ${
+            className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
               speechLang === 'en-IN'
-                ? 'bg-emerald-700 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-gradient-to-r from-emerald-700 to-emerald-600 text-white shadow-sm shadow-emerald-700/20'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
             English

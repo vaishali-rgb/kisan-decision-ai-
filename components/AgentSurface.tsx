@@ -70,7 +70,7 @@ export const AgentSurface: React.FC<AgentSurfaceProps> = ({
   );
 
   return (
-    <div className="w-full flex flex-col items-center pb-24">
+    <div className="w-full flex flex-col items-center pb-36">
       {/* Dynamic Google A2UI Declarative Component Catalog Renderer */}
       {surfaceState.components && surfaceState.components.length > 0 && phase !== 'WELCOME' ? (
         <>
@@ -82,6 +82,8 @@ export const AgentSurface: React.FC<AgentSurfaceProps> = ({
             const dynamicProps: Record<string, any> = {
               ...node.properties,
               activeLanguage,
+              isSpeaking,
+              isListening,
               onToggleMic,
               onStopListening,
               onSelectPrompt,
@@ -108,6 +110,7 @@ export const AgentSurface: React.FC<AgentSurfaceProps> = ({
             <StorageBreakEvenModal
               storageData={storageBreakEven}
               onClose={() => setIsStorageModalOpen(false)}
+              activeLanguage={activeLanguage}
             />
           )}
         </>
@@ -129,11 +132,12 @@ export const AgentSurface: React.FC<AgentSurfaceProps> = ({
             <VoicePulseIndicator
               transcript={transcript}
               onStopListening={onStopListening}
+              activeLanguage={activeLanguage}
             />
           )}
 
           {/* 3. Catalog Component: ThinkingProgress (Deterministic decision solving) */}
-          {phase === 'THINKING' && <ThinkingProgress />}
+          {phase === 'THINKING' && <ThinkingProgress activeLanguage={activeLanguage} />}
         </>
       )}
     </div>
