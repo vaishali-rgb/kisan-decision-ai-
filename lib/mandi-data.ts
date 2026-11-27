@@ -38,6 +38,42 @@ export interface CropMarketProfile {
 }
 
 export const CROP_MARKET_DATABASE: Record<string, CropMarketProfile> = {
+  strawberry: {
+    cropKey: 'strawberry',
+    nameEn: 'Strawberry',
+    nameHi: 'स्ट्रॉबेरी',
+    nameGu: 'સ્ટ્રોબેરી',
+    hindiAliases: ['strawberry', 'strawberries', 'स्ट्रॉबेरी', 'स्ट्रॉबेरीस', 'સ્ટ્રોબેરી'],
+    isPerishable: true,
+    perishabilityDays: 2,
+    typicalLocalTraderOffer: 14000, // ₹140/kg
+    nearbyMandis: [
+      {
+        mandiName: 'Surat Premium Fruit Yard',
+        mandiNameHi: 'सूरत फल मंडी',
+        distanceKm: 38,
+        modalPricePerQuintal: 16800,
+        transitShrinkagePercent: 1.5,
+        soloDedicatedFreight: 1200,
+        pooledFpoFreight: 500,
+        handlingCostPerQuintal: 45,
+        mandiCessPercent: 1.0,
+        settlementDays: 0,
+      },
+      {
+        mandiName: 'Navsari Market Yard',
+        mandiNameHi: 'नवसारी फल यार्ड',
+        distanceKm: 18,
+        modalPricePerQuintal: 15900,
+        transitShrinkagePercent: 1.0,
+        soloDedicatedFreight: 700,
+        pooledFpoFreight: 300,
+        handlingCostPerQuintal: 40,
+        mandiCessPercent: 1.0,
+        settlementDays: 0,
+      },
+    ],
+  },
   banana: {
     cropKey: 'banana',
     nameEn: 'Banana',
@@ -461,27 +497,69 @@ export function createDynamicCropProfile(cropName: string, estimatedLocalPrice?:
 export function identifyCropFromTranscript(text: string): CropMarketProfile | null {
   const normalized = text.toLowerCase();
 
-  // 1. Direct alias matching across database
+  // 1. Direct alias matching across database (Okra, Wheat, Banana, Strawberry, Onion, Tomato, etc.)
   for (const crop of Object.values(CROP_MARKET_DATABASE)) {
     if (crop.hindiAliases.some((alias) => normalized.includes(alias))) {
       return crop;
     }
   }
 
-  // 2. Pattern matching for generic crops: "mere paas [CROP] hai", "I have [CROP]"
-  const englishCropMatch = normalized.match(/(?:i have|selling|harvest of|about|rate for)\s+([a-z]+)/i);
-  if (englishCropMatch && englishCropMatch[1]) {
-    const candidate = englishCropMatch[1].trim();
-    if (!['quintal', 'quintals', 'today', 'cash', 'money'].includes(candidate)) {
-      return createDynamicCropProfile(candidate);
+  // 2. Pattern A: "[number] quintals of [CROP]" (e.g. "20 Quintels of strawberry", "50 kg of mango")
+  const ofCropMatch = normalized.match(
+    /(?:\d+(?:\.\d+)?)\s*(?:quintals?|quintels?|qtl|q|kuintals?|क्विंटल|क्विन्टल|kg|kilo|किलो|tons?|टन|बोरी|bags)\s*(?:of\s+|की\s+|का\s+)?([a-z\u0900-\u097F]+)/i
+  );
+  if (ofCropMatch && ofCropMatch[1]) {
+    const candidate = ofCropMatch[1].trim();
+    if (!['today', 'cash', 'money', 'urgent', 'rate', 'price', 'aaj', 'kal', 'available'].includes(candidate)) {
+      return CROP_MARKET_DATABASE[candidate] || createDynamicCropProfile(candidate);
     }
   }
 
-  const hindiCropMatch = normalized.match(/(?:मेरे पास|हमारा|फसल)\s+([\u0900-\u097F]+)/);
+  // 3. Pattern B: "[CROP] [number] quintals" (e.g. "strawberry 20 quintals")
+  const cropBeforeQtyMatch = normalized.match(
+    /([a-z\u0900-\u097F]+)\s+(?:\d+(?:\.\d+)?)\s*(?:quintals?|quintels?|qtl|q|kuintals?|क्विंटल|क्विन्टल|kg|kilo|किलो|tons?|टन|बोरी|bags)/i
+  );
+  if (cropBeforeQtyMatch && cropBeforeQtyMatch[1]) {
+    const candidate = cropBeforeQtyMatch[1].trim();
+    if (!['i', 'have', 'mere', 'paas', 'total', 'selling', 'rate', 'about'].includes(candidate)) {
+      return CROP_MARKET_DATABASE[candidate] || createDynamicCropProfile(candidate);
+    }
+  }
+
+  // 4. Pattern C: "I have [CROP]" (e.g. "i have strawberry", "selling strawberry")
+  const englishCropMatch = normalized.match(/(?:i have|selling|harvest of|about|rate for|price of)\s+(?:a\s+|some\s+)?([a-z\u0900-\u097F]+)/i);
+  if (englishCropMatch && englishCropMatch[1]) {
+    const candidate = englishCropMatch[1].trim();
+    if (!['quintal', 'quintals', 'quintel', 'quintels', 'today', 'cash', 'money', 'urgent'].includes(candidate)) {
+      return CROP_MARKET_DATABASE[candidate] || createDynamicCropProfile(candidate);
+    }
+  }
+
+  // 5. Pattern D: "मेरे पास [CROP] है"
+  const hindiCropMatch = normalized.match(/(?:मेरे पास|हमारा|हमारी|फसल)\s+([\u0900-\u097F]+)/);
   if (hindiCropMatch && hindiCropMatch[1]) {
     const candidate = hindiCropMatch[1].trim();
     if (!['क्विंटल', 'आज', 'कल', 'पैसा', 'रुपये'].includes(candidate)) {
-      return createDynamicCropProfile(candidate);
+      return CROP_MARKET_DATABASE[candidate] || createDynamicCropProfile(candidate);
+    }
+  }
+
+  // 6. Token-based fallback: filter out common English & Hindi stopwords
+  const words = normalized.replace(/[^\w\s\u0900-\u097F]/g, ' ').split(/\s+/).filter(Boolean);
+  const STOP_WORDS = new Set([
+    'i', 'have', 'my', 'we', 'our', 'he', 'she', 'they', 'a', 'an', 'the',
+    'is', 'are', 'was', 'were', 'am', 'and', 'or', 'of', 'in', 'on', 'at', 'to', 'for',
+    'quintal', 'quintals', 'quintel', 'quintels', 'qtl', 'q', 'kg', 'kilo', 'ton', 'tons', 'bags', 'bag',
+    'rate', 'price', 'bhav', 'rupee', 'rupees', 'rs', 'inr', 'cash', 'money', 'today', 'tomorrow',
+    'urgent', 'immediate', 'local', 'trader', 'market', 'mandi', 'sell', 'selling', 'produce',
+    'mere', 'paas', 'hai', 'hain', 'ka', 'ki', 'ke', 'ko', 'se', 'mein', 'par',
+    'aaj', 'kal', 'parso', 'paisa', 'paise', 'rupay', 'rupaye', 'batao', 'chahiye',
+    'de', 'raha', 'rahe', 'kya', 'kitna', 'kitne', 'ek', 'do', 'teen', 'char', 'paanch',
+  ]);
+
+  for (const word of words) {
+    if (!STOP_WORDS.has(word) && isNaN(Number(word)) && word.length > 2) {
+      return CROP_MARKET_DATABASE[word] || createDynamicCropProfile(word);
     }
   }
 

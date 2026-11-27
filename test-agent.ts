@@ -10,8 +10,27 @@ console.log('====================================================');
 console.log('🌱 KISAN DECISION AI — AUTOMATED TEST SUITE');
 console.log('====================================================\n');
 
-// TEST 0: Banana Detection (English & Hindi)
-console.log('--- TEST 0: Banana Detection in English & Hindi ---');
+// TEST 0: Strawberry & Banana Detection (English & Hindi)
+console.log('--- TEST 0: Strawberry & Banana Detection ---');
+const transcriptStrawberry = 'I have 20 Quintels of strawberry';
+const extractedStrawberry = extractFarmerIntentOffline(transcriptStrawberry);
+console.log('Strawberry Extraction:', {
+  cropKey: extractedStrawberry.detectedCropKey,
+  cropName: extractedStrawberry.detectedCropName,
+  cropNameHi: extractedStrawberry.detectedCropNameHi,
+  qty: extractedStrawberry.quantityQuintals,
+});
+
+if (
+  extractedStrawberry.detectedCropKey === 'strawberry' &&
+  extractedStrawberry.quantityQuintals === 20
+) {
+  console.log('✅ Strawberry Extraction ("I have 20 Quintels of strawberry"): 100% PASSED\n');
+} else {
+  console.error('❌ Strawberry extraction failed:', extractedStrawberry);
+  process.exit(1);
+}
+
 const transcriptBananaEn = 'I have 20 quintals of banana, local trader is offering 1400';
 const extractedBananaEn = extractFarmerIntentOffline(transcriptBananaEn);
 console.log('English Banana:', {

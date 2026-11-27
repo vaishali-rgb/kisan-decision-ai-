@@ -44,9 +44,9 @@ export function extractFarmerIntentOffline(transcript: string, previousState?: F
     result.detectedCropNameHi = previousState.cropNameHi;
   }
 
-  // 2. Extract Quantity (Look for numbers followed by quintal, q, kuintal, बोरी, etc.)
-  const quantityRegex = /(\d+(?:\.\d+)?)\s*(?:quintal|qtl|q|quintel|kintal|क्विंटल|क्विन्टल|quntal)/i;
-  const generalNumRegex = /(\d+)\s*(?:ton|टन|बोरी|bags)/i;
+  // 2. Extract Quantity (Look for numbers followed by quintal, quintels, q, kuintal, बोरी, etc.)
+  const quantityRegex = /(\d+(?:\.\d+)?)\s*(?:quintals?|quintels?|qtl|q|kuintals?|kintals?|quntals?|क्विंटल|क्विन्टल)/i;
+  const generalNumRegex = /(\d+(?:\.\d+)?)\s*(?:ton|tons?|टन|बोरी|bags|kg|kilo|किलो)/i;
   const matchQty = text.match(quantityRegex) || text.match(generalNumRegex);
   if (matchQty) {
     result.quantityQuintals = parseFloat(matchQty[1]);
