@@ -10,6 +10,36 @@ console.log('====================================================');
 console.log('🌱 KISAN DECISION AI — AUTOMATED TEST SUITE');
 console.log('====================================================\n');
 
+// TEST 0: Banana Detection (English & Hindi)
+console.log('--- TEST 0: Banana Detection in English & Hindi ---');
+const transcriptBananaEn = 'I have 20 quintals of banana, local trader is offering 1400';
+const extractedBananaEn = extractFarmerIntentOffline(transcriptBananaEn);
+console.log('English Banana:', {
+  crop: extractedBananaEn.detectedCropName,
+  qty: extractedBananaEn.quantityQuintals,
+  price: extractedBananaEn.localOfferPerQuintal,
+});
+
+const transcriptBananaHi = 'मेरे पास 20 क्विंटल केला है लोकल व्यापारी 1400 दे रहा है';
+const extractedBananaHi = extractFarmerIntentOffline(transcriptBananaHi);
+console.log('Hindi Banana:', {
+  crop: extractedBananaHi.detectedCropNameHi,
+  qty: extractedBananaHi.quantityQuintals,
+  price: extractedBananaHi.localOfferPerQuintal,
+});
+
+if (
+  extractedBananaEn.detectedCropKey === 'banana' &&
+  extractedBananaHi.detectedCropKey === 'banana' &&
+  extractedBananaEn.quantityQuintals === 20 &&
+  extractedBananaEn.localOfferPerQuintal === 1400
+) {
+  console.log('✅ Banana Extraction (EN + HI): 100% PASSED\n');
+} else {
+  console.error('❌ Banana extraction failed');
+  process.exit(1);
+}
+
 // TEST 1: Case 1 Okra (Perishable, Urgent Cash Today)
 console.log('--- TEST 1: Case Model 1 (Okra with Same-Day Cash Urgency) ---');
 const transcriptOkra = 'मेरे पास 6 क्विंटल भिंडी है लोकल व्यापारी 2550 दे रहा है पैसा आज ही चाहिए';

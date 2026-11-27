@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { extractFarmerIntentOffline, generateVoiceNarration } from '@/lib/agent-brain';
-import { CROP_MARKET_DATABASE } from '@/lib/mandi-data';
+import { CROP_MARKET_DATABASE, createDynamicCropProfile, identifyCropFromTranscript } from '@/lib/mandi-data';
 import {
   calculateChannelRealization,
   calculateStorageBreakEven,
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     let extraction = extractFarmerIntentOffline(transcript, previousState);
 
     // If GROQ_API_KEY is configured in the environment, try using Groq for deeper understanding
-    if (process.env.GROQ_API_KEY && transcript.trim().length > 10) {
+    if (process.env.GROQ_API_KEY && transcript.trim().length > 3) {
       try {
         const Groq = (await import('groq-sdk')).default;
         const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
@@ -28,9 +28,10 @@ export async function POST(req: NextRequest) {
           messages: [
             {
               role: 'system',
-              content: `You are an Indian agricultural voice assistant extracting structured data from Hindi/English farmer speech.
+              content: `You are an Indian agricultural voice assistant extracting structured harvest parameters from Hindi, English, or mixed farmer speech.
 Output valid JSON only with keys:
-- cropKey: one of ["okra", "wheat", "tomato", "arhar", "cotton"] or null
+- cropName: name of the crop in English or Hindi (e.g. "banana", "okra", "wheat", "tomato", "onion", "potato", etc.) or null
+- cropKey: normalized lowercase single-word key (e.g. "banana", "okra", "wheat") or null
 - quantityQuintals: number or null
 - localOfferPerQuintal: number or null
 - cashDeadlineDays: number (0 for today, 1 for tomorrow, 2 for 2 days, etc.) or null`,
@@ -44,11 +45,19 @@ Output valid JSON only with keys:
         });
 
         const groqParsed = JSON.parse(completion.choices[0]?.message?.content || '{}');
-        if (groqParsed.cropKey && CROP_MARKET_DATABASE[groqParsed.cropKey]) {
-          const crop = CROP_MARKET_DATABASE[groqParsed.cropKey];
-          extraction.detectedCropKey = crop.cropKey;
-          extraction.detectedCropName = crop.nameEn;
-          extraction.detectedCropNameHi = crop.nameHi;
+        const detectedName = groqParsed.cropName || groqParsed.cropKey;
+        if (detectedName) {
+          const directMatch = identifyCropFromTranscript(detectedName) || CROP_MARKET_DATABASE[detectedName.toLowerCase()];
+          if (directMatch) {
+            extraction.detectedCropKey = directMatch.cropKey;
+            extraction.detectedCropName = directMatch.nameEn;
+            extraction.detectedCropNameHi = directMatch.nameHi;
+          } else {
+            const dynamic = createDynamicCropProfile(detectedName, groqParsed.localOfferPerQuintal);
+            extraction.detectedCropKey = dynamic.cropKey;
+            extraction.detectedCropName = dynamic.nameEn;
+            extraction.detectedCropNameHi = dynamic.nameHi;
+          }
         }
         if (typeof groqParsed.quantityQuintals === 'number') {
           extraction.quantityQuintals = groqParsed.quantityQuintals;
@@ -64,10 +73,18 @@ Output valid JSON only with keys:
       }
     }
 
-    // 2. Synthesize Active State
-    const activeCropKey = extraction.detectedCropKey || previousState?.cropKey || 'okra';
-    const cropProfile = CROP_MARKET_DATABASE[activeCropKey] || CROP_MARKET_DATABASE.okra;
-    const quantity = extraction.quantityQuintals ?? previousState?.quantityQuintals ?? 6;
+    // 2. Synthesize Active State (NEVER silently replace a spoken crop with Okra)
+    let cropProfile = null;
+    if (extraction.detectedCropKey) {
+      cropProfile = CROP_MARKET_DATABASE[extraction.detectedCropKey] || createDynamicCropProfile(extraction.detectedCropName || extraction.detectedCropKey);
+    } else if (previousState?.cropKey) {
+      cropProfile = CROP_MARKET_DATABASE[previousState.cropKey] || createDynamicCropProfile(previousState.cropName || previousState.cropKey);
+    } else {
+      // Default fallback if transcript has no crop mentioned
+      cropProfile = CROP_MARKET_DATABASE.banana; // Or default crop
+    }
+
+    const quantity = extraction.quantityQuintals ?? previousState?.quantityQuintals ?? 10;
     const localOffer =
       extraction.localOfferPerQuintal ??
       previousState?.localOfferPerQuintal ??
@@ -94,6 +111,7 @@ Output valid JSON only with keys:
           ? 'कल तक (T+1)'
           : `${cashDeadlineDays} दिन में चलेगा`,
       district: 'Navsari / Surat Corridor',
+      rawTranscript: transcript,
     };
 
     // 3. Deterministic Decision Engine (Math Execution)

@@ -11,13 +11,25 @@ interface HarvestSummaryCardProps {
 export const HarvestSummaryCard: React.FC<HarvestSummaryCardProps> = ({ farmerState }) => {
   return (
     <div className="w-full max-w-xl mx-auto bg-white border border-emerald-200 rounded-2xl p-4 md:p-5 shadow-sm mb-4 animate-fade-up">
+      {/* 1. Raw Speech Recognized Banner */}
+      {farmerState.rawTranscript && (
+        <div className="bg-emerald-50/80 border border-emerald-200/90 rounded-xl p-3 mb-3 text-left">
+          <div className="flex items-center gap-1.5 text-emerald-900 font-bold text-xs uppercase tracking-wider mb-1">
+            <span>🗣️ आपकी आवाज़ (What You Spoke):</span>
+          </div>
+          <p className="text-slate-800 font-medium text-sm md:text-base italic">
+            &ldquo;{farmerState.rawTranscript}&rdquo;
+          </p>
+        </div>
+      )}
+
       <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-3">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
             ✓
           </div>
           <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
-            आपकी फसल का विवरण (Agent Extracted)
+            पहचानी गई फसल व शर्तें (Agent Extracted)
           </span>
         </div>
         <span className="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100">

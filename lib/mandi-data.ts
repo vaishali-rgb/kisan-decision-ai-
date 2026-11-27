@@ -38,6 +38,54 @@ export interface CropMarketProfile {
 }
 
 export const CROP_MARKET_DATABASE: Record<string, CropMarketProfile> = {
+  banana: {
+    cropKey: 'banana',
+    nameEn: 'Banana',
+    nameHi: 'केला',
+    nameGu: 'કેળા',
+    hindiAliases: [
+      'banana',
+      'kela',
+      'kele',
+      'kelaa',
+      'केला',
+      'केले',
+      'केलों',
+      'केळ',
+      'કેળા',
+      'बनना',
+      'बनाना',
+    ],
+    isPerishable: true,
+    perishabilityDays: 4, // Ripening curve
+    typicalLocalTraderOffer: 1400, // ₹14/kg farmgate typical
+    nearbyMandis: [
+      {
+        mandiName: 'Surat Wholesale Fruit Yard',
+        mandiNameHi: 'सूरत थोक फल मंडी',
+        distanceKm: 38,
+        modalPricePerQuintal: 1720,
+        transitShrinkagePercent: 1.0,
+        soloDedicatedFreight: 1000,
+        pooledFpoFreight: 420,
+        handlingCostPerQuintal: 35,
+        mandiCessPercent: 1.0,
+        settlementDays: 0, // Same-day fruit auction cash
+      },
+      {
+        mandiName: 'Navsari Fruit Market',
+        mandiNameHi: 'नवसारी फल मंडी',
+        distanceKm: 18,
+        modalPricePerQuintal: 1650,
+        transitShrinkagePercent: 0.5,
+        soloDedicatedFreight: 600,
+        pooledFpoFreight: 260,
+        handlingCostPerQuintal: 30,
+        mandiCessPercent: 1.0,
+        settlementDays: 0, // Same-day cash settlement
+      },
+    ],
+  },
   okra: {
     cropKey: 'okra',
     nameEn: 'Okra (Ladyfinger)',
@@ -146,6 +194,66 @@ export const CROP_MARKET_DATABASE: Record<string, CropMarketProfile> = {
       isEligible: true,
     },
   },
+  onion: {
+    cropKey: 'onion',
+    nameEn: 'Onion (Pyaaz)',
+    nameHi: 'प्याज़',
+    nameGu: 'ડુંગળી',
+    hindiAliases: ['onion', 'pyaaz', 'pyaj', 'kanda', 'प्याज़', 'प्याज', 'कांदा', 'ડુંગળી'],
+    isPerishable: true,
+    perishabilityDays: 30,
+    typicalLocalTraderOffer: 1600,
+    nearbyMandis: [
+      {
+        mandiName: 'Surat APMC Veg Yard',
+        mandiNameHi: 'सूरत एपीएमसी मंडी',
+        distanceKm: 40,
+        modalPricePerQuintal: 1950,
+        transitShrinkagePercent: 2.0,
+        soloDedicatedFreight: 1100,
+        pooledFpoFreight: 480,
+        handlingCostPerQuintal: 30,
+        mandiCessPercent: 1.0,
+        settlementDays: 0,
+      },
+      {
+        mandiName: 'Navsari Vegetable Market',
+        mandiNameHi: 'नवसारी सब्ज़ी मंडी',
+        distanceKm: 18,
+        modalPricePerQuintal: 1820,
+        transitShrinkagePercent: 1.0,
+        soloDedicatedFreight: 600,
+        pooledFpoFreight: 260,
+        handlingCostPerQuintal: 28,
+        mandiCessPercent: 1.0,
+        settlementDays: 0,
+      },
+    ],
+  },
+  potato: {
+    cropKey: 'potato',
+    nameEn: 'Potato (Aloo)',
+    nameHi: 'आलू',
+    nameGu: 'બટાકા',
+    hindiAliases: ['potato', 'aloo', 'alu', 'batata', 'आलू', 'बटाटा', 'બટાકા'],
+    isPerishable: false,
+    perishabilityDays: 90,
+    typicalLocalTraderOffer: 1200,
+    nearbyMandis: [
+      {
+        mandiName: 'Surat APMC Mandi',
+        mandiNameHi: 'सूरत एपीएमसी मंडी',
+        distanceKm: 42,
+        modalPricePerQuintal: 1480,
+        transitShrinkagePercent: 1.0,
+        soloDedicatedFreight: 1000,
+        pooledFpoFreight: 420,
+        handlingCostPerQuintal: 28,
+        mandiCessPercent: 1.0,
+        settlementDays: 1,
+      },
+    ],
+  },
   tomato: {
     cropKey: 'tomato',
     nameEn: 'Tomato',
@@ -227,6 +335,54 @@ export const CROP_MARKET_DATABASE: Record<string, CropMarketProfile> = {
       isEligible: true,
     },
   },
+  paddy: {
+    cropKey: 'paddy',
+    nameEn: 'Paddy / Rice (Dhan)',
+    nameHi: 'धान (चावल)',
+    nameGu: 'ડાંગર',
+    hindiAliases: ['paddy', 'rice', 'dhan', 'chawal', 'धान', 'चावल', 'ડાંગર'],
+    isPerishable: false,
+    perishabilityDays: 365,
+    typicalLocalTraderOffer: 2183,
+    nearbyMandis: [
+      {
+        mandiName: 'Bardoli Rice Mandi',
+        mandiNameHi: 'बारडोली धान मंडी',
+        distanceKm: 25,
+        modalPricePerQuintal: 2450,
+        transitShrinkagePercent: 1.0,
+        soloDedicatedFreight: 1200,
+        pooledFpoFreight: 500,
+        handlingCostPerQuintal: 35,
+        mandiCessPercent: 0.8,
+        settlementDays: 1,
+      },
+    ],
+  },
+  soybean: {
+    cropKey: 'soybean',
+    nameEn: 'Soybean',
+    nameHi: 'सोयाबीन',
+    nameGu: 'સોયાબીન',
+    hindiAliases: ['soybean', 'soya', 'soyabean', 'सोयाबीन', 'સોયાબીન'],
+    isPerishable: false,
+    perishabilityDays: 300,
+    typicalLocalTraderOffer: 4600,
+    nearbyMandis: [
+      {
+        mandiName: 'Navsari APMC Yard',
+        mandiNameHi: 'नवसारी एपीएमसी यार्ड',
+        distanceKm: 22,
+        modalPricePerQuintal: 5050,
+        transitShrinkagePercent: 0.8,
+        soloDedicatedFreight: 1300,
+        pooledFpoFreight: 520,
+        handlingCostPerQuintal: 40,
+        mandiCessPercent: 1.0,
+        settlementDays: 1,
+      },
+    ],
+  },
   cotton: {
     cropKey: 'cotton',
     nameEn: 'Cotton (Kapas)',
@@ -254,18 +410,80 @@ export const CROP_MARKET_DATABASE: Record<string, CropMarketProfile> = {
 };
 
 /**
+ * Creates a dynamic profile for ANY crop not explicitly hardcoded
+ * Ensures the system NEVER silently defaults to Okra!
+ */
+export function createDynamicCropProfile(cropName: string, estimatedLocalPrice?: number): CropMarketProfile {
+  const basePrice = estimatedLocalPrice && estimatedLocalPrice > 500 ? estimatedLocalPrice : 2000;
+  const modalMandiPrice = Math.round(basePrice * 1.15); // typical 15% mandi spread
+
+  return {
+    cropKey: cropName.toLowerCase().replace(/\s+/g, '_'),
+    nameEn: cropName.charAt(0).toUpperCase() + cropName.slice(1),
+    nameHi: cropName,
+    nameGu: cropName,
+    hindiAliases: [cropName.toLowerCase()],
+    isPerishable: true,
+    perishabilityDays: 5,
+    typicalLocalTraderOffer: basePrice,
+    nearbyMandis: [
+      {
+        mandiName: 'Surat Regional APMC',
+        mandiNameHi: 'सूरत क्षेत्रीय एपीएमसी मंडी',
+        distanceKm: 35,
+        modalPricePerQuintal: modalMandiPrice,
+        transitShrinkagePercent: 1.0,
+        soloDedicatedFreight: 900,
+        pooledFpoFreight: 380,
+        handlingCostPerQuintal: 35,
+        mandiCessPercent: 1.0,
+        settlementDays: 0,
+      },
+      {
+        mandiName: 'Navsari Market Yard',
+        mandiNameHi: 'नवसारी यार्ड मंडी',
+        distanceKm: 18,
+        modalPricePerQuintal: Math.round(basePrice * 1.11),
+        transitShrinkagePercent: 0.5,
+        soloDedicatedFreight: 600,
+        pooledFpoFreight: 250,
+        handlingCostPerQuintal: 30,
+        mandiCessPercent: 1.0,
+        settlementDays: 0,
+      },
+    ],
+  };
+}
+
+/**
  * Match crop key from user voice transcript
  */
 export function identifyCropFromTranscript(text: string): CropMarketProfile | null {
   const normalized = text.toLowerCase();
+
+  // 1. Direct alias matching across database
   for (const crop of Object.values(CROP_MARKET_DATABASE)) {
     if (crop.hindiAliases.some((alias) => normalized.includes(alias))) {
       return crop;
     }
   }
-  // Default fallback to wheat if agricultural context is detected
-  if (normalized.includes('fasal') || normalized.includes('khet') || normalized.includes('quintal')) {
-    return CROP_MARKET_DATABASE.wheat;
+
+  // 2. Pattern matching for generic crops: "mere paas [CROP] hai", "I have [CROP]"
+  const englishCropMatch = normalized.match(/(?:i have|selling|harvest of|about|rate for)\s+([a-z]+)/i);
+  if (englishCropMatch && englishCropMatch[1]) {
+    const candidate = englishCropMatch[1].trim();
+    if (!['quintal', 'quintals', 'today', 'cash', 'money'].includes(candidate)) {
+      return createDynamicCropProfile(candidate);
+    }
   }
+
+  const hindiCropMatch = normalized.match(/(?:मेरे पास|हमारा|फसल)\s+([\u0900-\u097F]+)/);
+  if (hindiCropMatch && hindiCropMatch[1]) {
+    const candidate = hindiCropMatch[1].trim();
+    if (!['क्विंटल', 'आज', 'कल', 'पैसा', 'रुपये'].includes(candidate)) {
+      return createDynamicCropProfile(candidate);
+    }
+  }
+
   return null;
 }

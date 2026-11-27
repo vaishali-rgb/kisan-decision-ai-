@@ -28,6 +28,7 @@ export interface FarmerHarvestState {
   cashDeadlineLabel: string;
   cashDeadlineLabelHi: string;
   district: string;
+  rawTranscript?: string; // What the farmer actually spoke
 }
 
 /**

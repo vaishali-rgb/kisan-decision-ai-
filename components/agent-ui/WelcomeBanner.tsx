@@ -15,9 +15,10 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({
   isListening,
 }) => {
   const samplePrompts = [
+    'मेरे पास 20 क्विंटल केला है, लोकल व्यापारी 1400 दे रहा है, पैसा आज ही चाहिए',
     'मेरे पास 6 क्विंटल भिंडी है, लोकल व्यापारी 2550 दे रहा है, पैसा आज ही चाहिए',
     '10 क्विंटल गेहूं बेचना है, गांव में 2500 का भाव मिल रहा है',
-    '15 क्विंटल टमाटर है, 1800 का रेट मिल रहा है',
+    'I have 15 quintals of banana, local rate is 1400',
   ];
 
   return (

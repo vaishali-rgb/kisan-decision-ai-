@@ -7,6 +7,7 @@ import { AgentSurface } from '@/components/AgentSurface';
 import { Sprout } from 'lucide-react';
 
 export default function Home() {
+  const [speechLang, setSpeechLang] = useState<'hi-IN' | 'en-IN'>('hi-IN');
   const [surfaceState, setSurfaceState] = useState<A2UISurfaceState>({
     surfaceId: 'kisan-main-surface',
     phase: 'WELCOME',
@@ -23,6 +24,7 @@ export default function Home() {
   });
 
   const voiceControllerRef = useRef<VoiceController | null>(null);
+  const activeTranscriptRef = useRef<string>('');
 
   // Initialize Speech Controller on mount
   useEffect(() => {
@@ -35,14 +37,15 @@ export default function Home() {
 
   // Process text prompt through the Agent Decision Pipeline
   const processTranscript = async (text: string) => {
-    if (!text.trim()) return;
+    const queryText = text?.trim() || activeTranscriptRef.current?.trim();
+    if (!queryText) return;
 
     // Transition to thinking phase
     setSurfaceState((prev) => ({
       ...prev,
       phase: 'THINKING',
       isListening: false,
-      transcript: text,
+      transcript: queryText,
     }));
 
     try {
@@ -50,7 +53,7 @@ export default function Home() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          transcript: text,
+          transcript: queryText,
           previousState: surfaceState.farmerState,
         }),
       });
@@ -60,7 +63,11 @@ export default function Home() {
         setSurfaceState((prev) => ({
           ...prev,
           phase: 'RESULTS',
-          farmerState: data.farmerState,
+          transcript: queryText,
+          farmerState: {
+            ...data.farmerState,
+            rawTranscript: queryText,
+          },
           channelResults: data.channelResults,
           storageBreakEven: data.storageBreakEven,
           agentSpeechText: data.voiceNarration,
@@ -70,7 +77,7 @@ export default function Home() {
         if (voiceControllerRef.current) {
           voiceControllerRef.current.speak(
             data.voiceNarration,
-            'hi-IN',
+            speechLang,
             () => setSurfaceState((prev) => ({ ...prev, isSpeaking: true })),
             () => setSurfaceState((prev) => ({ ...prev, isSpeaking: false }))
           );
@@ -96,11 +103,13 @@ export default function Home() {
     if (surfaceState.isListening) {
       vc.stopListening();
       setSurfaceState((prev) => ({ ...prev, isListening: false }));
-      if (surfaceState.transcript) {
-        processTranscript(surfaceState.transcript);
+      const currentText = activeTranscriptRef.current || surfaceState.transcript;
+      if (currentText) {
+        processTranscript(currentText);
       }
     } else {
       vc.stopSpeaking();
+      activeTranscriptRef.current = '';
       setSurfaceState((prev) => ({
         ...prev,
         isListening: true,
@@ -108,8 +117,9 @@ export default function Home() {
       }));
 
       vc.startListening({
-        lang: 'hi-IN',
+        lang: speechLang,
         onResult: (transcriptText, isFinal) => {
+          activeTranscriptRef.current = transcriptText;
           setSurfaceState((prev) => ({
             ...prev,
             transcript: transcriptText,
@@ -125,6 +135,9 @@ export default function Home() {
         },
         onEnd: () => {
           setSurfaceState((prev) => ({ ...prev, isListening: false }));
+          if (activeTranscriptRef.current && surfaceState.phase === 'LISTENING') {
+            processTranscript(activeTranscriptRef.current);
+          }
         },
       });
     }
@@ -133,8 +146,9 @@ export default function Home() {
   const handleStopListening = () => {
     voiceControllerRef.current?.stopListening();
     setSurfaceState((prev) => ({ ...prev, isListening: false }));
-    if (surfaceState.transcript) {
-      processTranscript(surfaceState.transcript);
+    const currentText = activeTranscriptRef.current || surfaceState.transcript;
+    if (currentText) {
+      processTranscript(currentText);
     }
   };
 
@@ -142,7 +156,7 @@ export default function Home() {
     if (!surfaceState.agentSpeechText || !voiceControllerRef.current) return;
     voiceControllerRef.current.speak(
       surfaceState.agentSpeechText,
-      'hi-IN',
+      speechLang,
       () => setSurfaceState((prev) => ({ ...prev, isSpeaking: true })),
       () => setSurfaceState((prev) => ({ ...prev, isSpeaking: false }))
     );
@@ -151,10 +165,11 @@ export default function Home() {
   const handleReset = () => {
     voiceControllerRef.current?.stopSpeaking();
     voiceControllerRef.current?.stopListening();
+    activeTranscriptRef.current = '';
     setSurfaceState({
       surfaceId: 'kisan-main-surface',
       phase: 'WELCOME',
-      activeLanguage: 'hi',
+      activeLanguage: speechLang === 'hi-IN' ? 'hi' : 'en',
       isListening: false,
       isSpeaking: false,
       transcript: '',
@@ -185,10 +200,28 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] font-bold text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-full">
-            हिंदी (Voice)
-          </span>
+        {/* Language Selection Toggle */}
+        <div className="flex items-center bg-slate-100 p-1 rounded-full border border-slate-200">
+          <button
+            onClick={() => setSpeechLang('hi-IN')}
+            className={`text-xs font-bold px-3 py-1 rounded-full transition-all ${
+              speechLang === 'hi-IN'
+                ? 'bg-emerald-700 text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            हिंदी
+          </button>
+          <button
+            onClick={() => setSpeechLang('en-IN')}
+            className={`text-xs font-bold px-3 py-1 rounded-full transition-all ${
+              speechLang === 'en-IN'
+                ? 'bg-emerald-700 text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            English
+          </button>
         </div>
       </header>
 
