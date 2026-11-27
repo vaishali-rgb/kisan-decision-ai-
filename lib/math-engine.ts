@@ -109,7 +109,7 @@ export function calculateChannelRealization(
   channelNameHi: string,
   channelType: 'local_trader' | 'mandi_direct' | 'fpo_pooled' | 'wdra_warehouse',
   input: ChannelCalculationInput,
-  farmerMaxPaymentDays: number,
+  farmerMaxPaymentDays?: number | null,
   channelNameGu?: string
 ): ChannelResult {
   const {
@@ -217,8 +217,11 @@ export function calculateChannelRealization(
   const baselineGross = harvestQuantityQuintals * localOfferBaselinePerQuintal;
   const varianceVsBaseline = netRealization - baselineGross;
 
-  // Deadline viability check
-  const isViableUnderDeadline = paymentSettlementDays <= farmerMaxPaymentDays;
+  // Deadline viability check (flexible if no urgency stated; strict if farmer specified deadline)
+  const isViableUnderDeadline =
+    farmerMaxPaymentDays === undefined || farmerMaxPaymentDays === null
+      ? true
+      : paymentSettlementDays <= farmerMaxPaymentDays;
 
   // Determine status
   let status: ChannelResult['status'] = 'FEASIBLE_BASELINE';

@@ -364,4 +364,45 @@ if (
   process.exit(1);
 }
 
-console.log('🎉 ALL 8 ENGINE AND BOUNDARY VERIFICATIONS PASSED SUCCESSFULLY!');
+// TEST 8: Flexible Cash Deadline Default (When farmer does NOT state cash urgency)
+console.log('--- TEST 8: Flexible Default (No false same-day urgency) ---');
+const transcriptStrawberryNoDeadline = 'I have 20 Quintels of strawberry';
+const extractedNoDeadline = extractFarmerIntentOffline(transcriptStrawberryNoDeadline);
+console.log('Extraction without cash deadline:', {
+  crop: extractedNoDeadline.detectedCropName,
+  cashDeadlineDays: extractedNoDeadline.cashDeadlineDays,
+});
+
+// Calculate route with T+2 payment and NO farmer deadline constraint (null)
+const flexibleRoute = calculateChannelRealization(
+  'mandi_flexible',
+  'Surat APMC Mandi (T+1 Clearance)',
+  'सूरत एपीएमसी मंडी (T+1)',
+  'mandi_direct',
+  {
+    cropName: 'Strawberry',
+    harvestQuantityQuintals: 20,
+    offeredPricePerQuintal: 16800,
+    localOfferBaselinePerQuintal: 14000,
+    shrinkagePercent: 1.0,
+    freightCostTotal: 1200,
+    loadingUnloadingCost: 500,
+    paymentSettlementDays: 1, // T+1
+  },
+  null // Flexible / Unspecified
+);
+
+console.log('Flexible Route Status:', flexibleRoute.status, '| Net Realization: ₹' + flexibleRoute.netRealization);
+
+if (
+  extractedNoDeadline.cashDeadlineDays === undefined &&
+  flexibleRoute.status === 'RECOMMENDED' &&
+  flexibleRoute.isViableUnderDeadline === true
+) {
+  console.log('✅ Flexible Default Rule: PASSED (Does not artificially reject mandis when no deadline stated)\n');
+} else {
+  console.error('❌ Flexible default failed:', { extracted: extractedNoDeadline, route: flexibleRoute });
+  process.exit(1);
+}
+
+console.log('🎉 ALL 9 ENGINE AND BOUNDARY VERIFICATIONS PASSED SUCCESSFULLY!');

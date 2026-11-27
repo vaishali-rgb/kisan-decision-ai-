@@ -138,7 +138,15 @@ export const HarvestSummaryCard: React.FC<HarvestSummaryCardProps> = ({
             {deadlineTitle}
           </div>
           <div className="text-[11px] text-slate-400">
-            {farmerState.cashDeadlineDays === 0 ? 'Same Day' : `T+${farmerState.cashDeadlineDays}`}
+            {farmerState.cashDeadlineDays === 0
+              ? 'Same Day'
+              : typeof farmerState.cashDeadlineDays === 'number'
+              ? `T+${farmerState.cashDeadlineDays}`
+              : activeLanguage === 'gu'
+              ? 'સામાન્ય'
+              : activeLanguage === 'en'
+              ? 'Standard'
+              : 'सामान्य'}
           </div>
         </div>
       </div>

@@ -15,7 +15,7 @@ export interface ExtractionResult {
   detectedCropNameHi?: string;
   quantityQuintals?: number;
   localOfferPerQuintal?: number;
-  cashDeadlineDays?: number;
+  cashDeadlineDays?: number | null;
   missingParameters: ('crop' | 'quantity' | 'local_offer' | 'cash_deadline')[];
   suggestedVoicePromptHi: string;
   suggestedVoicePromptEn: string;

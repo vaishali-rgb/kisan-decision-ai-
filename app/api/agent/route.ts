@@ -94,7 +94,39 @@ Output valid JSON only with keys:
       extraction.localOfferPerQuintal ??
       previousState?.localOfferPerQuintal ??
       cropProfile.typicalLocalTraderOffer;
-    const cashDeadlineDays = extraction.cashDeadlineDays ?? previousState?.cashDeadlineDays ?? 0;
+    const cashDeadlineDays =
+      extraction.cashDeadlineDays !== undefined
+        ? extraction.cashDeadlineDays
+        : previousState?.cashDeadlineDays !== undefined
+        ? previousState.cashDeadlineDays
+        : null;
+
+    const cashDeadlineLabel =
+      cashDeadlineDays === null || cashDeadlineDays === undefined
+        ? 'Flexible (No Urgency)'
+        : cashDeadlineDays === 0
+        ? 'Today (Immediate Cash)'
+        : cashDeadlineDays === 1
+        ? 'Tomorrow (T+1)'
+        : `${cashDeadlineDays} Days`;
+
+    const cashDeadlineLabelHi =
+      cashDeadlineDays === null || cashDeadlineDays === undefined
+        ? 'कोई जल्दी नहीं (लचीला)'
+        : cashDeadlineDays === 0
+        ? 'आज ही (अति आवश्यक)'
+        : cashDeadlineDays === 1
+        ? 'कल तक (T+1)'
+        : `${cashDeadlineDays} दिन में चलेगा`;
+
+    const cashDeadlineLabelGu =
+      cashDeadlineDays === null || cashDeadlineDays === undefined
+        ? 'કોઈ ઉતાવળ નથી (સામાન્ય)'
+        : cashDeadlineDays === 0
+        ? 'આજે જ (તાત્કાલિક જરૂર)'
+        : cashDeadlineDays === 1
+        ? 'આવતીકાલે (T+1)'
+        : `${cashDeadlineDays} દિવસમાં ચાલશે`;
 
     const farmerState: FarmerHarvestState = {
       cropKey: cropProfile.cropKey,
@@ -104,24 +136,9 @@ Output valid JSON only with keys:
       quantityQuintals: quantity,
       localOfferPerQuintal: localOffer,
       cashDeadlineDays: cashDeadlineDays,
-      cashDeadlineLabel:
-        cashDeadlineDays === 0
-          ? 'Today (Immediate Cash)'
-          : cashDeadlineDays === 1
-          ? 'Tomorrow (T+1)'
-          : `${cashDeadlineDays} Days`,
-      cashDeadlineLabelHi:
-        cashDeadlineDays === 0
-          ? 'आज ही (अति आवश्यक)'
-          : cashDeadlineDays === 1
-          ? 'कल तक (T+1)'
-          : `${cashDeadlineDays} दिन में चलेगा`,
-      cashDeadlineLabelGu:
-        cashDeadlineDays === 0
-          ? 'આજે જ (તાત્કાલિક જરૂર)'
-          : cashDeadlineDays === 1
-          ? 'આવતીકાલે (T+1)'
-          : `${cashDeadlineDays} દિવસમાં ચાલશે`,
+      cashDeadlineLabel,
+      cashDeadlineLabelHi,
+      cashDeadlineLabelGu,
       district: 'Navsari / Surat Corridor',
       rawTranscript: transcript,
     };

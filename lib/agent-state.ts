@@ -25,7 +25,7 @@ export interface FarmerHarvestState {
   cropNameGu?: string;
   quantityQuintals: number;
   localOfferPerQuintal: number;
-  cashDeadlineDays: number; // 0 = today, 1 = tomorrow, 2 = 2 days, etc.
+  cashDeadlineDays?: number | null; // 0 = today, 1 = tomorrow, 2 = 2 days, null/undefined = flexible
   cashDeadlineLabel: string;
   cashDeadlineLabelHi: string;
   cashDeadlineLabelGu?: string;
