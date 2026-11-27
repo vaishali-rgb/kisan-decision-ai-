@@ -1,13 +1,17 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { A2UISurfaceState, ConversationPhase } from '@/lib/agent-state';
+import { A2UISurfaceState, FarmerHarvestState } from '@/lib/agent-state';
 import { VoiceController } from '@/lib/speech';
 import { AgentSurface } from '@/components/AgentSurface';
+import { EditHarvestModal } from '@/components/EditHarvestModal';
 import { Sprout } from 'lucide-react';
 
 export default function Home() {
   const [speechLang, setSpeechLang] = useState<'gu-IN' | 'hi-IN' | 'en-IN'>('hi-IN');
+  const [isConfirmed, setIsConfirmed] = useState<boolean>(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
+
   const [surfaceState, setSurfaceState] = useState<A2UISurfaceState>({
     surfaceId: 'kisan-main-surface',
     phase: 'WELCOME',
@@ -67,6 +71,9 @@ export default function Home() {
         const updateComponentsMsg = data.a2uiMessages?.find((m: any) => 'updateComponents' in m);
         const a2uiNodes = updateComponentsMsg?.updateComponents?.components || [];
 
+        // Always show Confirmation screen (Page 1 Stage 2) first
+        setIsConfirmed(false);
+
         setSurfaceState((prev) => ({
           ...prev,
           phase: 'RESULTS',
@@ -82,10 +89,17 @@ export default function Home() {
           components: a2uiNodes,
         }));
 
-        // Automatically narrate agent recommendation
+        // Spoken confirmation prompt to guide farmer
+        const confirmPrompt =
+          currentLangCode === 'gu'
+            ? 'ખેડૂત મિત્ર, અમે તમારા પાકની વિગતો નોંધી લીધી છે. આગળ બજારોની સરખામણી જોવા માટે નીચે પુષ્ટિ કરો.'
+            : currentLangCode === 'en'
+            ? 'Harvest parameters recognized. Please review and confirm below to compare markets.'
+            : 'किसान भाई, हमने आपकी फसल का विवरण पहचान लिया है। आगे मंडियों की तुलना देखने के लिए नीचे पुष्टि करें।';
+
         if (voiceControllerRef.current) {
           voiceControllerRef.current.speak(
-            data.voiceNarration,
+            confirmPrompt,
             speechLang,
             () => setSurfaceState((prev) => ({ ...prev, isSpeaking: true })),
             () => setSurfaceState((prev) => ({ ...prev, isSpeaking: false }))
@@ -107,6 +121,64 @@ export default function Home() {
         phase: 'WELCOME',
         agentSpeechText: fallbackMsg,
       }));
+    }
+  };
+
+  // Farmer confirms details on Page 1 -> Transition to Page 2 (Smart Market Decision Dashboard)
+  const handleConfirmHarvest = () => {
+    setIsConfirmed(true);
+    // Auto-narrate recommendation on Page 2
+    if (voiceControllerRef.current && surfaceState.agentSpeechText) {
+      voiceControllerRef.current.speak(
+        surfaceState.agentSpeechText,
+        speechLang,
+        () => setSurfaceState((prev) => ({ ...prev, isSpeaking: true })),
+        () => setSurfaceState((prev) => ({ ...prev, isSpeaking: false }))
+      );
+    }
+  };
+
+  // Farmer edits details via modal
+  const handleSaveHarvest = async (updatedState: FarmerHarvestState) => {
+    setIsEditModalOpen(false);
+    setSurfaceState((prev) => ({
+      ...prev,
+      farmerState: updatedState,
+      phase: 'THINKING',
+    }));
+
+    const currentLangCode = speechLang === 'gu-IN' ? 'gu' : speechLang === 'en-IN' ? 'en' : 'hi';
+    try {
+      const res = await fetch('/api/agent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          transcript: `${updatedState.cropName} ${updatedState.quantityQuintals} quintal local offer ${updatedState.localOfferPerQuintal}`,
+          previousState: updatedState,
+          lang: currentLangCode,
+        }),
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        const updateComponentsMsg = data.a2uiMessages?.find((m: any) => 'updateComponents' in m);
+        const a2uiNodes = updateComponentsMsg?.updateComponents?.components || [];
+
+        setSurfaceState((prev) => ({
+          ...prev,
+          phase: 'RESULTS',
+          farmerState: {
+            ...data.farmerState,
+            rawTranscript: updatedState.rawTranscript || prev.transcript,
+          },
+          channelResults: data.channelResults,
+          storageBreakEven: data.storageBreakEven,
+          agentSpeechText: data.voiceNarration,
+          components: a2uiNodes,
+        }));
+      }
+    } catch (e) {
+      console.error('Error recalculating updated harvest:', e);
     }
   };
 
@@ -181,6 +253,9 @@ export default function Home() {
     voiceControllerRef.current?.stopSpeaking();
     voiceControllerRef.current?.stopListening();
     activeTranscriptRef.current = '';
+    setIsConfirmed(false);
+    setIsEditModalOpen(false);
+
     const resetLangCode = speechLang === 'gu-IN' ? 'gu' : speechLang === 'en-IN' ? 'en' : 'hi';
     const defaultGreeting =
       resetLangCode === 'gu'
@@ -204,32 +279,39 @@ export default function Home() {
     });
   };
 
+  const activeLangCode = speechLang === 'gu-IN' ? 'gu' : speechLang === 'en-IN' ? 'en' : 'hi';
+
   return (
-    <main className="min-h-screen flex flex-col justify-between max-w-2xl mx-auto px-4 py-4 md:py-6 relative">
-      {/* Top Brand Bar */}
-      <header className="flex items-center justify-between border-b border-emerald-500/20 pb-3.5 mb-5 backdrop-blur-md">
+    <main className="min-h-screen w-full max-w-4xl mx-auto px-3 sm:px-6 py-4 md:py-6 flex flex-col items-center relative">
+      {/* Top Header Navigation (Section 3.A) */}
+      <header className="w-full flex items-center justify-between pb-4 mb-4 border-b border-[#D9D5C5]">
+        {/* Brand identity */}
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 via-emerald-500 to-lime-400 text-slate-950 flex items-center justify-center shadow-lg shadow-emerald-500/25 ring-2 ring-lime-400/40">
-            <Sprout className="w-5 h-5 text-slate-950 stroke-[2.5]" />
+          <div className="w-10 h-10 rounded-2xl bg-[#145A3A] text-white flex items-center justify-center shadow-md border border-[#299B62]/30 ring-2 ring-[#299B62]/20">
+            <Sprout className="w-5 h-5 text-white stroke-[2.5]" />
           </div>
           <div className="text-left">
             <div className="flex items-center gap-2">
-              <h1 className="font-black text-white text-base md:text-lg tracking-tight leading-none">
+              <h1 className="font-black text-[#172338] text-base md:text-lg tracking-tight leading-none">
                 Kisan Decision AI
               </h1>
-              <span className="inline-flex items-center gap-1 bg-lime-400/10 text-lime-400 text-[10px] font-black px-2 py-0.5 rounded-full border border-lime-400/30">
-                <span className="w-1.5 h-1.5 rounded-full bg-lime-400 animate-pulse"></span>
+              <span className="inline-flex items-center gap-1 bg-[#299B62]/10 text-[#145A3A] text-[10px] font-black px-2 py-0.5 rounded-full border border-[#299B62]/30">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#299B62] animate-pulse"></span>
                 A2UI ENGINE
               </span>
             </div>
-            <p className="text-[11px] text-emerald-400/90 font-semibold mt-0.5">
-              Voice-First Decision Intelligence for Bharat
+            <p className="text-[11px] text-slate-500 font-semibold mt-0.5">
+              {activeLangCode === 'gu'
+                ? 'કિસાન નિર્ણય AI · સ્માર્ટ વેચાણ ગુપ્તચર'
+                : activeLangCode === 'en'
+                ? 'Voice-First Agricultural Selling Intelligence'
+                : 'किसान निर्णय AI · स्मार्ट बिक्री सलाहकार'}
             </p>
           </div>
         </div>
 
         {/* 3-Way Multilingual Selector (Gujarati, Hindi, English) */}
-        <div className="flex items-center bg-[#0d1712] p-1 rounded-full border border-emerald-500/30 shadow-inner gap-0.5">
+        <div className="flex items-center bg-[#F1EFE5] p-1 rounded-full border border-[#D9D5C5] shadow-xs gap-0.5">
           <button
             onClick={() => {
               setSpeechLang('gu-IN');
@@ -246,8 +328,8 @@ export default function Home() {
             }}
             className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
               speechLang === 'gu-IN'
-                ? 'bg-gradient-to-r from-emerald-500 to-lime-400 text-slate-950 font-black shadow-md shadow-lime-400/20'
-                : 'text-slate-300 hover:text-white hover:bg-white/5'
+                ? 'bg-[#145A3A] text-white font-black shadow-xs'
+                : 'text-slate-700 hover:text-[#172338] hover:bg-[#E2DFD2]'
             }`}
           >
             ગુજરાતી
@@ -268,8 +350,8 @@ export default function Home() {
             }}
             className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
               speechLang === 'hi-IN'
-                ? 'bg-gradient-to-r from-emerald-500 to-lime-400 text-slate-950 font-black shadow-md shadow-lime-400/20'
-                : 'text-slate-300 hover:text-white hover:bg-white/5'
+                ? 'bg-[#145A3A] text-white font-black shadow-xs'
+                : 'text-slate-700 hover:text-[#172338] hover:bg-[#E2DFD2]'
             }`}
           >
             हिंदी
@@ -290,8 +372,8 @@ export default function Home() {
             }}
             className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
               speechLang === 'en-IN'
-                ? 'bg-gradient-to-r from-emerald-500 to-lime-400 text-slate-950 font-black shadow-md shadow-lime-400/20'
-                : 'text-slate-300 hover:text-white hover:bg-white/5'
+                ? 'bg-[#145A3A] text-white font-black shadow-xs'
+                : 'text-slate-700 hover:text-[#172338] hover:bg-[#E2DFD2]'
             }`}
           >
             English
@@ -299,15 +381,29 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Reactive Agent Surface (A2UI Canvas) */}
+      {/* Reactive Agent Surface (A2UI Canvas managing Page 1 & Page 2) */}
       <AgentSurface
         surfaceState={surfaceState}
+        isConfirmed={isConfirmed}
+        onConfirmHarvest={handleConfirmHarvest}
+        onEditHarvest={() => setIsEditModalOpen(true)}
+        onBackToEdit={() => setIsConfirmed(false)}
         onToggleMic={handleToggleMic}
         onStopListening={handleStopListening}
         onSelectPrompt={(prompt) => processTranscript(prompt)}
         onReplaySpeech={handleReplaySpeech}
         onReset={handleReset}
       />
+
+      {/* Edit Harvest Modal Overlay */}
+      {isEditModalOpen && surfaceState.farmerState && (
+        <EditHarvestModal
+          initialState={surfaceState.farmerState}
+          onSave={handleSaveHarvest}
+          onClose={() => setIsEditModalOpen(false)}
+          activeLanguage={activeLangCode}
+        />
+      )}
     </main>
   );
 }

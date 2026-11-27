@@ -18,7 +18,7 @@ export const VoicePulseIndicator: React.FC<VoicePulseIndicatorProps> = ({
     activeLanguage === 'gu'
       ? 'સાંભળી રહ્યા છીએ (અવાજ રેકોર્ડ થઈ રહ્યો છે)...'
       : activeLanguage === 'en'
-      ? 'Listening (Recording your voice)...'
+      ? 'Listening (Recording audio)...'
       : 'सुन रहे हैं (आवाज़ रिकॉर्ड हो रही है)...';
 
   const placeholderText =
@@ -37,12 +37,12 @@ export const VoicePulseIndicator: React.FC<VoicePulseIndicatorProps> = ({
 
   return (
     <div className="w-full max-w-lg mx-auto flex flex-col items-center my-6 animate-fade-up">
-      {/* Live Audio Visualizer Bars */}
-      <div className="flex items-center gap-1.5 h-14 mb-4">
+      {/* Live Audio Visualizer Bars in Leaf Green */}
+      <div className="flex items-center gap-1.5 h-12 mb-4">
         {[30, 65, 45, 90, 75, 100, 70, 85, 50, 95, 60, 40].map((h, i) => (
           <div
             key={i}
-            className="w-1.5 bg-gradient-to-t from-emerald-600 to-teal-400 rounded-full animate-pulse shadow-xs"
+            className="w-1.5 bg-[#299B62] rounded-full animate-pulse"
             style={{
               height: `${h}%`,
               animationDelay: `${i * 0.08}s`,
@@ -53,12 +53,12 @@ export const VoicePulseIndicator: React.FC<VoicePulseIndicatorProps> = ({
       </div>
 
       {/* Live Transcript Display Box */}
-      <div className="w-full bg-gradient-to-br from-emerald-50 via-white to-emerald-50/60 border-2 border-emerald-300 rounded-3xl p-5 shadow-lg shadow-emerald-500/10 mb-5 text-center">
-        <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-rose-600 bg-rose-50 px-3 py-1 rounded-full border border-rose-200 mb-2">
-          <span className="w-2 h-2 rounded-full bg-rose-600 animate-ping" />
+      <div className="w-full bg-white border border-[#D9D5C5] rounded-3xl p-5 shadow-sm mb-5 text-center">
+        <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#D9534F] bg-[#FAF0EF] px-3 py-1 rounded-full border border-[#D9534F]/30 mb-2">
+          <span className="w-2 h-2 rounded-full bg-[#D9534F] animate-ping" />
           <span>{listeningTag}</span>
         </div>
-        <p className="text-base md:text-lg text-slate-800 font-bold min-h-[3rem] flex items-center justify-center italic">
+        <p className="text-base md:text-lg text-[#172338] font-bold min-h-[3rem] flex items-center justify-center italic">
           {transcript ? `“${transcript}”` : placeholderText}
         </p>
       </div>
@@ -66,9 +66,9 @@ export const VoicePulseIndicator: React.FC<VoicePulseIndicatorProps> = ({
       {/* Stop Speaking Button */}
       <button
         onClick={onStopListening}
-        className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-black px-6 py-2.5 rounded-full shadow-lg active:scale-95 transition-all"
+        className="inline-flex items-center gap-2 bg-[#172338] hover:bg-[#0C3D2B] text-white text-xs font-bold px-6 py-2.5 rounded-full shadow-md active:scale-95 transition-all"
       >
-        <Square className="w-3.5 h-3.5 fill-current text-rose-400" />
+        <Square className="w-3.5 h-3.5 fill-current text-[#D9534F]" />
         <span>{stopLabel}</span>
       </button>
     </div>

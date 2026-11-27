@@ -3,32 +3,30 @@
 @tailwind utilities;
 
 :root {
-  --primary-green: #10b981;
-  --primary-lime: #a3e635;
-  --primary-accent: #22c55e;
-  --bg-obsidian: #080e0a;
-  --card-obsidian: #0e1712;
-  --border-emerald: rgba(16, 185, 129, 0.25);
-  --border-lime: rgba(163, 230, 53, 0.4);
+  --kisan-forest: #145A3A;
+  --kisan-leaf: #299B62;
+  --kisan-dark: #0C3D2B;
+  --kisan-cream: #FAF9F4;
+  --kisan-white: #FFFFFF;
+  --kisan-beige: #F1EFE5;
+  --kisan-navy: #172338;
+  --kisan-amber: #E9A23B;
+  --kisan-red: #D9534F;
 }
 
 body {
-  background-color: #080e0a;
+  background-color: #FAF9F4;
   background-image: 
-    radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.16) 0%, transparent 60%),
-    radial-gradient(circle at 85% 15%, rgba(163, 230, 53, 0.08) 0%, transparent 45%),
-    radial-gradient(circle at 15% 50%, rgba(6, 182, 212, 0.05) 0%, transparent 40%),
-    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
-  background-attachment: fixed;
-  color: #f1f5f3;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+    radial-gradient(circle at 50% 0%, rgba(20, 90, 58, 0.05) 0%, transparent 55%),
+    radial-gradient(circle at 85% 15%, rgba(233, 162, 59, 0.04) 0%, transparent 40%);
+  color: #172338;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Manrope", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
 }
 
-/* Accessible high-contrast pulses and smooth transitions */
+/* Accessible high-contrast microphone pulses */
 .mic-ripple {
   position: relative;
 }
@@ -43,7 +41,7 @@ body {
   width: 100%;
   height: 100%;
   border-radius: 9999px;
-  background-color: rgba(163, 230, 53, 0.35);
+  background-color: rgba(41, 155, 98, 0.3);
   pointer-events: none;
   animation: mic-pulse 2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
@@ -59,28 +57,10 @@ body {
     opacity: 0.8;
   }
   100% {
-    width: 250%;
-    height: 250%;
+    width: 220%;
+    height: 220%;
     opacity: 0;
   }
-}
-
-/* Glass card styling (Dribbble Agritech AI style) */
-.glass-panel-dark {
-  background: rgba(14, 23, 18, 0.88);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(16, 185, 129, 0.2);
-  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 0 20px -5px rgba(16, 185, 129, 0.1);
-}
-
-/* Agro glowing highlights */
-.agro-card-glow {
-  box-shadow: 0 14px 34px -10px rgba(0, 0, 0, 0.7), 0 0 24px -6px rgba(16, 185, 129, 0.2);
-}
-
-.agro-winner-glow {
-  box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.8), 0 0 30px -4px rgba(163, 230, 53, 0.28);
 }
 
 /* Sound Wave Bars Animation */
@@ -89,7 +69,7 @@ body {
     height: 6px;
   }
   50% {
-    height: 22px;
+    height: 20px;
   }
 }
 

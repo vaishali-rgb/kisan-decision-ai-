@@ -1,12 +1,16 @@
 'use client';
 
 import React from 'react';
-import { Sprout, Package, IndianRupee, Clock, CheckCircle2, MessageSquareQuote } from 'lucide-react';
+import { Sprout, Package, IndianRupee, Clock, CheckCircle2, MessageSquareQuote, Edit3, RotateCcw, ArrowRight, MapPin } from 'lucide-react';
 import { FarmerHarvestState } from '@/lib/agent-state';
 
 interface HarvestSummaryCardProps {
   farmerState: FarmerHarvestState;
   activeLanguage?: 'gu' | 'hi' | 'en';
+  showConfirmationActions?: boolean;
+  onConfirm?: () => void;
+  onEdit?: () => void;
+  onRetry?: () => void;
 }
 
 function getCropEmoji(name?: string): string {
@@ -22,6 +26,10 @@ function getCropEmoji(name?: string): string {
 export const HarvestSummaryCard: React.FC<HarvestSummaryCardProps> = ({
   farmerState,
   activeLanguage = 'hi',
+  showConfirmationActions = false,
+  onConfirm,
+  onEdit,
+  onRetry,
 }) => {
   const cropTitle =
     activeLanguage === 'gu'
@@ -40,126 +48,119 @@ export const HarvestSummaryCard: React.FC<HarvestSummaryCardProps> = ({
   const cropEmoji = getCropEmoji(farmerState.cropName);
 
   return (
-    <div className="w-full max-w-xl mx-auto bg-[#0c1611]/95 border border-emerald-500/25 rounded-3xl p-4 md:p-5 shadow-2xl agro-card-glow mb-4 animate-fade-up text-left">
+    <div className="w-full max-w-xl mx-auto bg-white border border-[#D9D5C5] rounded-3xl p-5 md:p-6 shadow-sm mb-5 animate-fade-up text-left">
       {/* 1. Spoken Audio Input Dialogue Bubble */}
       {farmerState.rawTranscript && (
-        <div className="bg-[#08100c] border border-emerald-500/35 rounded-2xl p-3.5 mb-3.5 shadow-inner">
-          <div className="flex items-center justify-between text-lime-400 font-black text-xs uppercase tracking-wider mb-1.5">
+        <div className="bg-[#FAF9F4] border border-[#E2DFD2] rounded-2xl p-3.5 mb-4">
+          <div className="flex items-center justify-between text-[#145A3A] font-bold text-xs uppercase tracking-wider mb-1.5">
             <span className="flex items-center gap-1.5">
-              <MessageSquareQuote className="w-4 h-4 text-lime-400" />
+              <MessageSquareQuote className="w-4 h-4 text-[#299B62]" />
               {activeLanguage === 'gu'
                 ? 'તમારો અવાજ (WHAT YOU SPOKE):'
                 : activeLanguage === 'en'
                 ? 'SPOKEN AUDIO INPUT:'
                 : 'आपकी आवाज़ (WHAT YOU SPOKE):'}
             </span>
-            <span className="text-[10px] text-slate-950 bg-lime-400 px-2 py-0.5 rounded-full font-black">
-              Voice-First
+            <span className="text-[10px] text-[#145A3A] bg-[#299B62]/10 px-2 py-0.5 rounded-full font-bold">
+              Voice Input
             </span>
           </div>
-          <p className="text-white font-semibold text-sm md:text-base italic leading-snug">
+          <p className="text-[#172338] font-semibold text-sm md:text-base italic leading-snug">
             &ldquo;{farmerState.rawTranscript}&rdquo;
           </p>
         </div>
       )}
 
-      {/* Card Header & Verification Indicator */}
-      <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-3.5">
+      {/* Header Indicator */}
+      <div className="flex items-center justify-between border-b border-[#F1EFE5] pb-3 mb-4">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-full bg-lime-400 text-slate-950 flex items-center justify-center font-black text-xs shadow-sm">
+          <div className="w-7 h-7 rounded-full bg-[#145A3A] text-white flex items-center justify-center font-black text-xs shadow-xs">
             <CheckCircle2 className="w-4 h-4" />
           </div>
-          <span className="text-xs font-black uppercase tracking-wider text-slate-200">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#172338]">
             {activeLanguage === 'gu'
-              ? 'ઓળખાયેલ પાક અને વિગતો (Agent Extracted)'
+              ? 'ઓળખાયેલ પાક વિગતો (Extracted Harvest)'
               : activeLanguage === 'en'
-              ? 'Harvest Parameters (Agent Extracted)'
-              : 'पहचानी गई फसल व शर्तें (Agent Extracted)'}
+              ? 'Extracted Harvest Parameters'
+              : 'पहचाना गया फसल विवरण (Extracted Harvest)'}
           </span>
         </div>
-        <span className="text-[11px] font-black text-lime-400 bg-[#12281b] px-2.5 py-0.5 rounded-full border border-lime-400/30">
+        <span className="text-[11px] font-bold text-[#145A3A] bg-[#299B62]/10 px-2.5 py-0.5 rounded-full border border-[#299B62]/20">
           {activeLanguage === 'gu' ? 'મોડેલ ઇનપુટ' : activeLanguage === 'en' ? 'Model Inputs' : 'मॉडल इनपुट'}
         </span>
       </div>
 
-      {/* 4 Clean High-Tech Metric HUD Tiles */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-left">
-        {/* Crop */}
-        <div className="bg-[#0e2116] rounded-2xl p-3 border border-emerald-500/30 transition-all hover:border-lime-400/50">
-          <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
-            <span className="font-bold text-emerald-400 uppercase text-[10px] tracking-wider">
+      {/* 4 Clean Metric Cards (Section 3.D) */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-left">
+        {/* 1. Crop Card */}
+        <div className="bg-[#FAF9F4] rounded-2xl p-3.5 border border-[#E2DFD2] transition-all hover:border-[#145A3A]/40">
+          <div className="flex items-center justify-between text-slate-500 text-xs mb-1">
+            <span className="font-bold text-[#145A3A] uppercase text-[10px] tracking-wider">
               {activeLanguage === 'gu' ? 'પાક' : activeLanguage === 'en' ? 'Crop' : 'फसल'}
             </span>
-            <span className="text-base">{cropEmoji}</span>
+            <span className="text-lg">{cropEmoji}</span>
           </div>
-          <div className="font-black text-white text-sm md:text-base leading-tight">
+          <div className="font-black text-[#172338] text-base leading-tight">
             {cropTitle}
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5 truncate">{farmerState.cropName}</div>
+          <div className="text-[11px] text-slate-500 mt-0.5 truncate">{farmerState.cropName}</div>
         </div>
 
-        {/* Quantity */}
-        <div className="bg-[#0a1c24] rounded-2xl p-3 border border-cyan-500/30 transition-all hover:border-cyan-400/50">
-          <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
-            <span className="font-bold text-cyan-400 uppercase text-[10px] tracking-wider">
+        {/* 2. Quantity Card */}
+        <div className="bg-[#FAF9F4] rounded-2xl p-3.5 border border-[#E2DFD2] transition-all hover:border-[#299B62]/40">
+          <div className="flex items-center justify-between text-slate-500 text-xs mb-1">
+            <span className="font-bold text-[#299B62] uppercase text-[10px] tracking-wider flex items-center gap-1">
+              <Package className="w-3 h-3 text-[#299B62]" />
               {activeLanguage === 'gu' ? 'જથ્થો' : activeLanguage === 'en' ? 'Quantity' : 'मात्रा'}
             </span>
-            <Package className="w-3.5 h-3.5 text-cyan-400" />
           </div>
-          <div className="font-black text-white text-sm md:text-base leading-tight">
+          <div className="font-black text-[#172338] text-base leading-tight">
             {farmerState.quantityQuintals}{' '}
-            {activeLanguage === 'gu' ? 'ક્વિન્ટલ' : activeLanguage === 'en' ? 'qtl' : 'क्विंटल'}
+            <span className="text-xs font-bold text-slate-600">
+              {activeLanguage === 'gu' ? 'ક્વિન્ટલ' : activeLanguage === 'en' ? 'qtl' : 'क्विंटल'}
+            </span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
-            {farmerState.quantityQuintals * 100}{' '}
+          <div className="text-[11px] text-slate-500 mt-0.5">
+            = {farmerState.quantityQuintals * 100}{' '}
             {activeLanguage === 'gu' ? 'કિલો' : activeLanguage === 'en' ? 'kg' : 'किलो'}
           </div>
         </div>
 
-        {/* Local Baseline */}
-        <div className="bg-[#241e0a] rounded-2xl p-3 border border-amber-500/30 transition-all hover:border-amber-400/50">
-          <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
-            <span className="font-bold text-amber-400 uppercase text-[10px] tracking-wider">
-              {activeLanguage === 'gu'
-                ? 'સ્થાનિક ભાવ'
-                : activeLanguage === 'en'
-                ? 'Local Offer'
-                : 'लोकल भाव'}
+        {/* 3. Location & Local Baseline Offer Card */}
+        <div className="bg-[#FAF9F4] rounded-2xl p-3.5 border border-[#E2DFD2] transition-all hover:border-[#E9A23B]/50">
+          <div className="flex items-center justify-between text-slate-500 text-xs mb-1">
+            <span className="font-bold text-[#E9A23B] uppercase text-[10px] tracking-wider flex items-center gap-1">
+              <IndianRupee className="w-3 h-3 text-[#E9A23B]" />
+              {activeLanguage === 'gu' ? 'સ્થાનિક ભાવ' : activeLanguage === 'en' ? 'Local Offer' : 'लोकल भाव'}
             </span>
-            <IndianRupee className="w-3.5 h-3.5 text-amber-400" />
           </div>
-          <div className="font-black text-white text-sm md:text-base leading-tight">
+          <div className="font-black text-[#172338] text-base leading-tight">
             ₹{farmerState.localOfferPerQuintal.toLocaleString('en-IN')}
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
-            {activeLanguage === 'gu'
-              ? 'પ્રતિ ક્વિન્ટલ ખેતરે'
-              : activeLanguage === 'en'
-              ? 'per quintal farmgate'
-              : 'प्रति क्विंटल खेत पर'}
+          <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-0.5">
+            <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
+            <span className="truncate">{farmerState.district || 'South Gujarat'}</span>
           </div>
         </div>
 
-        {/* Cash Deadline */}
-        <div className={`rounded-2xl p-3 border transition-all ${
+        {/* 4. Cash Deadline Card */}
+        <div className={`rounded-2xl p-3.5 border transition-all ${
           farmerState.cashDeadlineDays === 0
-            ? 'bg-[#260e14] border-rose-500/40 hover:border-rose-400'
-            : 'bg-[#101b15] border-slate-700/60 hover:border-slate-500'
+            ? 'bg-[#FAF0EF] border-[#D9534F]/40'
+            : 'bg-[#FAF9F4] border-[#E2DFD2]'
         }`}>
-          <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
-            <span className={`font-bold uppercase text-[10px] tracking-wider ${farmerState.cashDeadlineDays === 0 ? 'text-rose-400' : 'text-slate-300'}`}>
-              {activeLanguage === 'gu'
-                ? 'રોકડ જરૂરિયાત'
-                : activeLanguage === 'en'
-                ? 'Cash Deadline'
-                : 'नकद ज़रूरत'}
+          <div className="flex items-center justify-between text-slate-500 text-xs mb-1">
+            <span className={`font-bold uppercase text-[10px] tracking-wider flex items-center gap-1 ${
+              farmerState.cashDeadlineDays === 0 ? 'text-[#D9534F]' : 'text-slate-600'
+            }`}>
+              <Clock className="w-3 h-3" />
+              {activeLanguage === 'gu' ? 'રોકડ જરૂરિયાત' : activeLanguage === 'en' ? 'Cash Deadline' : 'नकद ज़रूरत'}
             </span>
-            <Clock className={`w-3.5 h-3.5 ${farmerState.cashDeadlineDays === 0 ? 'text-rose-400' : 'text-slate-400'}`} />
           </div>
-          <div className="font-black text-white text-xs md:text-sm leading-tight">
+          <div className="font-black text-[#172338] text-xs md:text-sm leading-tight">
             {deadlineTitle}
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-[11px] text-slate-500 mt-0.5">
             {farmerState.cashDeadlineDays === 0
               ? activeLanguage === 'gu'
                 ? 'આજે જ જોઈએ'
@@ -167,13 +168,56 @@ export const HarvestSummaryCard: React.FC<HarvestSummaryCardProps> = ({
                 ? 'Immediate Cash'
                 : 'तत्काल भुगतान'
               : activeLanguage === 'gu'
-              ? 'સામાન્ય'
+              ? 'સામાન્ય સમય'
               : activeLanguage === 'en'
-              ? 'Standard'
+              ? 'Flexible'
               : 'सामान्य'}
           </div>
         </div>
       </div>
+
+      {/* Confirmation Actions (Section 3.E) */}
+      {showConfirmationActions && (
+        <div className="mt-5 pt-4 border-t border-[#F1EFE5] flex flex-col sm:flex-row items-center gap-2.5">
+          {/* Primary Confirm Button */}
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="w-full sm:flex-1 bg-[#145A3A] hover:bg-[#0C3D2B] text-white font-black text-xs md:text-sm py-3 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 active:scale-95"
+          >
+            <span>
+              {activeLanguage === 'gu'
+                ? 'વિગતો સાચી છે: બજારોની સરખામણી કરો'
+                : activeLanguage === 'en'
+                ? 'Confirm Details & Compare Markets'
+                : 'विवरण सही है: मंडियों की तुलना करें'}
+            </span>
+            <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+          </button>
+
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            {/* Edit Details Button */}
+            <button
+              type="button"
+              onClick={onEdit}
+              className="flex-1 sm:flex-initial bg-[#F1EFE5] hover:bg-[#E2DFD2] text-[#172338] font-bold text-xs py-3 px-3.5 rounded-xl border border-[#D9D5C5] transition-all flex items-center justify-center gap-1.5 active:scale-95"
+            >
+              <Edit3 className="w-3.5 h-3.5" />
+              <span>{activeLanguage === 'gu' ? 'સુધારો' : activeLanguage === 'en' ? 'Edit Details' : 'बदलें'}</span>
+            </button>
+
+            {/* Retry Voice Input Button */}
+            <button
+              type="button"
+              onClick={onRetry}
+              className="flex-1 sm:flex-initial bg-[#FAF9F4] hover:bg-[#F1EFE5] text-slate-700 font-bold text-xs py-3 px-3.5 rounded-xl border border-[#D9D5C5] transition-all flex items-center justify-center gap-1.5 active:scale-95"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>{activeLanguage === 'gu' ? 'ફરીથી બોલો' : activeLanguage === 'en' ? 'Retry Voice' : 'दोबारा बोलें'}</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

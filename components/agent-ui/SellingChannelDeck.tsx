@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { ChannelResult } from '@/lib/math-engine';
-import { CheckCircle2, XCircle, ArrowUpRight, Clock, ChevronRight, Sparkles, TrendingUp, AlertTriangle, Truck } from 'lucide-react';
+import { CheckCircle2, XCircle, ArrowUpRight, Clock, ChevronRight, Sparkles, TrendingUp, AlertTriangle, Truck, Receipt } from 'lucide-react';
 import { DataSourceTrustBadge } from './DataSourceTrustBadge';
 
 interface SellingChannelDeckProps {
@@ -22,20 +22,20 @@ export const SellingChannelDeck: React.FC<SellingChannelDeckProps> = ({
 }) => {
   return (
     <div className="w-full max-w-xl mx-auto my-4 space-y-4 animate-fade-up">
-      {/* Deck Title Header */}
+      {/* Title Header */}
       <div className="flex items-center justify-between px-1">
         <div className="text-left">
-          <h2 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-1.5">
-            <TrendingUp className="w-4 h-4 text-lime-400" />
+          <h2 className="text-sm font-bold uppercase tracking-wider text-[#172338] flex items-center gap-1.5">
+            <TrendingUp className="w-4 h-4 text-[#145A3A]" />
             <span>
               {activeLanguage === 'gu'
-                ? 'વેચાણ વિકલ્પોની સરખામણી (Channel Comparison)'
+                ? 'વેચાણ વિકલ્પોની સરખામણી (Market Comparison)'
                 : activeLanguage === 'en'
-                ? 'Selling Channels Comparison'
-                : 'बिक्री विकल्पों की तुलना (Channel Comparison)'}
+                ? 'Market Selling Options Comparison'
+                : 'बिक्री विकल्पों की तुलना (Market Comparison)'}
             </span>
           </h2>
-          <p className="text-xs text-slate-400 font-medium mt-0.5">
+          <p className="text-xs text-slate-500 font-medium mt-0.5">
             {activeLanguage === 'gu'
               ? 'ભાડું, હમાલી અને મંડી સેસ કાપ્યા પછી ચોખ્ખો હાથમાં'
               : activeLanguage === 'en'
@@ -100,50 +100,36 @@ export const SellingChannelDeck: React.FC<SellingChannelDeckProps> = ({
         return (
           <div
             key={ch.channelId}
-            className={`rounded-3xl p-4 md:p-5 transition-all text-left relative overflow-hidden ${
+            className={`rounded-3xl p-5 md:p-6 transition-all text-left relative overflow-hidden border ${
               isRecommended
-                ? 'bg-gradient-to-br from-[#0c2216] via-[#102d1d] to-[#0c1f14] border-2 border-lime-400 agro-winner-glow ring-2 ring-lime-400/25 shadow-2xl'
+                ? 'bg-gradient-to-br from-[#F4FAF6] via-white to-[#EEF7F1] border-[#299B62] ring-2 ring-[#299B62]/20 shadow-md'
                 : isDeadlineRejected
-                ? 'bg-[#180e12]/90 border border-rose-500/30 shadow-lg'
+                ? 'bg-[#FAF0EF]/70 border-[#D9534F]/30 shadow-xs'
                 : isLossRejected
-                ? 'bg-[#18140c]/90 border border-amber-500/30 shadow-lg'
-                : 'bg-[#0e1712]/90 border border-slate-700/60 shadow-lg'
+                ? 'bg-[#FAF9F4] border-[#D9D5C5] shadow-xs'
+                : 'bg-white border-[#D9D5C5] shadow-xs'
             }`}
           >
-            {/* Winner Top Accent Ribbon */}
-            {isRecommended && (
-              <div className="absolute top-0 right-0 bg-gradient-to-l from-lime-400 to-emerald-400 text-slate-950 text-[10px] font-black uppercase px-3.5 py-1 rounded-bl-xl flex items-center gap-1 shadow-md shadow-lime-500/20">
-                <Sparkles className="w-3.5 h-3.5 text-slate-950" />
-                <span>
-                  {activeLanguage === 'gu'
-                    ? 'ખેડૂતનો પ્રથમ નફો'
-                    : activeLanguage === 'en'
-                    ? 'Top Pick'
-                    : 'किसान की पहली पसंद'}
-                </span>
-              </div>
-            )}
-
             {/* Header Tag & Settlement Timeline */}
-            <div className="flex items-center justify-between mb-3 pt-0.5">
+            <div className="flex items-center justify-between mb-3">
               <span
-                className={`text-[11px] font-black uppercase px-3 py-1 rounded-full inline-flex items-center gap-1.5 shadow-sm ${
+                className={`text-[11px] font-black uppercase px-3 py-1 rounded-full inline-flex items-center gap-1.5 shadow-xs ${
                   isRecommended
-                    ? 'bg-lime-400 text-slate-950 shadow-lime-400/30'
+                    ? 'bg-[#145A3A] text-white'
                     : isDeadlineRejected
-                    ? 'bg-rose-500 text-white'
+                    ? 'bg-[#D9534F] text-white'
                     : isBaseline
-                    ? 'bg-slate-800 text-slate-200 border border-slate-700'
-                    : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                    ? 'bg-[#F1EFE5] text-[#172338] border border-[#D9D5C5]'
+                    : 'bg-[#FEF3C7] text-[#78350F] border border-[#E9A23B]/40'
                 }`}
               >
-                {isRecommended && <CheckCircle2 className="w-3.5 h-3.5 text-slate-950" />}
-                {isDeadlineRejected && <XCircle className="w-3.5 h-3.5 text-white" />}
+                {isRecommended && <CheckCircle2 className="w-3.5 h-3.5" />}
+                {isDeadlineRejected && <XCircle className="w-3.5 h-3.5" />}
                 {statusTagLabel}
               </span>
 
               {/* Payment Timeline */}
-              <div className="flex items-center gap-1 text-xs text-slate-300 font-bold">
+              <div className="flex items-center gap-1 text-xs text-slate-500 font-bold">
                 <Clock className="w-3.5 h-3.5 text-slate-400" />
                 <span>{settlementLabel}</span>
               </div>
@@ -152,37 +138,37 @@ export const SellingChannelDeck: React.FC<SellingChannelDeckProps> = ({
             {/* Channel Title & Rupee Display */}
             <div className="flex items-baseline justify-between gap-3 mb-3.5">
               <div>
-                <h3 className="font-black text-white text-base md:text-lg leading-snug">
+                <h3 className="font-black text-[#172338] text-base md:text-lg leading-snug">
                   {channelTitle}
                 </h3>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="text-xs text-slate-400">{ch.channelName}</span>
+                  <span className="text-xs text-slate-500">{ch.channelName}</span>
                   {ch.channelType === 'fpo_pooled' && (
-                    <span className="inline-flex items-center gap-1 text-[10px] text-lime-400 bg-[#12281b] border border-lime-400/30 px-2.5 py-0.5 rounded-md font-bold">
-                      <Truck className="w-3 h-3 text-lime-400" />
+                    <span className="inline-flex items-center gap-1 text-[10px] text-[#145A3A] bg-[#299B62]/10 border border-[#299B62]/30 px-2 py-0.5 rounded-md font-bold">
+                      <Truck className="w-3 h-3 text-[#299B62]" />
                       {activeLanguage === 'gu'
                         ? 'FPO સામૂહિક વાહન'
                         : activeLanguage === 'en'
-                        ? 'FPO Pooled Freight'
+                        ? 'FPO Pooled Transport'
                         : 'एफपीओ सामूहिक गाड़ी'}
                     </span>
                   )}
                   {ch.channelType === 'mandi_direct' && (
-                    <span className="inline-flex items-center gap-1 text-[10px] text-slate-300 bg-white/5 border border-white/10 px-2 py-0.5 rounded-md font-medium">
-                      <Truck className="w-3 h-3 text-slate-400" />
+                    <span className="inline-flex items-center gap-1 text-[10px] text-slate-600 bg-[#F1EFE5] border border-[#D9D5C5] px-2 py-0.5 rounded-md font-medium">
+                      <Truck className="w-3 h-3 text-slate-500" />
                       {activeLanguage === 'gu'
                         ? 'સીધું મંડી વાહન'
                         : activeLanguage === 'en'
-                        ? 'Direct Mandi Vehicle'
+                        ? 'Direct Mandi Solo'
                         : 'मंडी सीधी गाड़ी'}
                     </span>
                   )}
                 </div>
               </div>
 
-              {/* Net realization with glowing lime typography */}
+              {/* Net realization */}
               <div className="text-right shrink-0">
-                <div className="text-[10px] font-black text-slate-400 uppercase tracking-wider">
+                <div className="text-[10px] font-bold text-slate-500 uppercase tracking-tight">
                   {activeLanguage === 'gu'
                     ? 'ચોખ્ખો તમારા હાથમાં'
                     : activeLanguage === 'en'
@@ -192,10 +178,10 @@ export const SellingChannelDeck: React.FC<SellingChannelDeckProps> = ({
                 <div
                   className={`text-2xl md:text-3xl font-black ${
                     isRecommended
-                      ? 'text-lime-300 drop-shadow-[0_0_12px_rgba(163,230,53,0.35)]'
+                      ? 'text-[#145A3A]'
                       : isDeadlineRejected
-                      ? 'text-slate-500 line-through'
-                      : 'text-white'
+                      ? 'text-slate-400 line-through'
+                      : 'text-[#172338]'
                   }`}
                 >
                   ₹{ch.netRealization.toLocaleString('en-IN')}
@@ -205,24 +191,24 @@ export const SellingChannelDeck: React.FC<SellingChannelDeckProps> = ({
 
             {/* Visual Profit Comparison Bar (for Recommended) */}
             {isRecommended && ch.varianceVsBaseline > 0 && (
-              <div className="bg-[#122b1c] border border-lime-400/50 rounded-2xl p-3 mb-3.5 flex items-center justify-between text-xs shadow-inner">
-                <span className="text-lime-300 font-bold">
+              <div className="bg-[#EAF5EF] border border-[#299B62]/40 rounded-2xl p-3 mb-3.5 flex items-center justify-between text-xs">
+                <span className="text-[#145A3A] font-bold">
                   {activeLanguage === 'gu'
                     ? 'ખેતરે વેચવા કરતાં ચોખ્ખો વધારાનો નફો:'
                     : activeLanguage === 'en'
                     ? 'Extra in-pocket gain over farmgate:'
                     : 'खेत पर बेचने से अधिक शुद्ध मुनाफा:'}
                 </span>
-                <span className="text-sm font-black text-slate-950 bg-lime-400 px-3 py-0.5 rounded-xl shadow-md shadow-lime-500/20 border border-lime-300">
+                <span className="text-sm font-black text-white bg-[#145A3A] px-3 py-0.5 rounded-xl shadow-xs">
                   +₹{ch.varianceVsBaseline.toLocaleString('en-IN')} 🚀
                 </span>
               </div>
             )}
 
             {/* Variance and Reasoning Card */}
-            <div className="bg-[#09120c]/90 rounded-2xl p-3.5 border border-white/10 mb-3.5 text-xs leading-relaxed shadow-sm">
+            <div className="bg-[#FAF9F4] rounded-2xl p-3.5 border border-[#E2DFD2] mb-3.5 text-xs leading-relaxed">
               <div className="flex items-center justify-between font-bold mb-1">
-                <span className="text-slate-300">
+                <span className="text-slate-600">
                   {activeLanguage === 'gu'
                     ? 'ખેતરે વેચવાની સરખામણીમાં:'
                     : activeLanguage === 'en'
@@ -232,10 +218,10 @@ export const SellingChannelDeck: React.FC<SellingChannelDeckProps> = ({
                 <span
                   className={
                     ch.varianceVsBaseline > 0
-                      ? 'text-lime-400 font-black'
+                      ? 'text-[#299B62] font-black'
                       : ch.varianceVsBaseline < 0
-                      ? 'text-rose-400 font-black'
-                      : 'text-slate-400'
+                      ? 'text-[#D9534F] font-black'
+                      : 'text-slate-600'
                   }
                 >
                   {ch.varianceVsBaseline > 0
@@ -257,32 +243,32 @@ export const SellingChannelDeck: React.FC<SellingChannelDeckProps> = ({
                     : 'समान (आधार मूल्य)'}
                 </span>
               </div>
-              <p className="text-slate-300 font-medium">{reasonText}</p>
+              <p className="text-slate-600 font-medium">{reasonText}</p>
             </div>
 
             {/* Action Bar: Expense Summary & Itemized Breakdown Button */}
             <div className="flex items-center justify-between pt-1 text-xs">
-              <span className="text-slate-400 font-medium">
+              <span className="text-slate-500 font-medium">
                 {activeLanguage === 'gu'
                   ? `કુલ ખર્ચ: ₹${ch.totalExpenses.toLocaleString('en-IN')} (ભાડું, હમાલી, સેસ)`
                   : activeLanguage === 'en'
-                  ? `Total Expenses: ₹${ch.totalExpenses.toLocaleString('en-IN')} (Freight, Hamali, Cess)`
+                  ? `Total Deductions: ₹${ch.totalExpenses.toLocaleString('en-IN')} (Freight, Hamali, Cess)`
                   : `कुल खर्चे: ₹${ch.totalExpenses.toLocaleString('en-IN')} (भाड़ा, हमाली, सेस)`}
               </span>
               <button
                 onClick={() => onOpenBreakdown(ch.channelId)}
-                className={`font-black px-3.5 py-1.5 rounded-xl shadow-md inline-flex items-center gap-1 active:scale-95 transition-all text-xs ${
+                className={`font-bold px-3.5 py-1.5 rounded-xl shadow-xs inline-flex items-center gap-1 active:scale-95 transition-all text-xs ${
                   isRecommended
-                    ? 'bg-gradient-to-r from-emerald-500 to-lime-400 text-slate-950 shadow-lime-400/20'
-                    : 'bg-white/10 hover:bg-white/20 text-white'
+                    ? 'bg-[#145A3A] hover:bg-[#0C3D2B] text-white shadow-[#145A3A]/20'
+                    : 'bg-[#F1EFE5] hover:bg-[#E2DFD2] text-[#172338] border border-[#D9D5C5]'
                 }`}
               >
                 <span>
                   {activeLanguage === 'gu'
-                    ? 'પૂરો હિસાબ જુઓ'
+                    ? 'હિસાબ સમજો'
                     : activeLanguage === 'en'
-                    ? 'View Itemized Math'
-                    : 'पूरा हिसाब देखें'}
+                    ? 'View Breakdown'
+                    : 'हिसाब समझें'}
                 </span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
@@ -299,24 +285,24 @@ export const SellingChannelDeck: React.FC<SellingChannelDeckProps> = ({
         <div className="pt-2">
           <button
             onClick={onOpenStorageModal}
-            className="w-full bg-gradient-to-r from-[#1f1906] via-[#292008] to-[#1f1906] hover:border-amber-400 border border-amber-500/40 text-amber-200 rounded-3xl p-4 md:p-5 text-left shadow-2xl flex items-center justify-between transition-all active:scale-[0.99]"
+            className="w-full bg-[#FAF9F4] hover:bg-[#F1EFE5] border border-[#E9A23B]/60 text-[#172338] rounded-3xl p-5 text-left shadow-xs flex items-center justify-between transition-all active:scale-[0.99]"
           >
             <div>
-              <span className="text-[10px] font-black uppercase bg-amber-400/20 text-amber-300 px-2.5 py-0.5 rounded-full mb-1.5 inline-block border border-amber-400/40">
+              <span className="text-[10px] font-black uppercase bg-[#FEF3C7] text-[#78350F] px-2.5 py-0.5 rounded-full mb-1.5 inline-block border border-[#E9A23B]/30">
                 {activeLanguage === 'gu'
                   ? 'ગોડાઉન સંગ્રહ કેલ્ક્યુલેટર (WDRA WAREHOUSE)'
                   : activeLanguage === 'en'
                   ? 'SMART WAREHOUSE STORAGE SIMULATOR'
                   : 'गोदाम भंडारण कैलकुलेटर (WDRA WAREHOUSE)'}
               </span>
-              <h4 className="font-black text-sm md:text-base text-white leading-tight">
+              <h4 className="font-bold text-sm md:text-base text-[#172338] leading-tight">
                 {activeLanguage === 'gu'
                   ? 'શું પાક 60 દિવસ રોકીને વેચવો? બ્રેક-ઇવન ગણિત જુઓ'
                   : activeLanguage === 'en'
                   ? 'Hold harvest for 60 days? See Break-Even Math'
                   : 'क्या फसल 60 दिन रोककर बेचें? ब्रेक-इवेन गणित देखें'}
               </h4>
-              <p className="text-xs text-amber-200/80 mt-1">
+              <p className="text-xs text-slate-600 mt-1">
                 {activeLanguage === 'gu'
                   ? 'ગોડાઉન ભાડું, વ્યાજ અને વજન ઘટ પછી જરૂરી ન્યૂનતમ ભવિષ્ય ભાવ'
                   : activeLanguage === 'en'
@@ -324,8 +310,8 @@ export const SellingChannelDeck: React.FC<SellingChannelDeckProps> = ({
                   : 'गोदाम किराया, लोन ब्याज व घटौती के बाद आवश्यक न्यूनतम भविष्य भाव'}
               </p>
             </div>
-            <div className="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/20">
-              <ArrowUpRight className="w-5 h-5 text-slate-950 stroke-[2.5]" />
+            <div className="w-9 h-9 rounded-2xl bg-[#FEF3C7] text-[#78350F] flex items-center justify-center shrink-0 border border-[#E9A23B]/30">
+              <ArrowUpRight className="w-5 h-5 text-[#78350F]" />
             </div>
           </button>
         </div>

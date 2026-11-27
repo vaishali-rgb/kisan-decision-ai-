@@ -24,7 +24,7 @@ export const AgentDialogueBubble: React.FC<AgentDialogueBubbleProps> = ({
     activeLanguage === 'gu'
       ? 'નિર્ણય સાથી (AI Voice Assistant)'
       : activeLanguage === 'en'
-      ? 'Kisan Saathi (Voice Agent)'
+      ? 'Kisan Saathi (Voice Assistant)'
       : 'निर्णय साथी (AI Voice Assistant)';
 
   const replayLabel =
@@ -42,18 +42,18 @@ export const AgentDialogueBubble: React.FC<AgentDialogueBubbleProps> = ({
 
   return (
     <div className="w-full max-w-xl mx-auto my-3 animate-fade-up">
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#09130e] via-[#0e2217] to-[#09130e] text-white rounded-3xl p-4 md:p-5 shadow-2xl border border-emerald-500/40">
+      <div className="bg-[#172338] text-white rounded-3xl p-5 md:p-6 shadow-md border border-[#299B62]/30 text-left relative overflow-hidden">
         {/* Subtle Ambient Radial Glow */}
-        <div className="absolute top-0 right-0 w-48 h-48 bg-lime-400/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-48 h-48 bg-[#299B62]/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex items-start gap-3.5 relative z-10">
           {/* Animated Avatar */}
           <div className="relative shrink-0">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 to-lime-400 text-slate-950 flex items-center justify-center shadow-lg shadow-lime-500/25 ring-2 ring-lime-400/40">
-              <Bot className="w-5 h-5 text-slate-950 stroke-[2.5]" />
+            <div className="w-10 h-10 rounded-2xl bg-[#145A3A] text-white flex items-center justify-center shadow-xs border border-[#299B62]/40">
+              <Bot className="w-5 h-5 text-white" />
             </div>
             {isSpeaking && (
-              <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-lime-400 rounded-full ring-2 ring-[#080e0a] animate-ping" />
+              <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-[#299B62] rounded-full ring-2 ring-[#172338] animate-ping" />
             )}
           </div>
 
@@ -61,19 +61,19 @@ export const AgentDialogueBubble: React.FC<AgentDialogueBubbleProps> = ({
             {/* Top Bar with Status & Waveform */}
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-black uppercase tracking-wider text-lime-400 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-lime-400" />
+                <span className="text-[11px] font-black uppercase tracking-wider text-[#299B62] flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#299B62]" />
                   {agentTitle}
                 </span>
 
-                {/* Live Soundwave Visualizer Bars in Electric Lime */}
+                {/* Live Soundwave Visualizer Bars */}
                 {isSpeaking && (
-                  <div className="flex items-end gap-1 h-3.5">
-                    <span className="w-1 bg-lime-400 rounded-full animate-soundwave-1" />
-                    <span className="w-1 bg-lime-400 rounded-full animate-soundwave-2" />
-                    <span className="w-1 bg-lime-400 rounded-full animate-soundwave-3" />
-                    <span className="w-1 bg-lime-400 rounded-full animate-soundwave-4" />
-                    <span className="w-1 bg-lime-400 rounded-full animate-soundwave-5" />
+                  <div className="flex items-end gap-1 h-3">
+                    <span className="w-1 bg-[#299B62] rounded-full animate-soundwave-1" />
+                    <span className="w-1 bg-[#299B62] rounded-full animate-soundwave-2" />
+                    <span className="w-1 bg-[#299B62] rounded-full animate-soundwave-3" />
+                    <span className="w-1 bg-[#299B62] rounded-full animate-soundwave-4" />
+                    <span className="w-1 bg-[#299B62] rounded-full animate-soundwave-5" />
                   </div>
                 )}
               </div>
@@ -82,15 +82,15 @@ export const AgentDialogueBubble: React.FC<AgentDialogueBubbleProps> = ({
               <button
                 onClick={onReplaySpeech}
                 aria-label={replayLabel}
-                className="inline-flex items-center gap-1.5 text-xs text-slate-200 hover:text-slate-950 bg-white/10 hover:bg-lime-400 px-3 py-1 rounded-full transition-all border border-white/15 active:scale-95 shadow-sm font-bold"
+                className="inline-flex items-center gap-1.5 text-xs text-slate-200 hover:text-white bg-white/10 hover:bg-white/20 px-3 py-1 rounded-full transition-all border border-white/15 active:scale-95 shadow-xs font-bold"
               >
-                <Volume2 className={`w-3.5 h-3.5 ${isSpeaking ? 'text-lime-300 animate-pulse' : 'text-slate-300'}`} />
+                <Volume2 className={`w-3.5 h-3.5 ${isSpeaking ? 'text-[#299B62] animate-pulse' : 'text-slate-300'}`} />
                 <span className="font-bold text-[11px]">{replayLabel}</span>
               </button>
             </div>
 
-            {/* Agent Speech Prose with Ultra-Defined Legible Font */}
-            <p className="text-white text-sm md:text-base leading-relaxed font-medium">
+            {/* Agent Speech Prose with Crisp High-Contrast White Font */}
+            <p className="text-white text-sm md:text-base leading-relaxed font-normal">
               {speechText}
             </p>
           </div>
@@ -103,7 +103,7 @@ export const AgentDialogueBubble: React.FC<AgentDialogueBubbleProps> = ({
               <button
                 key={idx}
                 onClick={() => onSelectChip?.(chip.textToSubmit)}
-                className="text-xs font-bold bg-[#14281d] hover:bg-lime-400 hover:text-slate-950 text-slate-200 px-3 py-1.5 rounded-xl border border-emerald-500/30 transition-all active:scale-95 shadow-sm"
+                className="text-xs font-bold bg-white/10 hover:bg-[#145A3A] text-slate-200 hover:text-white px-3 py-1.5 rounded-xl border border-white/15 transition-all active:scale-95 shadow-xs"
               >
                 {chip.label}
               </button>

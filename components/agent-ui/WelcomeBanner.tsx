@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Mic, Sparkles, Volume2, ArrowRight, ShieldCheck, Cpu, ArrowUpRight } from 'lucide-react';
+import { Mic, Sparkles, Volume2, ArrowRight, ShieldCheck, Cpu, ArrowUpRight, Sprout } from 'lucide-react';
 
 interface WelcomeBannerProps {
   onStartListening: () => void;
@@ -111,47 +111,40 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({
   ];
 
   return (
-    <div className="flex flex-col items-center justify-center text-center px-2 py-4 md:py-6 max-w-xl mx-auto animate-fade-up">
-      {/* High-Tech Agritech Badge */}
-      <div className="inline-flex items-center gap-2 bg-[#0e1c14] text-lime-400 text-xs md:text-sm font-bold px-4 py-1.5 rounded-full mb-5 border border-lime-400/30 shadow-lg shadow-lime-500/10">
-        <Sparkles className="w-4 h-4 text-lime-400 animate-pulse" />
-        <span>Bharat Agritech AI Assistant · Scaler × Wispr</span>
+    <div className="flex flex-col items-center justify-center text-center px-2 py-2 max-w-xl mx-auto animate-fade-up">
+      {/* Section 3.B: HERO SECTION */}
+      <div className="w-full bg-gradient-to-br from-white via-[#FAF9F4] to-[#EAF4ED] border border-[#D9D5C5] rounded-3xl p-6 md:p-8 mb-7 shadow-xs">
+        {/* Subtle Badge */}
+        <div className="inline-flex items-center gap-1.5 bg-[#145A3A]/10 text-[#145A3A] text-xs font-bold px-3.5 py-1 rounded-full mb-4 border border-[#145A3A]/20">
+          <Sparkles className="w-3.5 h-3.5 text-[#299B62]" />
+          <span>Bharat Agricultural Voice AI · Scaler × Wispr</span>
+        </div>
+
+        {/* Section 3.B Required Heading */}
+        <h1 className="text-2xl md:text-4xl font-black tracking-tight text-[#172338] mb-2 leading-tight">
+          {activeLanguage === 'gu'
+            ? 'તમારા પાક માટે સર્વશ્રેષ્ઠ વેચાણ નિર્ણય લો.'
+            : activeLanguage === 'en'
+            ? 'Make the best decision for your harvest.'
+            : 'अपनी फसल के लिए सबसे सही बिक्री निर्णय लें।'}
+        </h1>
+
+        {/* Section 3.B Required Supporting Text */}
+        <p className="text-slate-600 text-sm md:text-base font-medium max-w-md mx-auto leading-relaxed">
+          {activeLanguage === 'gu'
+            ? 'સરળતાથી બોલો. મંડીઓની સરખામણી કરો. સાચો ચોખ્ખો નફો સમજો.'
+            : activeLanguage === 'en'
+            ? 'Speak naturally. Compare markets. Understand your earnings.'
+            : 'स्वाभाविक रूप से बोलें। मंडियों की तुलना करें। अपनी वास्तविक कमाई समझें।'}
+        </p>
       </div>
 
-      {/* Main Title with Ultra-Crisp Defined Font */}
-      <h1 className="text-3xl md:text-5xl font-black tracking-tight text-white mb-3">
-        {activeLanguage === 'gu'
-          ? 'કિસાન નિર્ણય AI'
-          : activeLanguage === 'en'
-          ? 'Kisan Decision AI'
-          : 'किसान निर्णय AI'}
-      </h1>
-
-      <p className="text-slate-300 text-sm md:text-base mb-8 leading-relaxed max-w-md font-medium">
-        {activeLanguage === 'gu' ? (
-          <>
-            ક્યારે, ક્યાં અને કેવી રીતે વેચવું? કોઈ ફોર્મ ભરવાની જરૂર નથી—
-            <strong className="text-lime-300 font-bold"> ફક્ત બોલીને જણાવો.</strong>
-          </>
-        ) : activeLanguage === 'en' ? (
-          <>
-            When, where, and how to sell? No complicated menus—
-            <strong className="text-lime-300 font-bold"> just speak naturally.</strong>
-          </>
-        ) : (
-          <>
-            कब, कहां और कैसे बेचें? किसी फॉर्म या मेनू की ज़रूरत नहीं—
-            <strong className="text-lime-300 font-bold"> बस बोलकर बताएं।</strong>
-          </>
-        )}
-      </p>
-
-      {/* Hero Visual Voice Orb */}
-      <div className="relative mb-9 flex flex-col items-center">
-        {/* Ambient Glow Circles */}
+      {/* Section 3.C: VOICE INPUT SECTION */}
+      <div className="relative mb-8 flex flex-col items-center">
+        {/* Ripple pulse ring when listening */}
         <div
-          className={`absolute inset-0 rounded-full blur-3xl transition-all duration-700 pointer-events-none ${
-            isListening ? 'bg-rose-500/30 scale-125' : 'bg-lime-400/20 scale-125'
+          className={`absolute inset-0 rounded-full blur-2xl transition-all duration-700 pointer-events-none ${
+            isListening ? 'bg-[#D9534F]/30 scale-125' : 'bg-[#299B62]/15 scale-110'
           }`}
         />
 
@@ -164,16 +157,16 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({
               ? 'Tap to speak'
               : 'बोलने के लिए माइक दबाएं'
           }
-          className={`relative z-10 w-32 h-32 md:w-36 md:h-36 rounded-full flex flex-col items-center justify-center transition-all duration-300 transform active:scale-95 shadow-2xl ${
+          className={`relative z-10 w-32 h-32 md:w-36 md:h-36 rounded-full flex flex-col items-center justify-center transition-all duration-300 transform active:scale-95 shadow-xl ${
             isListening
-              ? 'bg-gradient-to-tr from-rose-600 to-rose-500 text-white mic-ripple ring-8 ring-rose-400/40'
-              : 'bg-gradient-to-tr from-emerald-600 via-emerald-500 to-lime-400 text-slate-950 hover:scale-105 shadow-lime-500/25 border-4 border-[#080e0a] ring-4 ring-lime-400/30'
+              ? 'bg-[#D9534F] text-white mic-ripple ring-8 ring-[#D9534F]/25'
+              : 'bg-[#145A3A] hover:bg-[#0C3D2B] text-white hover:scale-105 shadow-[#145A3A]/25 ring-4 ring-[#299B62]/20'
           }`}
         >
-          <div className="w-14 h-14 rounded-full bg-slate-950/20 flex items-center justify-center mb-1 backdrop-blur-sm">
-            <Mic className={`w-8 h-8 ${isListening ? 'animate-bounce text-white' : 'text-slate-950 stroke-[2.5]'}`} />
+          <div className="w-14 h-14 rounded-full bg-white/15 flex items-center justify-center mb-1 backdrop-blur-xs">
+            <Mic className={`w-8 h-8 text-white ${isListening ? 'animate-bounce' : 'stroke-[2.5]'}`} />
           </div>
-          <span className="text-[11px] md:text-xs font-black tracking-wider uppercase drop-shadow-sm text-slate-950">
+          <span className="text-[11px] md:text-xs font-black tracking-wider uppercase text-white drop-shadow-xs">
             {isListening
               ? activeLanguage === 'gu'
                 ? 'સાંભળી રહ્યા છીએ...'
@@ -188,8 +181,8 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({
           </span>
         </button>
 
-        <p className="text-xs text-slate-400 font-semibold mt-3.5 flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
+        <p className="text-xs text-slate-600 font-semibold mt-3.5 flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-[#299B62] animate-pulse"></span>
           <span>
             {activeLanguage === 'gu'
               ? 'ગુજરાતી, હિન્દી કે અંગ્રેજીમાં કોઈપણ વાક્ય બોલો'
@@ -200,20 +193,20 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({
         </p>
       </div>
 
-      {/* Interactive Crop Scenario Tiles (Dribbble Agritech HUD style) */}
+      {/* Interactive Crop Scenario Tiles */}
       <div className="w-full text-left">
         <div className="flex items-center justify-between mb-3.5 px-1">
-          <p className="text-xs font-black text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
-            <Volume2 className="w-4 h-4 text-lime-400" />
+          <p className="text-xs font-bold text-[#172338] uppercase tracking-wider flex items-center gap-1.5">
+            <Volume2 className="w-4 h-4 text-[#145A3A]" />
             <span>
               {activeLanguage === 'gu'
-                ? 'અથવા સીધા ઉદાહરણથી અજમાવો (One-Tap Test):'
+                ? 'અથવા ઉદાહરણ પર ટેપ કરો (Quick Sample):'
                 : activeLanguage === 'en'
-                ? 'Or test with these real scenarios:'
-                : 'या इनमें से किसी परिदृश्य पर टैप करके जांचें:'}
+                ? 'Or test with these real examples:'
+                : 'या इनमें से किसी उदाहरण पर टैप करें:'}
             </span>
           </p>
-          <span className="text-[10px] text-lime-400 font-black bg-[#102217] px-2.5 py-0.5 rounded-full border border-lime-400/30">
+          <span className="text-[10px] text-[#145A3A] font-bold bg-[#FAF9F4] px-2.5 py-0.5 rounded-full border border-[#D9D5C5]">
             {activeLanguage === 'gu' ? 'ડેમો પાક' : activeLanguage === 'en' ? 'Demo Crops' : 'डेमो फसलें'}
           </span>
         </div>
@@ -231,37 +224,37 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({
                 onClick={() => onSelectSamplePrompt(prompt)}
                 className={`group relative text-left p-4 rounded-2xl transition-all duration-200 border active:scale-[0.98] ${
                   sc.isPrimary
-                    ? 'bg-gradient-to-br from-[#12281b] via-[#0f2116] to-[#0c1810] border-lime-400/70 ring-2 ring-lime-400/25 shadow-xl shadow-lime-500/10'
-                    : 'bg-[#0e1913]/90 hover:bg-[#13241b] border-emerald-500/20 hover:border-lime-400/40 shadow-md'
+                    ? 'bg-white border-[#299B62] ring-2 ring-[#299B62]/20 shadow-md'
+                    : 'bg-white hover:bg-[#FAF9F4] border-[#D9D5C5] shadow-xs'
                 }`}
               >
-                <div className="flex items-start justify-between gap-2 mb-2">
+                <div className="flex items-start justify-between gap-2 mb-1.5">
                   <div className="flex items-center gap-2">
                     <span className="text-2xl shrink-0">{sc.cropEmoji}</span>
-                    <span className="font-black text-sm md:text-base text-white group-hover:text-lime-300 transition-colors">
+                    <span className="font-bold text-sm md:text-base text-[#172338] group-hover:text-[#145A3A] transition-colors">
                       {name}
                     </span>
                   </div>
                   <span
                     className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full border ${
                       sc.isPrimary
-                        ? 'bg-lime-400 text-slate-950 border-lime-400 shadow-sm shadow-lime-400/20'
-                        : 'bg-[#152a1e] text-emerald-300 border-emerald-500/30'
+                        ? 'bg-[#145A3A] text-white border-[#145A3A]'
+                        : 'bg-[#F1EFE5] text-[#172338] border-[#D9D5C5]'
                     }`}
                   >
                     {badge}
                   </span>
                 </div>
 
-                <div className="text-xs text-slate-300 font-semibold mb-2.5 leading-snug">
+                <div className="text-xs text-slate-600 font-medium mb-2.5 leading-snug">
                   {metrics}
                 </div>
 
-                <div className="flex items-center justify-between text-xs font-mono text-lime-400 border-t border-white/10 pt-2.5">
-                  <span className="truncate max-w-[85%] text-slate-400 font-sans italic text-[11px]">
+                <div className="flex items-center justify-between text-xs text-[#145A3A] font-bold border-t border-[#F1EFE5] pt-2">
+                  <span className="truncate max-w-[85%] text-slate-500 font-normal italic text-[11px]">
                     &ldquo;{prompt}&rdquo;
                   </span>
-                  <ArrowRight className="w-4 h-4 shrink-0 transform group-hover:translate-x-1 transition-transform text-lime-400" />
+                  <ArrowRight className="w-4 h-4 shrink-0 transform group-hover:translate-x-1 transition-transform" />
                 </div>
               </button>
             );
@@ -270,21 +263,21 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({
       </div>
 
       {/* Trust Feature Strip */}
-      <div className="mt-8 pt-5 border-t border-emerald-500/20 w-full grid grid-cols-3 gap-2 text-center text-slate-400 text-xs">
+      <div className="mt-8 pt-5 border-t border-[#D9D5C5] w-full grid grid-cols-3 gap-2 text-center text-slate-500 text-xs">
         <div className="flex flex-col items-center">
-          <Mic className="w-4 h-4 text-lime-400 mb-1" />
-          <span className="font-bold text-white">100% Voice Native</span>
-          <span className="text-[10px] text-slate-400">Gujarati · Hindi · English</span>
+          <Mic className="w-4 h-4 text-[#145A3A] mb-1" />
+          <span className="font-bold text-[#172338]">100% Voice Native</span>
+          <span className="text-[10px] text-slate-500">Gujarati · Hindi · English</span>
         </div>
         <div className="flex flex-col items-center">
-          <Cpu className="w-4 h-4 text-lime-400 mb-1" />
-          <span className="font-bold text-white">Deterministic Math</span>
-          <span className="text-[10px] text-slate-400">Zero LLM math drift</span>
+          <Cpu className="w-4 h-4 text-[#145A3A] mb-1" />
+          <span className="font-bold text-[#172338]">Deterministic Math</span>
+          <span className="text-[10px] text-slate-500">Zero LLM calculation drift</span>
         </div>
         <div className="flex flex-col items-center">
-          <ShieldCheck className="w-4 h-4 text-lime-400 mb-1" />
-          <span className="font-bold text-white">Zero Hidden Fees</span>
-          <span className="text-[10px] text-slate-400">Transparent line items</span>
+          <ShieldCheck className="w-4 h-4 text-[#145A3A] mb-1" />
+          <span className="font-bold text-[#172338]">Zero Hidden Fees</span>
+          <span className="text-[10px] text-slate-500">Transparent deductions</span>
         </div>
       </div>
     </div>
