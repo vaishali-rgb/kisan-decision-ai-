@@ -87,6 +87,8 @@ export interface MeadowRiseFooterProps {
   cta?: { label: string; href?: string } | null
   /** The line under the brand. "" hides it. */
   tagline?: string
+  /** Show the brand section in the footer. Defaults to true. */
+  showBrand?: boolean
   /** Show the email signup. Defaults to true. */
   newsletter?: boolean
   /** Placeholder for the email field. */
@@ -1040,6 +1042,10 @@ const MRF_CSS = `
 }
 @media (min-width: 860px) {
   .mrf-grid { grid-template-columns: minmax(260px, 1.1fr) minmax(0, 1.9fr); gap: 56px; }
+  .mrf-grid.mrf-grid-no-brand { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+}
+.mrf-grid.mrf-grid-no-brand .mrf-cols {
+  gap: 36px 48px;
 }
 .mrf-brand { max-width: 340px; }
 .mrf-logo {
@@ -1282,6 +1288,7 @@ export default function MeadowRiseFooter({
   subheading = "Confidential, compassionate support is just one click away.",
   cta = { label: "Contact Support", href: "#" },
   tagline = "Join our community for mindful insights and gentle guidance.",
+  showBrand = true,
   newsletter = true,
   placeholder = "Enter your email",
   onSubscribe,
@@ -1872,61 +1879,63 @@ export default function MeadowRiseFooter({
         ) : null}
 
         <div className="mrf-wrap">
-          <div className="mrf-grid">
-            <div className="mrf-brand">
-              <a className="mrf-logo mrf-r" href={brandHref} style={{ "--d": 1250 } as React.CSSProperties}>
-                {logo ?? <PetalMark />}
-                <span>{name}</span>
-              </a>
-              {tagline ? (
-                <p className="mrf-tag mrf-r" style={{ "--d": 1380 } as React.CSSProperties}>
-                  {tagline}
-                </p>
-              ) : null}
-              {newsletter ? (
-                <form className="mrf-form mrf-r" style={{ "--d": 1500 } as React.CSSProperties} data-state={formState} onSubmit={submit} noValidate>
-                  <label className="mrf-sr" htmlFor={inputId}>
-                    Email address
-                  </label>
-                  <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-                    <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                    <path d="M4.5 7.5l7.5 5.5 7.5-5.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-                  </svg>
-                  <input
-                    id={inputId}
-                    className="mrf-input"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    placeholder={placeholder}
-                    value={email}
-                    disabled={formState === "sending" || formState === "done"}
-                    aria-invalid={formState === "error"}
-                    aria-describedby={inputId + "-msg"}
-                    onChange={(e) => {
-                      setEmail(e.target.value)
-                      if (formState === "error") {
-                        setFormState("idle")
-                        setMessage("")
-                      }
-                    }}
-                  />
-                  <button className="mrf-send" type="submit" aria-label={formState === "done" ? "Subscribed" : "Subscribe"}>
-                    <Arrow className="mrf-a1" />
-                    <Arrow className="mrf-a2" />
-                    <svg className="mrf-spin" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-                      <path d="M8 2.2a5.8 5.8 0 1 1-5.6 4.3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                    </svg>
-                    <svg className="mrf-check" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-                      <path d="M3.5 8.4l3 3 6-6.6" pathLength={1} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-                  <p id={inputId + "-msg"} className="mrf-msg" data-show={message ? "true" : "false"} aria-live="polite">
-                    {message}
+          <div className={`mrf-grid ${!showBrand ? "mrf-grid-no-brand" : ""}`}>
+            {showBrand ? (
+              <div className="mrf-brand">
+                <a className="mrf-logo mrf-r" href={brandHref} style={{ "--d": 1250 } as React.CSSProperties}>
+                  {logo ?? <PetalMark />}
+                  <span>{name}</span>
+                </a>
+                {tagline ? (
+                  <p className="mrf-tag mrf-r" style={{ "--d": 1380 } as React.CSSProperties}>
+                    {tagline}
                   </p>
-                </form>
-              ) : null}
-            </div>
+                ) : null}
+                {newsletter ? (
+                  <form className="mrf-form mrf-r" style={{ "--d": 1500 } as React.CSSProperties} data-state={formState} onSubmit={submit} noValidate>
+                    <label className="mrf-sr" htmlFor={inputId}>
+                      Email address
+                    </label>
+                    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                      <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                      <path d="M4.5 7.5l7.5 5.5 7.5-5.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                    </svg>
+                    <input
+                      id={inputId}
+                      className="mrf-input"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      placeholder={placeholder}
+                      value={email}
+                      disabled={formState === "sending" || formState === "done"}
+                      aria-invalid={formState === "error"}
+                      aria-describedby={inputId + "-msg"}
+                      onChange={(e) => {
+                        setEmail(e.target.value)
+                        if (formState === "error") {
+                          setFormState("idle")
+                          setMessage("")
+                        }
+                      }}
+                    />
+                    <button className="mrf-send" type="submit" aria-label={formState === "done" ? "Subscribed" : "Subscribe"}>
+                      <Arrow className="mrf-a1" />
+                      <Arrow className="mrf-a2" />
+                      <svg className="mrf-spin" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                        <path d="M8 2.2a5.8 5.8 0 1 1-5.6 4.3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                      </svg>
+                      <svg className="mrf-check" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                        <path d="M3.5 8.4l3 3 6-6.6" pathLength={1} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                    <p id={inputId + "-msg"} className="mrf-msg" data-show={message ? "true" : "false"} aria-live="polite">
+                      {message}
+                    </p>
+                  </form>
+                ) : null}
+              </div>
+            ) : null}
 
             <nav className="mrf-cols" aria-label="Footer">
               {columns.map((col, ci) => (

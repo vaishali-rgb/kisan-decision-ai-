@@ -233,13 +233,9 @@ export const MeadowLandingView: React.FC<MeadowLandingViewProps> = ({
             : 'बोलकर शुरू करें',
         }}
         onCtaClick={onToggleMic}
-        tagline={
-          activeLanguage === 'gu'
-            ? 'કિસાન નિર્ણય AI · સ્કેલર × વિસ્પર બિલ્ડ ફોર ભારત હેકાથોન'
-            : activeLanguage === 'en'
-            ? 'Kisan Decision AI · Scaler × Wispr Build for Bharat'
-            : 'किसान निर्णय AI · स्केलर × विस्पर बिल्ड फॉर भारत'
-        }
+        showBrand={false}
+        newsletter={false}
+        socials={[]}
         columns={[
           {
             title: activeLanguage === 'gu' ? 'વેચાણ વિકલ્પો' : activeLanguage === 'en' ? 'Selling Channels' : 'बिक्री विकल्प',
