@@ -10,6 +10,7 @@ import { AgentDialogueBubble } from './agent-ui/AgentDialogueBubble';
 import { DeductionBreakdownSheet } from './agent-ui/DeductionBreakdownSheet';
 import { StorageBreakEvenModal } from './agent-ui/StorageBreakEvenCard';
 import { DataSourceTrustBadge } from './agent-ui/DataSourceTrustBadge';
+import { WeatherAdvisoryCard } from './agent-ui/WeatherAdvisoryCard';
 import { VoiceControlBar } from './agent-ui/VoiceControlBar';
 import MeadowRiseFooter from '@/components/ui/meadow-rise-footer';
 import { ArrowLeft, Sprout, Edit3 } from 'lucide-react';
@@ -191,6 +192,13 @@ export const MarketDecisionDashboard: React.FC<MarketDecisionDashboardProps> = (
             activeLanguage={activeLanguage}
           />
         )}
+
+        {/* Live Weather & Transit Spoilage Advisory (data.gov.in / IMD Agromet) */}
+        <WeatherAdvisoryCard
+          district={recommendedChannel?.channelName.includes('बारडोली') || recommendedChannel?.channelName.includes('Bardoli') ? 'Bardoli' : 'Navsari'}
+          cropName={farmerState.cropName}
+          activeLanguage={activeLanguage}
+        />
 
         {/* Section 4.D: NET REALIZATION HORIZONTAL BAR CHART */}
         <NetRealizationBarChart channels={channelResults} activeLanguage={activeLanguage} />
