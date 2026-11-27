@@ -5,6 +5,7 @@ import { A2UISurfaceState, FarmerHarvestState } from '@/lib/agent-state';
 import { VoiceController } from '@/lib/speech';
 import { AgentSurface } from '@/components/AgentSurface';
 import { EditHarvestModal } from '@/components/EditHarvestModal';
+import MeadowRiseFooter from '@/components/ui/meadow-rise-footer';
 import { Sprout } from 'lucide-react';
 
 export default function Home() {
@@ -282,128 +283,195 @@ export default function Home() {
   const activeLangCode = speechLang === 'gu-IN' ? 'gu' : speechLang === 'en-IN' ? 'en' : 'hi';
 
   return (
-    <main className="min-h-screen w-full max-w-4xl mx-auto px-3 sm:px-6 py-4 md:py-6 flex flex-col items-center relative">
-      {/* Top Header Navigation (Section 3.A) */}
-      <header className="w-full flex items-center justify-between pb-4 mb-4 border-b border-[#D9D5C5]">
-        {/* Brand identity */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-[#145A3A] text-white flex items-center justify-center shadow-md border border-[#299B62]/30 ring-2 ring-[#299B62]/20">
-            <Sprout className="w-5 h-5 text-white stroke-[2.5]" />
-          </div>
-          <div className="text-left">
-            <div className="flex items-center gap-2">
-              <h1 className="font-black text-[#172338] text-base md:text-lg tracking-tight leading-none">
-                Kisan Decision AI
-              </h1>
-              <span className="inline-flex items-center gap-1 bg-[#299B62]/10 text-[#145A3A] text-[10px] font-black px-2 py-0.5 rounded-full border border-[#299B62]/30">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#299B62] animate-pulse"></span>
-                A2UI ENGINE
-              </span>
+    <div className="min-h-screen w-full flex flex-col justify-between overflow-x-hidden">
+      <main className="w-full max-w-4xl mx-auto px-3 sm:px-6 py-4 md:py-6 flex flex-col items-center relative flex-1">
+        {/* Top Header Navigation (Section 3.A) */}
+        <header className="w-full flex items-center justify-between pb-4 mb-4 border-b border-[#D9D5C5]">
+          {/* Brand identity */}
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-[#145A3A] text-white flex items-center justify-center shadow-md border border-[#299B62]/30 ring-2 ring-[#299B62]/20">
+              <Sprout className="w-5 h-5 text-white stroke-[2.5]" />
             </div>
-            <p className="text-[11px] text-slate-500 font-semibold mt-0.5">
-              {activeLangCode === 'gu'
-                ? 'કિસાન નિર્ણય AI · સ્માર્ટ વેચાણ ગુપ્તચર'
-                : activeLangCode === 'en'
-                ? 'Voice-First Agricultural Selling Intelligence'
-                : 'किसान निर्णय AI · स्मार्ट बिक्री सलाहकार'}
-            </p>
+            <div className="text-left">
+              <div className="flex items-center gap-2">
+                <h1 className="font-black text-[#172338] text-base md:text-lg tracking-tight leading-none">
+                  Kisan Decision AI
+                </h1>
+                <span className="inline-flex items-center gap-1 bg-[#299B62]/10 text-[#145A3A] text-[10px] font-black px-2 py-0.5 rounded-full border border-[#299B62]/30">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#299B62] animate-pulse"></span>
+                  A2UI ENGINE
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 font-semibold mt-0.5">
+                {activeLangCode === 'gu'
+                  ? 'કિસાન નિર્ણય AI · સ્માર્ટ વેચાણ ગુપ્તચર'
+                  : activeLangCode === 'en'
+                  ? 'Voice-First Agricultural Selling Intelligence'
+                  : 'किसान निर्णय AI · स्मार्ट बिक्री सलाहकार'}
+              </p>
+            </div>
           </div>
-        </div>
 
-        {/* 3-Way Multilingual Selector (Gujarati, Hindi, English) */}
-        <div className="flex items-center bg-[#F1EFE5] p-1 rounded-full border border-[#D9D5C5] shadow-xs gap-0.5">
-          <button
-            onClick={() => {
-              setSpeechLang('gu-IN');
-              setSurfaceState((p) => ({
-                ...p,
-                activeLanguage: 'gu',
-                ...(p.phase === 'WELCOME'
-                  ? {
-                      agentSpeechText:
-                        'નમસ્તે ખેડૂત મિત્ર! તમારી પાક વિશે બોલીને જણાવો—જેમ કે તમારી પાસે કેટલો માલ છે અને સ્થાનિક વેપારી શું ભાવ આપે છે?',
-                    }
-                  : {}),
-              }));
-            }}
-            className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
-              speechLang === 'gu-IN'
-                ? 'bg-[#145A3A] text-white font-black shadow-xs'
-                : 'text-slate-700 hover:text-[#172338] hover:bg-[#E2DFD2]'
-            }`}
-          >
-            ગુજરાતી
-          </button>
-          <button
-            onClick={() => {
-              setSpeechLang('hi-IN');
-              setSurfaceState((p) => ({
-                ...p,
-                activeLanguage: 'hi',
-                ...(p.phase === 'WELCOME'
-                  ? {
-                      agentSpeechText:
-                        'नमस्ते किसान भाई! अपनी फसल के बारे में बोलकर बताएं—जैसे आपके पास कितनी फसल है और लोकल व्यापारी क्या भाव दे रहा है?',
-                    }
-                  : {}),
-              }));
-            }}
-            className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
-              speechLang === 'hi-IN'
-                ? 'bg-[#145A3A] text-white font-black shadow-xs'
-                : 'text-slate-700 hover:text-[#172338] hover:bg-[#E2DFD2]'
-            }`}
-          >
-            हिंदी
-          </button>
-          <button
-            onClick={() => {
-              setSpeechLang('en-IN');
-              setSurfaceState((p) => ({
-                ...p,
-                activeLanguage: 'en',
-                ...(p.phase === 'WELCOME'
-                  ? {
-                      agentSpeechText:
-                        'Namaste Kisan brother! Speak and tell us about your harvest—such as which crop you have and what price your local trader is offering.',
-                    }
-                  : {}),
-              }));
-            }}
-            className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
-              speechLang === 'en-IN'
-                ? 'bg-[#145A3A] text-white font-black shadow-xs'
-                : 'text-slate-700 hover:text-[#172338] hover:bg-[#E2DFD2]'
-            }`}
-          >
-            English
-          </button>
-        </div>
-      </header>
+          {/* 3-Way Multilingual Selector (Gujarati, Hindi, English) */}
+          <div className="flex items-center bg-[#F1EFE5] p-1 rounded-full border border-[#D9D5C5] shadow-xs gap-0.5">
+            <button
+              onClick={() => {
+                setSpeechLang('gu-IN');
+                setSurfaceState((p) => ({
+                  ...p,
+                  activeLanguage: 'gu',
+                  ...(p.phase === 'WELCOME'
+                    ? {
+                        agentSpeechText:
+                          'નમસ્તે ખેડૂત મિત્ર! તમારી પાક વિશે બોલીને જણાવો—જેમ કે તમારી પાસે કેટલો માલ છે અને સ્થાનિક વેપારી શું ભાવ આપે છે?',
+                      }
+                    : {}),
+                }));
+              }}
+              className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
+                speechLang === 'gu-IN'
+                  ? 'bg-[#145A3A] text-white font-black shadow-xs'
+                  : 'text-slate-700 hover:text-[#172338] hover:bg-[#E2DFD2]'
+              }`}
+            >
+              ગુજરાતી
+            </button>
+            <button
+              onClick={() => {
+                setSpeechLang('hi-IN');
+                setSurfaceState((p) => ({
+                  ...p,
+                  activeLanguage: 'hi',
+                  ...(p.phase === 'WELCOME'
+                    ? {
+                        agentSpeechText:
+                          'नमस्ते किसान भाई! अपनी फसल के बारे में बोलकर बताएं—जैसे आपके पास कितनी फसल है और लोकल व्यापारी क्या भाव दे रहा है?',
+                      }
+                    : {}),
+                }));
+              }}
+              className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
+                speechLang === 'hi-IN'
+                  ? 'bg-[#145A3A] text-white font-black shadow-xs'
+                  : 'text-slate-700 hover:text-[#172338] hover:bg-[#E2DFD2]'
+              }`}
+            >
+              हिंदी
+            </button>
+            <button
+              onClick={() => {
+                setSpeechLang('en-IN');
+                setSurfaceState((p) => ({
+                  ...p,
+                  activeLanguage: 'en',
+                  ...(p.phase === 'WELCOME'
+                    ? {
+                        agentSpeechText:
+                          'Namaste Kisan brother! Speak and tell us about your harvest—such as which crop you have and what price your local trader is offering.',
+                      }
+                    : {}),
+                }));
+              }}
+              className={`text-xs font-bold px-3 py-1.2 rounded-full transition-all active:scale-95 ${
+                speechLang === 'en-IN'
+                  ? 'bg-[#145A3A] text-white font-black shadow-xs'
+                  : 'text-slate-700 hover:text-[#172338] hover:bg-[#E2DFD2]'
+              }`}
+            >
+              English
+            </button>
+          </div>
+        </header>
 
-      {/* Reactive Agent Surface (A2UI Canvas managing Page 1 & Page 2) */}
-      <AgentSurface
-        surfaceState={surfaceState}
-        isConfirmed={isConfirmed}
-        onConfirmHarvest={handleConfirmHarvest}
-        onEditHarvest={() => setIsEditModalOpen(true)}
-        onBackToEdit={() => setIsConfirmed(false)}
-        onToggleMic={handleToggleMic}
-        onStopListening={handleStopListening}
-        onSelectPrompt={(prompt) => processTranscript(prompt)}
-        onReplaySpeech={handleReplaySpeech}
-        onReset={handleReset}
-      />
-
-      {/* Edit Harvest Modal Overlay */}
-      {isEditModalOpen && surfaceState.farmerState && (
-        <EditHarvestModal
-          initialState={surfaceState.farmerState}
-          onSave={handleSaveHarvest}
-          onClose={() => setIsEditModalOpen(false)}
-          activeLanguage={activeLangCode}
+        {/* Reactive Agent Surface (A2UI Canvas managing Page 1 & Page 2) */}
+        <AgentSurface
+          surfaceState={surfaceState}
+          isConfirmed={isConfirmed}
+          onConfirmHarvest={handleConfirmHarvest}
+          onEditHarvest={() => setIsEditModalOpen(true)}
+          onBackToEdit={() => setIsConfirmed(false)}
+          onToggleMic={handleToggleMic}
+          onStopListening={handleStopListening}
+          onSelectPrompt={(prompt) => processTranscript(prompt)}
+          onReplaySpeech={handleReplaySpeech}
+          onReset={handleReset}
         />
-      )}
-    </main>
+
+        {/* Edit Harvest Modal Overlay */}
+        {isEditModalOpen && surfaceState.farmerState && (
+          <EditHarvestModal
+            initialState={surfaceState.farmerState}
+            onSave={handleSaveHarvest}
+            onClose={() => setIsEditModalOpen(false)}
+            activeLanguage={activeLangCode}
+          />
+        )}
+      </main>
+
+      {/* Meadow Rise Footer — Pastoral Rolling Green Hills Closing Section */}
+      <div className="w-full relative z-10">
+        <MeadowRiseFooter
+          name="Kisan Decision AI"
+          heading={
+            activeLangCode === 'gu'
+              ? 'તમારા પાક માટે સર્વશ્રેષ્ઠ વેચાણ નિર્ણય લો.'
+              : activeLangCode === 'en'
+              ? 'Make the *best decision* for your harvest today.'
+              : 'अपनी फसल के लिए सर्वश्रेष्ठ बिक्री निर्णय लें।'
+          }
+          subheading={
+            activeLangCode === 'gu'
+              ? 'ખેડૂતો માટે અવાજ-આધારિત બજાર ગુપ્તચર · ખેતરે વેચાણ, મંડી અને એફપીઓ સામૂહિક વાહનની પારદર્શક સરખામણી'
+              : activeLangCode === 'en'
+              ? 'Voice-first agricultural selling intelligence for Bharat · Comparing farmgate, APMC mandi, and FPO logistics.'
+              : 'भारतीय किसानों के लिए वॉइस-फर्स्ट निर्णय प्रणाली · खेत, मंडी और एफपीओ सामूहिक गाड़ी की सटीक तुलना'
+          }
+          cta={{
+            label:
+              activeLangCode === 'gu'
+                ? 'બોલો (માઇક શરૂ કરો)'
+                : activeLangCode === 'en'
+                ? 'Start Voice Consultation'
+                : 'बोलकर शुरू करें',
+            href: '#',
+          }}
+          tagline={
+            activeLangCode === 'gu'
+              ? 'કિસાન નિર્ણય AI · સ્કેલર × વિસ્પર બિલ્ડ ફોર ભારત હેકાથોન'
+              : activeLangCode === 'en'
+              ? 'Kisan Decision AI · Scaler × Wispr Build for Bharat'
+              : 'किसान निर्णय AI · स्केलर × विस्पर बिल्ड फॉर भारत'
+          }
+          columns={[
+            {
+              title: activeLangCode === 'gu' ? 'વેચાણ વિકલ્પો' : activeLangCode === 'en' ? 'Selling Channels' : 'बिक्री विकल्प',
+              links: [
+                { label: activeLangCode === 'gu' ? 'સ્થાનિક ખેતર ભાવ' : activeLangCode === 'en' ? 'Farmgate Cash Baseline' : 'खेत पर नकद भाव' },
+                { label: activeLangCode === 'gu' ? 'એપીએમસી મંડી સીધું વેચાણ' : activeLangCode === 'en' ? 'APMC Direct Mandi' : 'एपीएमसी मंडी सीधी बिक्री' },
+                { label: activeLangCode === 'gu' ? 'એફપીઓ સામૂહિક પરિવહન' : activeLangCode === 'en' ? 'FPO Pooled Transport' : 'एफपीओ सामूहिक गाड़ी' },
+                { label: activeLangCode === 'gu' ? 'ડબલ્યુડીઆરએ ગોદામ કેલ્ક્યુલેટર' : activeLangCode === 'en' ? 'WDRA Storage Calculator' : 'गोदाम भंडारण कैलकुलेटर' },
+              ],
+            },
+            {
+              title: activeLangCode === 'gu' ? 'ભાષાઓ' : activeLangCode === 'en' ? 'Languages' : 'भाषाएं',
+              links: [
+                { label: 'ગુજરાતી (gu-IN)' },
+                { label: 'हिंदी (hi-IN)' },
+                { label: 'English (en-IN)' },
+              ],
+            },
+            {
+              title: activeLangCode === 'gu' ? 'વિશ્વસનીય સ્રોત' : activeLangCode === 'en' ? 'Data Provenance' : 'डेटा स्रोत',
+              links: [
+                { label: 'Agmarknet APMC Modal' },
+                { label: 'Deterministic Engine' },
+                { label: 'Google A2UI Protocol' },
+              ],
+            },
+          ]}
+          copyright="© 2026 Kisan Decision AI. Scaler × Wispr Build for Bharat."
+        />
+      </div>
+    </div>
   );
 }
