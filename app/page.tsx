@@ -55,6 +55,7 @@ export default function Home() {
         body: JSON.stringify({
           transcript: queryText,
           previousState: surfaceState.farmerState,
+          lang: speechLang === 'en-IN' ? 'en' : 'hi',
         }),
       });
 
@@ -203,7 +204,17 @@ export default function Home() {
         {/* Language Selection Toggle */}
         <div className="flex items-center bg-slate-100 p-1 rounded-full border border-slate-200">
           <button
-            onClick={() => setSpeechLang('hi-IN')}
+            onClick={() => {
+              setSpeechLang('hi-IN');
+              if (surfaceState.phase === 'WELCOME') {
+                setSurfaceState((p) => ({
+                  ...p,
+                  activeLanguage: 'hi',
+                  agentSpeechText:
+                    'नमस्ते किसान भाई! अपनी फसल के बारे में बोलकर बताएं—जैसे आपके पास कितनी फसल है और लोकल व्यापारी क्या भाव दे रहा है?',
+                }));
+              }
+            }}
             className={`text-xs font-bold px-3 py-1 rounded-full transition-all ${
               speechLang === 'hi-IN'
                 ? 'bg-emerald-700 text-white shadow-sm'
@@ -213,7 +224,17 @@ export default function Home() {
             हिंदी
           </button>
           <button
-            onClick={() => setSpeechLang('en-IN')}
+            onClick={() => {
+              setSpeechLang('en-IN');
+              if (surfaceState.phase === 'WELCOME') {
+                setSurfaceState((p) => ({
+                  ...p,
+                  activeLanguage: 'en',
+                  agentSpeechText:
+                    'Namaste Kisan brother! Speak and tell us about your harvest—such as which crop you have and what price your local trader is offering.',
+                }));
+              }
+            }}
             className={`text-xs font-bold px-3 py-1 rounded-full transition-all ${
               speechLang === 'en-IN'
                 ? 'bg-emerald-700 text-white shadow-sm'

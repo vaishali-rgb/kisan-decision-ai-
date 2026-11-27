@@ -18,6 +18,7 @@ export class VoiceController {
   private isListening: boolean = false;
   private currentLanguage: string = 'hi-IN';
   private audioCtx: AudioContext | null = null;
+  private voices: SpeechSynthesisVoice[] = [];
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -28,6 +29,13 @@ export class VoiceController {
         this.recognition.continuous = true;
         this.recognition.interimResults = true;
         this.recognition.maxAlternatives = 1;
+      }
+
+      if (window.speechSynthesis) {
+        this.voices = window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => {
+          this.voices = window.speechSynthesis.getVoices();
+        };
       }
     }
   }
@@ -144,31 +152,62 @@ export class VoiceController {
    */
   public speak(
     text: string,
-    lang: string = 'hi-IN',
+    lang: string = 'en-IN',
     onStart?: () => void,
     onEnd?: () => void
   ) {
     if (typeof window === 'undefined' || !window.speechSynthesis) return;
 
-    window.speechSynthesis.cancel(); // Stop any pending utterances
+    // Detect if text contains Devanagari Hindi characters
+    const hasDevanagari = /[\u0900-\u097F]/.test(text);
+    const targetLang = hasDevanagari ? 'hi-IN' : (lang || 'en-IN');
+
+    // Chrome resume workaround
+    try {
+      window.speechSynthesis.cancel();
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+    } catch {}
+
+    // Play subtle audio earcon to confirm sound output
+    this.playChime('success');
 
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang;
-    utterance.rate = 0.95; // Slightly slower, clear cadence for rural comprehension
+    utterance.lang = targetLang;
+    utterance.rate = 0.95;
     utterance.pitch = 1.0;
 
-    // Pick best voice matching language
-    const voices = window.speechSynthesis.getVoices();
-    const matchingVoice = voices.find(
-      (v) => v.lang.includes(lang.split('-')[0]) || v.lang.includes('IN')
-    );
+    // Pick best matching voice
+    const availableVoices = this.voices.length > 0 ? this.voices : window.speechSynthesis.getVoices();
+    let matchingVoice: SpeechSynthesisVoice | undefined;
+
+    if (hasDevanagari) {
+      // Look for Hindi voice
+      matchingVoice = availableVoices.find(
+        (v) =>
+          v.lang.toLowerCase().includes('hi') ||
+          v.name.toLowerCase().includes('hindi') ||
+          v.name.toLowerCase().includes('kalpana') ||
+          v.name.toLowerCase().includes('hemant')
+      );
+    } else {
+      // Look for English voice (prefer Indian English, then any English)
+      matchingVoice =
+        availableVoices.find((v) => v.lang.toLowerCase().includes('en-in')) ||
+        availableVoices.find((v) => v.lang.toLowerCase().startsWith('en'));
+    }
+
     if (matchingVoice) {
       utterance.voice = matchingVoice;
     }
 
     utterance.onstart = () => onStart?.();
     utterance.onend = () => onEnd?.();
-    utterance.onerror = () => onEnd?.();
+    utterance.onerror = (e) => {
+      console.warn('Speech synthesis error:', e);
+      onEnd?.();
+    };
 
     window.speechSynthesis.speak(utterance);
   }

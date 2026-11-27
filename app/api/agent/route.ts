@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { extractFarmerIntentOffline, generateVoiceNarration } from '@/lib/agent-brain';
+import { extractFarmerIntentOffline, generateVoiceNarration, generateVoiceNarrationEn } from '@/lib/agent-brain';
 import { CROP_MARKET_DATABASE, createDynamicCropProfile, identifyCropFromTranscript } from '@/lib/mandi-data';
 import {
   calculateChannelRealization,
@@ -12,7 +12,7 @@ import { FarmerHarvestState } from '@/lib/agent-state';
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { transcript = '', previousState = null, action = 'analyze' } = body;
+    const { transcript = '', previousState = null, action = 'analyze', lang = 'hi' } = body;
 
     // 1. Natural Language Extraction (offline first, with Groq optional upgrade)
     let extraction = extractFarmerIntentOffline(transcript, previousState);
@@ -215,16 +215,26 @@ Output valid JSON only with keys:
       });
     }
 
-    // 5. Generate Natural Hindi Narration
+    // 5. Generate Natural Narration (Hindi + English)
     const recommended = channelResults.find((c) => c.status === 'RECOMMENDED');
     const deadlineViolated = channelResults.find((c) => c.status === 'REJECTED_DEADLINE');
-    const voiceNarration = generateVoiceNarration(
+    const voiceNarrationHi = generateVoiceNarration(
       recommended?.channelNameHi || 'खेत पर लोकल व्यापारी',
       recommended?.varianceVsBaseline || 0,
       deadlineViolated?.channelNameHi,
       Boolean(storageBreakEven),
       storageBreakEven?.breakEvenFuturePricePerQuintal
     );
+
+    const voiceNarrationEn = generateVoiceNarrationEn(
+      recommended?.channelName || 'Local Village Trader (Farmgate)',
+      recommended?.varianceVsBaseline || 0,
+      deadlineViolated?.channelName,
+      Boolean(storageBreakEven),
+      storageBreakEven?.breakEvenFuturePricePerQuintal
+    );
+
+    const voiceNarration = lang === 'en' ? voiceNarrationEn : voiceNarrationHi;
 
     return NextResponse.json({
       success: true,
@@ -233,6 +243,8 @@ Output valid JSON only with keys:
       channelResults,
       storageBreakEven,
       voiceNarration,
+      voiceNarrationHi,
+      voiceNarrationEn,
     });
   } catch (error: any) {
     console.error('API Error in /api/agent:', error);

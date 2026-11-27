@@ -155,7 +155,7 @@ export function extractFarmerIntentOffline(transcript: string, previousState?: F
 }
 
 /**
- * Generate natural spoken Indian voice response based on calculated results
+ * Generate natural spoken Indian voice response based on calculated results (Hindi)
  */
 export function generateVoiceNarration(
   recommendedChannelNameHi: string,
@@ -179,6 +179,36 @@ export function generateVoiceNarration(
 
   if (isStorageViable && storageBreakEvenPrice) {
     narration += `यदि आप वेयरहाउस में माल रोकना चाहते हैं, तो 60 दिन बाद भाव कम से कम ${Math.round(storageBreakEvenPrice)} रुपये मिलना चाहिए, तभी भंडारण में फायदा होगा।`;
+  }
+
+  return narration;
+}
+
+/**
+ * Generate natural spoken Indian voice response based on calculated results (English)
+ */
+export function generateVoiceNarrationEn(
+  recommendedChannelNameEn: string,
+  varianceVsBaseline: number,
+  deadlineViolatedRouteName?: string,
+  isStorageViable?: boolean,
+  storageBreakEvenPrice?: number
+): string {
+  let narration = `Farmer friend, we have calculated your selling options. `;
+
+  if (varianceVsBaseline > 0) {
+    narration += `Your best option is ${recommendedChannelNameEn}. `;
+    narration += `After deducting all transport freight and market charges, you earn an extra ₹${Math.round(varianceVsBaseline).toLocaleString('en-IN')} net profit compared to selling locally, and payment clears strictly within your timeline. `;
+  } else {
+    narration += `After calculating transport freight and handling deductions, selling to your local village trader at the farmgate is your most profitable choice with immediate cash. Traveling to distant mandis would result in a net loss after expenses. `;
+  }
+
+  if (deadlineViolatedRouteName) {
+    narration += `Please note that ${deadlineViolatedRouteName} offers a slightly higher nominal price, but payment clears too late for your cash deadline, so it is marked unviable. `;
+  }
+
+  if (isStorageViable && storageBreakEvenPrice) {
+    narration += `If you wish to hold produce in WDRA warehouse storage, the future price must exceed ₹${Math.round(storageBreakEvenPrice)} per quintal after 60 days to break even.`;
   }
 
   return narration;
