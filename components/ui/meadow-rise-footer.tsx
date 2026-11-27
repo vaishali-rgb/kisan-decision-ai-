@@ -133,6 +133,12 @@ export interface MeadowRiseFooterProps {
   serifFamily?: string
   /** Extra root class names. */
   className?: string
+  /** Optional handler when the CTA button is clicked. */
+  onCtaClick?: () => void
+  /** Content rendered inside the hero above the rolling hills. */
+  children?: React.ReactNode
+  /** Optional header slot rendered at the top of the canvas. */
+  headerSlot?: React.ReactNode
 }
 
 /** Any subset of a palette, merged over the preset. */
@@ -851,12 +857,13 @@ const MRF_CSS = `
 .mrf-hero {
   position: relative;
   z-index: 2;
-  height: var(--mrf-hero);
+  min-height: var(--mrf-hero);
+  height: auto;
   flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: clamp(64px, 13%, 132px) 20px 0;
+  padding: clamp(24px, 5%, 52px) 20px 24px;
   text-align: center;
   transform: translate3d(0, calc((1 - var(--mrf-k, 1)) * 56px), 0);
 }
@@ -1298,6 +1305,9 @@ export default function MeadowRiseFooter({
   fontFamily = SANS_STACK,
   serifFamily = SERIF_STACK,
   className = "",
+  onCtaClick,
+  children,
+  headerSlot,
 }: MeadowRiseFooterProps) {
   const rootRef = React.useRef(null as HTMLElement | null)
   const heroRef = React.useRef(null as HTMLDivElement | null)
@@ -1710,7 +1720,7 @@ export default function MeadowRiseFooter({
   }, [seed, colors.sky, colors.haze, colors.glow, colors.ground, colors.night, hills])
 
   // Draw the eye along to the pill: it leans toward the pointer a little.
-  const onCtaMove = (e: React.PointerEvent<HTMLAnchorElement>) => {
+  const onCtaMove = (e: React.PointerEvent<HTMLElement>) => {
     const el = e.currentTarget
     const r = el.getBoundingClientRect()
     const fx = e.clientX - r.left
@@ -1721,7 +1731,7 @@ export default function MeadowRiseFooter({
     el.style.setProperty("--mx", ((fx / r.width - 0.5) * 10).toFixed(2) + "px")
     el.style.setProperty("--my", ((fy / r.height - 0.5) * 8).toFixed(2) + "px")
   }
-  const onCtaLeave = (e: React.PointerEvent<HTMLAnchorElement>) => {
+  const onCtaLeave = (e: React.PointerEvent<HTMLElement>) => {
     e.currentTarget.style.setProperty("--mx", "0px")
     e.currentTarget.style.setProperty("--my", "0px")
   }
@@ -1786,6 +1796,12 @@ export default function MeadowRiseFooter({
         <canvas ref={canvasRef} aria-hidden="true" />
       </div>
 
+      {headerSlot ? (
+        <div className="relative z-10 w-full max-w-[var(--mrf-max)] mx-auto px-4 pt-3 pb-1">
+          {headerSlot}
+        </div>
+      ) : null}
+
       <div ref={heroRef} className="mrf-hero">
         <h2 className="mrf-h">
           {lines.map((words, li) => (
@@ -1813,15 +1829,32 @@ export default function MeadowRiseFooter({
         ) : null}
         {cta ? (
           <div className="mrf-cta-wrap mrf-r" style={{ "--d": 1300 } as React.CSSProperties}>
-            <a className="mrf-cta" href={cta.href || "#"} onPointerMove={onCtaMove} onPointerLeave={onCtaLeave}>
-              <span>{cta.label}</span>
-              <span className="mrf-cta-arrow">
-                <Arrow className="mrf-a1" />
-                <Arrow className="mrf-a2" />
-              </span>
-            </a>
+            {onCtaClick ? (
+              <button
+                type="button"
+                className="mrf-cta cursor-pointer"
+                onClick={onCtaClick}
+                onPointerMove={onCtaMove}
+                onPointerLeave={onCtaLeave}
+              >
+                <span>{cta.label}</span>
+                <span className="mrf-cta-arrow">
+                  <Arrow className="mrf-a1" />
+                  <Arrow className="mrf-a2" />
+                </span>
+              </button>
+            ) : (
+              <a className="mrf-cta" href={cta.href || "#"} onPointerMove={onCtaMove} onPointerLeave={onCtaLeave}>
+                <span>{cta.label}</span>
+                <span className="mrf-cta-arrow">
+                  <Arrow className="mrf-a1" />
+                  <Arrow className="mrf-a2" />
+                </span>
+              </a>
+            )}
           </div>
         ) : null}
+        {children ? <div className="w-full relative z-10 mt-6">{children}</div> : null}
       </div>
 
       <div className="mrf-body">
