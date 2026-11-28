@@ -72,10 +72,6 @@ export const VoiceHeroSection: React.FC<VoiceHeroSectionProps> = ({
         <div className="mt-2.5 px-4 py-1.5 rounded-full bg-[#E8F3EB] text-[#1E4630] font-bold text-xs sm:text-sm shadow-2xs">
           {t.tapToSpeak}
         </div>
-
-        <div className="text-[11px] sm:text-xs text-[#52695B] font-semibold mt-1">
-          {t.languagesText}
-        </div>
       </div>
 
       {/* Manual Rounded Text Input */}
