@@ -11,18 +11,15 @@ export async function GET() {
   const groqKey = Boolean(process.env.GROQ_API_KEY && process.env.GROQ_API_KEY !== 'PASTE_YOUR_GROQ_KEY_HERE');
   const geminiKey = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'PASTE_YOUR_GEMINI_KEY_HERE');
   const mandiKey = Boolean(process.env.DATA_GOV_IN_API_KEY && process.env.DATA_GOV_IN_API_KEY !== 'PASTE_YOUR_DATA_GOV_IN_KEY_HERE');
-  const imdKey = Boolean(process.env.IMD_API_KEY && process.env.IMD_API_KEY !== 'PASTE_YOUR_IMD_KEY_HERE');
-
   const circuits = circuitRegistry.getAll();
   const sttBreaker = circuits['sarvam_stt']?.state || 'CLOSED';
   const ttsBreaker = circuits['sarvam_tts']?.state || 'CLOSED';
   const transBreaker = circuits['sarvam_translate']?.state || 'CLOSED';
   const mandiBreaker = circuits['mandi_datagov']?.state || 'CLOSED';
-  const weatherBreaker = circuits['weather_openmeteo']?.state || 'CLOSED';
 
   const lastKnownGoodMandi = getLastKnownGoodMandiCache();
 
-  // Status computation for the 4 frontend indicators
+  // Status computation for frontend indicators
   const voiceInputStatus = !sarvamKey || sttBreaker === 'OPEN'
     ? (openaiKey ? 'fallback' : (groqKey ? 'fallback' : 'manual'))
     : 'available';
@@ -35,18 +32,14 @@ export async function GET() {
     ? (lastKnownGoodMandi ? 'stale' : 'unavailable')
     : 'available';
 
-  const weatherStatus = weatherBreaker === 'OPEN'
-    ? (imdKey ? 'fallback' : 'unavailable')
-    : 'available';
-
   return NextResponse.json({
     status: 'healthy',
     timestamp: new Date().toISOString(),
     indicators: {
-      voiceInput: voiceInputStatus,     // 'available' | 'fallback' | 'manual'
-      voiceOutput: voiceOutputStatus,   // 'available' | 'fallback' | 'unavailable'
-      mandiData: mandiStatus,           // 'available' | 'stale' | 'unavailable'
-      weather: weatherStatus,           // 'available' | 'fallback' | 'unavailable'
+      voiceInput: voiceInputStatus,         // 'available' | 'fallback' | 'manual'
+      voiceOutput: voiceOutputStatus,       // 'available' | 'fallback' | 'unavailable'
+      mandiData: mandiStatus,               // 'available' | 'stale' | 'unavailable'
+      locationGeocode: 'available',         // 'available' via BigDataCloud + OSM
     },
     services: {
       speechToText: {
@@ -85,14 +78,11 @@ export async function GET() {
         cachedRecordsAvailable: Boolean(lastKnownGoodMandi?.records?.length),
         neverFabricate: true,
       },
-      weatherIntelligence: {
-        primary: 'Open-Meteo Standardized API (Free / No Key Required)',
-        status: weatherStatus,
-        circuit: weatherBreaker,
-        tripReason: circuits['weather_openmeteo']?.tripReason || null,
-        configuredFallback: imdKey ? 'IMD API' : 'Temporarily Unavailable (Honest)',
-        hasImdCredentials: imdKey,
-        neverFabricate: true,
+      locationGeocoding: {
+        primary: 'BigDataCloud & OpenStreetMap Nominatim',
+        status: 'available',
+        circuit: 'CLOSED',
+        isFreeAndKeyless: true,
       },
     },
   });

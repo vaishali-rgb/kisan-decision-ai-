@@ -105,7 +105,7 @@ All keys are pre-configured in `.env` and `.env.local`:
 ┌─────────────────────────────────────────────────────────────┐
 │                   REAL-TIME DATA STREAMS                    │
 │  • data.gov.in AGMARKNET: Live APMC modal prices            │
-│  • Open-Meteo: Microclimate transit & spoilage advisory      │
+│  • BigDataCloud & OSM: Browser Geolocation & Reverse Geo    │
 │  • In-Memory Last-Known-Good Cache & Circuit Breakers        │
 └─────────────────────────────────────────────────────────────┘
 ```
