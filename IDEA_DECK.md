@@ -87,7 +87,7 @@
 | **Speech-to-Text (STT)** | **Sarvam AI Saaras v2** | OpenAI `gpt-transcribe` / Web Speech API |
 | **Text-to-Speech (TTS)** | **Sarvam AI Bulbul v3** (`priya` Indic voice) | High-fidelity Web Speech Synthesis |
 | **Live Mandi Prices** | **Govt. of India data.gov.in AGMARKNET API** | In-Memory Last-Known-Good Cache |
-| **Weather Intelligence** | **Open-Meteo Standardized API** | Agricultural advisory circuit breaker |
+| **Language Translation** | **Sarvam Mayura Indic Translate** | Multilingual semantic pass-through |
 | **Math & Decision** | **TypeScript Deterministic Engine** | ISO/NABCONS post-harvest formulas |
 | **Containerization** | **Docker & Docker Compose** | Multi-stage Node 20 production image |
 

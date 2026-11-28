@@ -139,18 +139,17 @@ All components follow the Single Responsibility Principle with clean submodules 
 
 ## 🧪 Verified API Endpoints
 
-All 6 core API routes are tested and verified healthy:
+All 5 core API routes are tested and verified healthy:
 - `GET  /api/health` — Full system status and circuit breaker metrics.
 - `POST /api/agent` — Farmer voice intent extraction and net realization engine.
 - `GET  /api/mandi` — Live government AGMARKNET modal prices.
 - `POST /api/tts` — Sarvam Bulbul v3 text-to-speech audio generation.
 - `POST /api/stt` — Sarvam Saaras v2 audio-to-text transcription.
-- `GET  /api/weather` — Open-Meteo local agricultural forecast.
+- `POST /api/translate` — Sarvam Mayura multilingual Indic translation.
 
 ---
 
 ## 📄 License & Attribution
 
 - Built with ❤️ for Indian farmers for the **Scaler × Wispr Flow Hackathon 2026**.
-- Weather data provided by [Open-Meteo](https://open-meteo.com/) (WMO standardized).
 - Mandi price data provided by [data.gov.in](https://data.gov.in/) (Ministry of Agriculture & Farmers Welfare).
