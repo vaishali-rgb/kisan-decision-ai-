@@ -26,6 +26,10 @@ yarn-error.log*
 .env*.local
 .env
 
+# scratch and test scripts
+scratch/
+verify-*.ts
+
 # vercel
 .vercel
 

@@ -99,6 +99,11 @@ export interface A2UISurfaceState {
   isListening: boolean;
   isSpeaking: boolean;
   transcript: string;
+  sttStatus?: {
+    state: 'idle' | 'recording' | 'transcribing_sarvam' | 'switching_openai' | 'completed' | 'failed';
+    message: string;
+    provider?: string;
+  };
   agentSpeechText: string;
   farmerState: FarmerHarvestState | null;
   channelResults: ChannelResult[] | null;

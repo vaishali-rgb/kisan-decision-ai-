@@ -1,9 +1,10 @@
 /**
- * Browser-native Web Speech API wrapper for Voice-First Interaction
- * 
- * Works 100% free with no API keys.
- * Supports Hindi (hi-IN) and Indian English (en-IN).
+ * Voice-First Engine for Kisan Decision AI
+ * - Speech-to-Text (STT): Sarvam AI Saaras (/api/stt) with Web Speech preview fallback
+ * - Text-to-Speech (TTS): Sarvam AI bulbul:v3 (/api/tts) with Web Speech synthesis fallback
  */
+
+import { AudioSpeaker } from './speech-tts';
 
 export interface SpeechListenerOptions {
   lang: string;
@@ -11,16 +12,27 @@ export interface SpeechListenerOptions {
   onStart?: () => void;
   onEnd?: () => void;
   onError?: (err: string) => void;
+  onStatusChange?: (
+    status: 'idle' | 'recording' | 'transcribing_sarvam' | 'switching_openai' | 'completed' | 'failed',
+    message?: string,
+    provider?: string
+  ) => void;
 }
 
 export class VoiceController {
   private recognition: any = null;
   private isListening: boolean = false;
   private currentLanguage: string = 'hi-IN';
-  private audioCtx: AudioContext | null = null;
-  private voices: SpeechSynthesisVoice[] = [];
+  private speaker: AudioSpeaker;
+
+  private mediaRecorder: MediaRecorder | null = null;
+  private recordedChunks: Blob[] = [];
+  private mediaStream: MediaStream | null = null;
+  private activeListenerOptions: SpeechListenerOptions | null = null;
 
   constructor() {
+    this.speaker = new AudioSpeaker();
+
     if (typeof window !== 'undefined') {
       const SpeechRecognition =
         (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -30,207 +42,155 @@ export class VoiceController {
         this.recognition.interimResults = true;
         this.recognition.maxAlternatives = 1;
       }
-
-      if (window.speechSynthesis) {
-        this.voices = window.speechSynthesis.getVoices();
-        window.speechSynthesis.onvoiceschanged = () => {
-          this.voices = window.speechSynthesis.getVoices();
-        };
-      }
     }
   }
 
   public isAvailable(): boolean {
-    return this.recognition !== null;
+    return (
+      typeof window !== 'undefined' &&
+      (Boolean(this.recognition) || Boolean(navigator?.mediaDevices?.getUserMedia))
+    );
   }
 
-  // Play pleasant earcon chime to confirm mic is active
   public playChime(type: 'start' | 'success' | 'alert') {
-    if (typeof window === 'undefined') return;
-    try {
-      const AudioCtxClass = window.AudioContext || (window as any).webkitAudioContext;
-      if (!this.audioCtx) this.audioCtx = new AudioCtxClass();
-      const ctx = this.audioCtx;
-      if (ctx.state === 'suspended') ctx.resume();
-
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      const now = ctx.currentTime;
-      if (type === 'start') {
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.exponentialRampToValueAtTime(880, now + 0.15);
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc.start(now);
-        osc.stop(now + 0.25);
-      } else if (type === 'success') {
-        osc.frequency.setValueAtTime(523.25, now); // C5
-        osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
-        osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
-        gain.gain.setValueAtTime(0.1, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-        osc.start(now);
-        osc.stop(now + 0.35);
-      } else {
-        osc.frequency.setValueAtTime(320, now);
-        osc.frequency.setValueAtTime(280, now + 0.1);
-        gain.gain.setValueAtTime(0.1, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc.start(now);
-        osc.stop(now + 0.25);
-      }
-    } catch {
-      // AudioContext unavailable or blocked
-    }
+    this.speaker.playChime(type);
   }
 
-  public startListening(options: SpeechListenerOptions) {
-    if (!this.recognition) {
-      options.onError?.('Speech recognition is not supported in this browser.');
-      return;
-    }
-
+  public async startListening(options: SpeechListenerOptions) {
     if (this.isListening) {
       this.stopListening();
     }
 
+    this.activeListenerOptions = options;
     this.currentLanguage = options.lang || 'hi-IN';
-    this.recognition.lang = this.currentLanguage;
+    this.recordedChunks = [];
 
-    this.recognition.onstart = () => {
-      this.isListening = true;
-      this.playChime('start');
-      options.onStart?.();
-    };
+    if (navigator?.mediaDevices?.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        this.mediaStream = stream;
 
-    this.recognition.onresult = (event: any) => {
-      let interimTranscript = '';
-      let finalTranscript = '';
+        const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+          ? 'audio/webm;codecs=opus'
+          : MediaRecorder.isTypeSupported('audio/webm')
+          ? 'audio/webm'
+          : '';
 
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
-        if (event.results[i].isFinal) {
-          finalTranscript += event.results[i][0].transcript;
-        } else {
-          interimTranscript += event.results[i][0].transcript;
-        }
+        const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        this.mediaRecorder = recorder;
+
+        recorder.ondataavailable = (event) => {
+          if (event.data && event.data.size > 0) {
+            this.recordedChunks.push(event.data);
+          }
+        };
+
+        recorder.onstop = async () => {
+          if (this.recordedChunks.length > 0) {
+            const audioBlob = new Blob(this.recordedChunks, { type: recorder.mimeType || 'audio/webm' });
+            options.onStatusChange?.('transcribing_sarvam', 'Transcribing with Sarvam AI');
+            await this.sendToWhisper(audioBlob, this.currentLanguage);
+          }
+          this.mediaStream?.getTracks().forEach((track) => track.stop());
+          this.mediaStream = null;
+        };
+
+        recorder.start(250);
+        this.isListening = true;
+        this.playChime('start');
+        options.onStatusChange?.('recording', 'Listening to your voice...');
+        options.onStart?.();
+      } catch (err: any) {
+        console.warn('Microphone recording error:', err);
       }
+    }
 
-      const activeText = finalTranscript || interimTranscript;
-      options.onResult(activeText.trim(), Boolean(finalTranscript));
-    };
+    if (this.recognition) {
+      try {
+        this.recognition.lang = this.currentLanguage;
+        this.recognition.onresult = (event: any) => {
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; ++i) {
+            if (event.results[i].isFinal) {
+              options.onResult(event.results[i][0].transcript, true);
+            } else {
+              interim += event.results[i][0].transcript;
+            }
+          }
+          if (interim) {
+            options.onResult(interim, false);
+          }
+        };
 
-    this.recognition.onerror = (event: any) => {
-      options.onError?.(event.error);
-    };
+        this.recognition.onerror = (event: any) => {
+          if (event.error !== 'no-speech') {
+            options.onError?.(event.error);
+          }
+        };
 
-    this.recognition.onend = () => {
-      this.isListening = false;
-      options.onEnd?.();
-    };
-
-    try {
-      this.recognition.start();
-    } catch (e: any) {
-      options.onError?.(e.message);
+        this.recognition.start();
+      } catch {}
     }
   }
 
   public stopListening() {
-    if (this.recognition && this.isListening) {
+    this.isListening = false;
+    if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+      try {
+        this.mediaRecorder.stop();
+      } catch {}
+    }
+    if (this.recognition) {
       try {
         this.recognition.stop();
       } catch {}
-      this.isListening = false;
+    }
+    this.activeListenerOptions?.onEnd?.();
+  }
+
+  private async sendToWhisper(audioBlob: Blob, lang: string) {
+    if (!this.activeListenerOptions) return;
+
+    try {
+      this.activeListenerOptions.onStatusChange?.('transcribing_sarvam', 'Transcribing with Sarvam AI');
+      const formData = new FormData();
+      formData.append('file', audioBlob, 'speech.webm');
+      formData.append('lang', lang);
+
+      const res = await fetch('/api/stt', { method: 'POST', body: formData });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && data.transcript) {
+          this.activeListenerOptions.onStatusChange?.('completed', 'Transcription completed', data.provider);
+          this.activeListenerOptions.onResult(data.transcript, true);
+        } else {
+          this.activeListenerOptions.onStatusChange?.('failed', 'Voice services unavailable');
+        }
+      } else {
+        this.activeListenerOptions.onStatusChange?.('failed', 'Voice services unavailable');
+      }
+    } catch {
+      this.activeListenerOptions.onStatusChange?.('failed', 'Voice services unavailable');
     }
   }
 
-  /**
-   * Speak back in natural Gujarati, Hindi or Indian English voice
-   */
-  public speak(
-    text: string,
-    lang: string = 'en-IN',
-    onStart?: () => void,
-    onEnd?: () => void
-  ) {
-    if (typeof window === 'undefined' || !window.speechSynthesis) return;
+  public async speak(text: string, lang: string = 'hi-IN', onStart?: () => void, onEnd?: () => void) {
+    return this.speaker.speak(text, lang, onStart, onEnd);
+  }
 
-    // Detect script from text
-    const hasGujarati = /[\u0A80-\u0AFF]/.test(text) || lang.startsWith('gu');
-    const hasDevanagari = /[\u0900-\u097F]/.test(text) || lang.startsWith('hi');
-    const targetLang = hasGujarati ? 'gu-IN' : hasDevanagari ? 'hi-IN' : (lang || 'en-IN');
+  public pauseSpeaking(): boolean {
+    return this.speaker.pauseSpeaking();
+  }
 
-    // Chrome resume workaround
-    try {
-      window.speechSynthesis.cancel();
-      if (window.speechSynthesis.paused) {
-        window.speechSynthesis.resume();
-      }
-    } catch {}
+  public resumeSpeaking(): boolean {
+    return this.speaker.resumeSpeaking();
+  }
 
-    // Play subtle audio earcon to confirm sound output
-    this.playChime('success');
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = targetLang;
-    utterance.rate = 0.95;
-    utterance.pitch = 1.0;
-
-    // Pick best matching voice from available system voices
-    const availableVoices = this.voices.length > 0 ? this.voices : window.speechSynthesis.getVoices();
-    let matchingVoice: SpeechSynthesisVoice | undefined;
-
-    // 1. Exact match or prefix match for requested language (e.g. mr, ta, pa, bn, hi, gu)
-    const targetPrefix = targetLang.split('-')[0].toLowerCase();
-    matchingVoice = availableVoices.find(
-      (v) => v.lang.toLowerCase().startsWith(targetPrefix) || v.lang.toLowerCase().includes(targetPrefix)
-    );
-
-    if (!matchingVoice) {
-      if (hasGujarati) {
-        matchingVoice = availableVoices.find(
-          (v) =>
-            v.lang.toLowerCase().includes('gu') ||
-            v.name.toLowerCase().includes('gujarati') ||
-            v.name.toLowerCase().includes('dhwani') ||
-            v.name.toLowerCase().includes('niranjan') ||
-            v.lang.toLowerCase().includes('hi')
-        );
-      } else if (hasDevanagari) {
-        matchingVoice = availableVoices.find(
-          (v) =>
-            v.lang.toLowerCase().includes('hi') ||
-            v.name.toLowerCase().includes('hindi') ||
-            v.name.toLowerCase().includes('kalpana') ||
-            v.name.toLowerCase().includes('hemant')
-        );
-      } else {
-        matchingVoice =
-          availableVoices.find((v) => v.lang.toLowerCase().includes('en-in')) ||
-          availableVoices.find((v) => v.lang.toLowerCase().startsWith('en'));
-      }
-    }
-
-    if (matchingVoice) {
-      utterance.voice = matchingVoice;
-    }
-
-    utterance.onstart = () => onStart?.();
-    utterance.onend = () => onEnd?.();
-    utterance.onerror = (e) => {
-      console.warn('Speech synthesis error:', e);
-      onEnd?.();
-    };
-
-    window.speechSynthesis.speak(utterance);
+  public isAudioPaused(): boolean {
+    return this.speaker.isAudioPaused();
   }
 
   public stopSpeaking() {
-    if (typeof window !== 'undefined' && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-    }
+    this.speaker.stopSpeaking();
   }
 }
