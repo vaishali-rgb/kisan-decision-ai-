@@ -4,9 +4,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { KisanDecisionDashboardRedesign } from '@/components/farmer/KisanDecisionDashboardRedesign';
 import { EditHarvestModal } from '@/components/EditHarvestModal';
 import { LanguageSelectorModal } from '@/components/LanguageSelectorModal';
-import { A2UISurfaceState, FarmerHarvestState } from '@/lib/agent-state';
+import { A2UISurfaceState } from '@/lib/agent-state';
 import { VoiceController } from '@/lib/speech';
 import { useRouter } from 'next/navigation';
+
+import { initialDashboardSurfaceState } from './dashboard-state';
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -14,41 +16,11 @@ export default function DashboardPage() {
   const [isLanguageModalOpen, setIsLanguageModalOpen] = useState<boolean>(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
 
-  const [surfaceState, setSurfaceState] = useState<A2UISurfaceState>({
-    surfaceId: 'kisan-dashboard-surface',
-    phase: 'RESULTS',
-    activeLanguage: 'hi',
-    isListening: false,
-    isSpeaking: false,
-    transcript: 'मेरे पास 6 क्विंटल भिंडी है लोकल व्यापारी 2550 दे रहा है पैसा आज ही चाहिए',
-    agentSpeechText:
-      'किसान भाई, हमने हिसाब लगा लिया है। आपके लिए सबसे अच्छा विकल्प नवसारी सब्जी मंडी (खुद की गाड़ी) है। गाड़ी भाड़ा और सारे मंडी खर्च काटने के बाद भी आपको खेत पर बेचने से कुल 742 रुपये ज्यादा मिलेंगे, और पैसा आपके समय पर सुरक्षित मिलेगा। ध्यान रहे, सूरत एपीएमसी मंडी (खुद की गाड़ी) में भाव थोड़ा अधिक है, लेकिन वहां भुगतान में देरी होगी, इसलिए हमने उसे मना किया है।',
-    farmerState: {
-      cropKey: 'okra',
-      cropName: 'Okra (Bhindi)',
-      cropNameHi: 'भिंडी (Okra)',
-      cropNameGu: 'ભીંડા (Okra)',
-      quantityQuintals: 6,
-      localOfferPerQuintal: 2550,
-      cashDeadlineDays: 0,
-      cashDeadlineLabel: 'Today (Immediate Cash)',
-      cashDeadlineLabelHi: 'आज ही (अति आवश्यक)',
-      cashDeadlineLabelGu: 'આજે જ (તાત્કાલિક રોકડ)',
-      district: 'Navsari',
-      rawTranscript: 'मेरे पास 6 क्विंटल भिंडी है लोकल व्यापारी 2550 दे रहा है पैसा आज ही चाहिए',
-    },
-    channelResults: null,
-    storageBreakEven: null,
-    components: [],
-    sttStatus: {
-      state: 'idle',
-      message: '',
-    },
-  });
+  const [surfaceState, setSurfaceState] = useState(initialDashboardSurfaceState);
 
   const voiceControllerRef = useRef<VoiceController | null>(null);
+  const activeTranscriptRef = useRef<string>('');
 
-  // Initialize speech and load saved or default agent decision
   useEffect(() => {
     voiceControllerRef.current = new VoiceController();
 
@@ -57,19 +29,17 @@ export default function DashboardPage() {
         const saved = localStorage.getItem('kisan_farmer_state');
         const savedTranscript = localStorage.getItem('kisan_transcript');
         const autoSpeak = localStorage.getItem('kisan_auto_speak') === 'true';
-        if (autoSpeak) {
-          localStorage.removeItem('kisan_auto_speak');
-        }
+        if (autoSpeak) localStorage.removeItem('kisan_auto_speak');
         if (saved) {
           const parsed = JSON.parse(saved);
           processTranscript(
-            savedTranscript || `मेरे पास ${parsed.quantityQuintals || 6} क्विंटल ${parsed.cropNameHi || 'भिंडी'} है लोकल व्यापारी ${parsed.localOfferPerQuintal || 2550} दे रहा है`,
+            savedTranscript || `मेरे पास ${parsed.quantityQuintals || 6} क्विंटल ${parsed.cropNameHi || 'भिंडी'} है`,
             autoSpeak
           );
           return;
         }
       } catch (e) {
-        console.warn('Error reading localStorage in dashboard:', e);
+        console.warn('Error reading localStorage:', e);
       }
     }
 
@@ -87,7 +57,7 @@ export default function DashboardPage() {
     langCodeOverride?: 'hi' | 'en' | 'gu',
     speechLangOverride?: string
   ) => {
-    const queryText = text?.trim();
+    const queryText = text?.trim() || activeTranscriptRef.current?.trim();
     if (!queryText) return;
 
     const currentLangCode =
@@ -113,17 +83,24 @@ export default function DashboardPage() {
           phase: 'RESULTS',
           activeLanguage: currentLangCode,
           transcript: queryText,
-          farmerState: {
-            ...data.farmerState,
-            rawTranscript: queryText,
-          },
+          farmerState: { ...data.farmerState, rawTranscript: queryText },
           channelResults: data.channelResults,
           storageBreakEven: data.storageBreakEven,
           agentSpeechText: data.voiceNarration,
         }));
 
+        if (typeof window !== 'undefined' && data.farmerState) {
+          localStorage.setItem('kisan_farmer_state', JSON.stringify(data.farmerState));
+          localStorage.setItem('kisan_transcript', queryText);
+        }
+
         if (autoSpeak && voiceControllerRef.current && data.voiceNarration) {
-          voiceControllerRef.current.speak(data.voiceNarration, currentSpeechLang);
+          voiceControllerRef.current.speak(
+            data.voiceNarration,
+            currentSpeechLang,
+            () => setSurfaceState((prev) => ({ ...prev, isSpeaking: true })),
+            () => setSurfaceState((prev) => ({ ...prev, isSpeaking: false }))
+          );
         }
       }
     } catch (err) {
@@ -131,15 +108,77 @@ export default function DashboardPage() {
     }
   };
 
+  const handleToggleMic = () => {
+    const vc = voiceControllerRef.current;
+    if (!vc) return;
+
+    if (surfaceState.isListening) {
+      vc.stopListening();
+      setSurfaceState((prev) => ({ ...prev, isListening: false }));
+      const currentText = activeTranscriptRef.current || surfaceState.transcript;
+      if (currentText) processTranscript(currentText, true);
+    } else {
+      vc.stopSpeaking();
+      activeTranscriptRef.current = '';
+      setSurfaceState((prev) => ({
+        ...prev,
+        isListening: true,
+        isSpeaking: false,
+        sttStatus: { state: 'recording', message: 'Listening...' },
+      }));
+
+      vc.startListening({
+        lang: speechLang,
+        onStatusChange: (status, message, provider) => {
+          setSurfaceState((prev) => ({
+            ...prev,
+            sttStatus: { state: status, message: message || '', provider },
+          }));
+        },
+        onResult: (transcriptText, isFinal) => {
+          activeTranscriptRef.current = transcriptText;
+          setSurfaceState((prev) => ({ ...prev, transcript: transcriptText }));
+          if (isFinal) {
+            vc.stopListening();
+            processTranscript(transcriptText, true);
+          }
+        },
+        onError: (err) => {
+          console.warn('Dashboard voice error:', err);
+          setSurfaceState((prev) => ({ ...prev, isListening: false }));
+        },
+        onEnd: () => {
+          setSurfaceState((prev) => ({ ...prev, isListening: false }));
+          if (activeTranscriptRef.current) {
+            processTranscript(activeTranscriptRef.current, true);
+          }
+        },
+      });
+    }
+  };
+
+  const handleReplaySpeech = () => {
+    const vc = voiceControllerRef.current;
+    if (!surfaceState.agentSpeechText || !vc) return;
+    if (surfaceState.isSpeaking) {
+      vc.stopSpeaking();
+      setSurfaceState((prev) => ({ ...prev, isSpeaking: false }));
+      return;
+    }
+    vc.speak(
+      surfaceState.agentSpeechText,
+      speechLang,
+      () => setSurfaceState((prev) => ({ ...prev, isSpeaking: true })),
+      () => setSurfaceState((prev) => ({ ...prev, isSpeaking: false }))
+    );
+  };
+
   const handleLanguageChange = (newLang: string) => {
     setSpeechLang(newLang);
     const newLangCode = newLang.startsWith('gu') ? 'gu' : newLang.startsWith('en') ? 'en' : 'hi';
-    setSurfaceState((p) => ({
-      ...p,
-      activeLanguage: newLangCode,
-    }));
+    setSurfaceState((p) => ({ ...p, activeLanguage: newLangCode }));
     processTranscript(
-      surfaceState.transcript || 'मेरे पास 6 क्विंटल भिंडी है लोकल व्यापारी 2550 दे रहा है पैसा आज ही चाहिए',
+      surfaceState.transcript || 'मेरे पास 6 क्विंटल भिंडी है',
       false,
       newLangCode,
       newLang
@@ -147,13 +186,7 @@ export default function DashboardPage() {
   };
 
   const handleNavigateTab = (tab: string) => {
-    if (tab === 'dashboard') {
-      return; // Already on dashboard
-    }
-    if (tab === 'home' || tab === 'landing') {
-      router.push('/');
-      return;
-    }
+    if (tab === 'dashboard') return;
     router.push('/');
   };
 
@@ -169,9 +202,12 @@ export default function DashboardPage() {
         activeLanguage={speechLang}
         onOpenLanguageModal={() => setIsLanguageModalOpen(true)}
         activeTab="dashboard"
+        isListening={surfaceState.isListening}
+        isSpeaking={surfaceState.isSpeaking}
+        onToggleMic={handleToggleMic}
+        onReplaySpeech={handleReplaySpeech}
       />
 
-      {/* Edit Harvest Details Modal */}
       {isEditModalOpen && surfaceState.farmerState && (
         <EditHarvestModal
           initialState={surfaceState.farmerState}
@@ -188,7 +224,6 @@ export default function DashboardPage() {
         />
       )}
 
-      {/* Language Selector Modal */}
       {isLanguageModalOpen && (
         <LanguageSelectorModal
           currentLanguageCode={speechLang}

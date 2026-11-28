@@ -14,6 +14,8 @@ import { getCropImage } from '@/lib/images';
 import { MyHarvestSection } from './dashboard/MyHarvestSection';
 import { MarketComparisonGrid } from './dashboard/MarketComparisonGrid';
 import { RecommendationSection } from './dashboard/RecommendationSection';
+import { SpeechAdvisorSection } from './dashboard/SpeechAdvisorSection';
+import { getDashboardTranslations } from './dashboard/dashboard-translations';
 
 interface KisanDecisionDashboardRedesignProps {
   surfaceState: A2UISurfaceState;
@@ -24,6 +26,10 @@ interface KisanDecisionDashboardRedesignProps {
   speechLang?: string;
   activeLanguage?: string;
   activeTab?: string;
+  isListening?: boolean;
+  isSpeaking?: boolean;
+  onToggleMic?: () => void;
+  onReplaySpeech?: () => void;
 }
 
 export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRedesignProps> = ({
@@ -34,12 +40,16 @@ export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRede
   onOpenLanguageModal,
   speechLang,
   activeLanguage,
+  isListening = false,
+  isSpeaking = false,
+  onToggleMic,
+  onReplaySpeech,
 }) => {
   const effectiveLang = activeLanguage || speechLang || 'hi-IN';
   const effectiveFarmerState = farmerState || surfaceState.farmerState;
   const { channelResults } = surfaceState;
   const currentLang = getLanguageByCode(effectiveLang);
-  const langCode = effectiveLang.startsWith('gu') ? 'gu' : effectiveLang.startsWith('en') ? 'en' : 'hi';
+  const langCode = (effectiveLang.startsWith('gu') ? 'gu' : effectiveLang.startsWith('en') ? 'en' : 'hi') as 'hi' | 'gu' | 'en';
 
   const quantity = effectiveFarmerState?.quantityQuintals || 6;
   const localOffer = effectiveFarmerState?.localOfferPerQuintal || 2550;
@@ -72,63 +82,7 @@ export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRede
       ? effectiveFarmerState?.cropNameHi || 'भिंडी'
       : effectiveFarmerState?.cropName || 'Bhindi';
 
-  const t = {
-    brandName: 'Kisan Decision AI',
-    home: langCode === 'gu' ? 'હોમ' : langCode === 'hi' ? 'होम' : 'Home',
-    dashboard: langCode === 'gu' ? 'ડેશબોર્ડ' : langCode === 'hi' ? 'डैशबोर्ड' : 'Dashboard',
-    greeting: langCode === 'gu' ? 'નમસ્તે, કિસાન!' : langCode === 'hi' ? 'नमस्ते, किसान!' : 'Namaste, Kisan!',
-    subtitle:
-      langCode === 'gu'
-        ? 'આ રહ્યો તમારી પાક અને આજના બજાર ભાવોનો હિસાબ.'
-        : langCode === 'hi'
-        ? 'यह रहा आपकी फसल और आज के मंडी भावों का हिसाब।'
-        : "Here is your harvest and today's market comparison.",
-    myHarvest: langCode === 'gu' ? 'મારી પાક (My Harvest)' : langCode === 'hi' ? 'मेरी फसल (My Harvest)' : 'My Harvest',
-    quantity: langCode === 'gu' ? 'જથ્થો (Quantity)' : langCode === 'hi' ? 'मात्रा (Quantity)' : 'Quantity',
-    harvestDate: langCode === 'gu' ? 'લણણી તારીખ' : langCode === 'hi' ? 'कटाई तारीख' : 'Harvest Date',
-    location: langCode === 'gu' ? 'સ્થાન' : langCode === 'hi' ? 'स्थान' : 'Location',
-    editDetails: langCode === 'gu' ? 'વિગત બદલો' : langCode === 'hi' ? 'विवरण बदलें' : 'Edit Details',
-    comparisonHeading:
-      langCode === 'gu'
-        ? 'મંડી ભાવ સરખામણી (Market Price Comparison)'
-        : langCode === 'hi'
-        ? 'मंडी भाव तुलना (Market Price Comparison)'
-        : 'Market Price Comparison',
-    comparisonSub:
-      langCode === 'gu'
-        ? 'ભાડું અને અન્ય ખર્ચ બાદ કરીને અંદાજિત ચોખ્ખી કમાણી'
-        : langCode === 'hi'
-        ? 'गाड़ी भाड़ा और अन्य खर्चे काटकर अनुमानित शुद्ध कमाई'
-        : 'Estimated net earnings after transport and other costs',
-    localTrader: langCode === 'gu' ? 'સ્થાનિક વેપારી (ખેત પર)' : langCode === 'hi' ? 'Local Trader' : 'Local Trader',
-    suratMandi: langCode === 'gu' ? 'સુરત એપીએમસી મંડી' : langCode === 'hi' ? 'Surat APMC Mandi' : 'Surat APMC Mandi',
-    navsariMandi: langCode === 'gu' ? 'નવસારી એપીએમસી મંડી' : langCode === 'hi' ? 'Navsari APMC Mandi' : 'Navsari APMC Mandi',
-    pricePerQtl: langCode === 'gu' ? 'ભાવ / ક્વિન્ટલ' : langCode === 'hi' ? 'Price / Quintal' : 'Price / Quintal',
-    transportCost: langCode === 'gu' ? 'વાહન ભાડું' : langCode === 'hi' ? 'Transport Cost' : 'Transport Cost',
-    otherCosts: langCode === 'gu' ? 'અન્ય ખર્ચ' : langCode === 'hi' ? 'Other Costs' : 'Other Costs',
-    netEarnings: langCode === 'gu' ? 'ચોખ્ખી કમાણી' : langCode === 'hi' ? 'Net Earnings' : 'Net Earnings',
-    recommended: langCode === 'gu' ? '★ શ્રેષ્ઠ ભલામણ' : langCode === 'hi' ? '★ Recommended' : '★ Recommended',
-    ourRecommendation: langCode === 'gu' ? 'અમારી ભલામણ' : langCode === 'hi' ? 'OUR RECOMMENDATION' : 'Our Recommendation',
-    estimatedNetLabel: langCode === 'gu' ? 'અંદાજિત ચોખ્ખી કમાણી' : langCode === 'hi' ? 'Estimated Net Earnings' : 'Estimated Net Earnings',
-    moreThanLocal: (amt: number) =>
-      langCode === 'gu'
-        ? `સ્થાનિક વેપારી કરતાં ₹${amt.toLocaleString('en-IN')} વધુ`
-        : langCode === 'hi'
-        ? `लोकल व्यापारी से ₹${amt.toLocaleString('en-IN')} अधिक`
-        : `₹${amt.toLocaleString('en-IN')} more than Local Trader`,
-    recommendationReason:
-      langCode === 'gu'
-        ? 'મંડીમાં ઊંચો ભાવ હોવાના કારણે અહીં વેચવું સૌથી ફાયદાકારક છે.'
-        : langCode === 'hi'
-        ? 'मंडी में ऊंचा भाव होने के कारण यहां बेचना सबसे अधिक फायदेमंद है।'
-        : 'Recommended because the market price is higher here.',
-    disclaimer:
-      langCode === 'gu'
-        ? 'ભાવો માત્ર સંદર્ભ માટે છે. કૃપા કરીને વેચતા પહેલા મંડી સાથે ચકાસો.'
-        : langCode === 'hi'
-        ? 'भाव केवल संदर्भ के लिए हैं। कृपया बेचने से पहले मंडी से पुष्टि करें।'
-        : 'Prices are for reference only. Please verify with the mandi before selling.',
-  };
+  const t = getDashboardTranslations(langCode);
 
   return (
     <div className="min-h-screen w-full bg-[#FAF9F5] text-[#1F2923] flex flex-col font-sans selection:bg-[#E2EFE7] relative select-none">
@@ -188,7 +142,7 @@ export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRede
         />
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-3 z-10">
-          {/* Greeting Section (No Weather Logo) */}
+          {/* Greeting Section */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
               <div className="flex items-center gap-2">
@@ -202,6 +156,17 @@ export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRede
               </p>
             </div>
           </div>
+
+          {/* Speech-to-Text & Live Agent Advice Section */}
+          <SpeechAdvisorSection
+            transcript={surfaceState.transcript || effectiveFarmerState?.rawTranscript || ''}
+            agentSpeechText={surfaceState.agentSpeechText || ''}
+            isListening={isListening || surfaceState.isListening}
+            isSpeaking={isSpeaking || surfaceState.isSpeaking}
+            onToggleMic={onToggleMic || (() => {})}
+            onReplaySpeech={onReplaySpeech || (() => {})}
+            langCode={langCode}
+          />
 
           {/* Subcomponents */}
           <MyHarvestSection
