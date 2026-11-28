@@ -6,38 +6,28 @@ import { VoiceController } from '@/lib/speech';
 import { getLanguageByCode } from '@/lib/languages';
 
 const initialFarmerState: FarmerHarvestState = {
-  cropKey: 'okra',
-  cropName: 'Okra (Bhindi)',
-  cropNameHi: 'भिंडी (Okra)',
-  cropNameGu: 'ભીંડા (Okra)',
-  quantityQuintals: 6,
-  localOfferPerQuintal: 2550,
-  cashDeadlineDays: 0,
-  cashDeadlineLabel: 'Today (Immediate Cash)',
-  cashDeadlineLabelHi: 'आज ही (अति आवश्यक)',
-  cashDeadlineLabelGu: 'આજે જ (તાત્કાલિક રોકડ)',
-  district: 'Navsari',
+  cropKey: 'okra', cropName: 'Okra (Bhindi)', cropNameHi: 'भिंडी (Okra)', cropNameGu: 'ભીંડા (Okra)',
+  quantityQuintals: 6, localOfferPerQuintal: 2550, cashDeadlineDays: 0,
+  cashDeadlineLabel: 'Today (Immediate Cash)', cashDeadlineLabelHi: 'आज ही (अति आवश्यक)',
+  cashDeadlineLabelGu: 'આજે જ (તાત્કાલિક રોકડ)', district: 'Navsari',
   rawTranscript: 'मेरे पास 6 क्विंटल भिंडी है लोकल व्यापारी 2550 दे रहा है पैसा आज ही चाहिए',
 };
 
-export function useKisanAssistant() {
+interface UseKisanAssistantOptions {
+  onNavigate?: (path: string) => void;
+}
+
+export function useKisanAssistant(options: UseKisanAssistantOptions = {}) {
+  const { onNavigate } = options;
   const [speechLang, setSpeechLang] = useState<string>('hi-IN');
   const [isLanguageModalOpen, setIsLanguageModalOpen] = useState<boolean>(false);
   const [isAudioPaused, setIsAudioPaused] = useState<boolean>(false);
 
   const [surfaceState, setSurfaceState] = useState<A2UISurfaceState>({
-    surfaceId: 'kisan-landing-surface',
-    phase: 'WELCOME',
-    activeLanguage: 'hi',
-    isListening: false,
-    isSpeaking: false,
-    transcript: '',
-    agentSpeechText:
-      'नमस्ते किसान भाई! अपनी फसल के बारे में बोलकर बताएं—जैसे आपके पास कितनी फसल है और लोकल व्यापारी क्या भाव दे रहा है?',
-    farmerState: initialFarmerState,
-    channelResults: null,
-    storageBreakEven: null,
-    components: [],
+    surfaceId: 'kisan-landing-surface', phase: 'WELCOME', activeLanguage: 'hi',
+    isListening: false, isSpeaking: false, transcript: '',
+    agentSpeechText: 'नमस्ते किसान भाई! अपनी फसल के बारे में बोलकर बताएं—जैसे आपके पास कितनी फसल है और लोकल व्यापारी क्या भाव दे रहा है?',
+    farmerState: initialFarmerState, channelResults: null, storageBreakEven: null, components: [],
     sttStatus: { state: 'idle', message: '' },
   });
 
@@ -46,7 +36,6 @@ export function useKisanAssistant() {
 
   useEffect(() => {
     voiceControllerRef.current = new VoiceController();
-
     if (typeof window !== 'undefined') {
       try {
         const saved = localStorage.getItem('kisan_farmer_state');
@@ -63,7 +52,6 @@ export function useKisanAssistant() {
         console.warn('Failed to parse localStorage farmer state:', e);
       }
     }
-
     processTranscript('मेरे पास 6 क्विंटल भिंडी है लोकल व्यापारी 2550 दे रहा है पैसा आज ही चाहिए', false);
 
     return () => {
@@ -76,7 +64,8 @@ export function useKisanAssistant() {
     text: string,
     autoSpeak: boolean = true,
     langCodeOverride?: 'hi' | 'en' | 'gu',
-    speechLangOverride?: string
+    speechLangOverride?: string,
+    shouldNavigate: boolean = false
   ) => {
     const queryText = text?.trim() || activeTranscriptRef.current?.trim();
     if (!queryText) return;
@@ -120,9 +109,12 @@ export function useKisanAssistant() {
         if (typeof window !== 'undefined' && data.farmerState) {
           localStorage.setItem('kisan_farmer_state', JSON.stringify(data.farmerState));
           localStorage.setItem('kisan_transcript', queryText);
+          localStorage.setItem('kisan_auto_speak', autoSpeak ? 'true' : 'false');
         }
 
-        if (autoSpeak && voiceControllerRef.current && data.voiceNarration) {
+        if (shouldNavigate && onNavigate) {
+          onNavigate('/dashboard');
+        } else if (autoSpeak && voiceControllerRef.current && data.voiceNarration) {
           voiceControllerRef.current.speak(
             data.voiceNarration,
             currentSpeechLang,
@@ -158,7 +150,7 @@ export function useKisanAssistant() {
       setSurfaceState((prev) => ({ ...prev, isListening: false }));
       const currentText = activeTranscriptRef.current || surfaceState.transcript;
       if (currentText) {
-        processTranscript(currentText, true);
+        processTranscript(currentText, true, undefined, undefined, true);
       }
     } else {
       vc.stopSpeaking();
@@ -183,7 +175,7 @@ export function useKisanAssistant() {
           setSurfaceState((prev) => ({ ...prev, transcript: transcriptText }));
           if (isFinal) {
             vc.stopListening();
-            processTranscript(transcriptText, true);
+            processTranscript(transcriptText, true, undefined, undefined, true);
           }
         },
         onError: (err) => {
@@ -193,7 +185,7 @@ export function useKisanAssistant() {
         onEnd: () => {
           setSurfaceState((prev) => ({ ...prev, isListening: false }));
           if (activeTranscriptRef.current && surfaceState.phase === 'LISTENING') {
-            processTranscript(activeTranscriptRef.current, true);
+            processTranscript(activeTranscriptRef.current, true, undefined, undefined, true);
           }
         },
       });
@@ -230,7 +222,7 @@ export function useKisanAssistant() {
     const prevText = surfaceState.transcript || 'मेरे पास 6 क्विंटल भिंडी है लोकल व्यापारी 2550 दे रहा है';
 
     setSurfaceState((p) => ({ ...p, activeLanguage: newLangCode, isSpeaking: false }));
-    processTranscript(prevText, false, newLangCode, newLang);
+    processTranscript(prevText, false, newLangCode, newLang, false);
   };
 
   return {

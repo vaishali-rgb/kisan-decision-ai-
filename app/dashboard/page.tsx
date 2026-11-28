@@ -56,11 +56,15 @@ export default function DashboardPage() {
       try {
         const saved = localStorage.getItem('kisan_farmer_state');
         const savedTranscript = localStorage.getItem('kisan_transcript');
+        const autoSpeak = localStorage.getItem('kisan_auto_speak') === 'true';
+        if (autoSpeak) {
+          localStorage.removeItem('kisan_auto_speak');
+        }
         if (saved) {
           const parsed = JSON.parse(saved);
           processTranscript(
             savedTranscript || `मेरे पास ${parsed.quantityQuintals || 6} क्विंटल ${parsed.cropNameHi || 'भिंडी'} है लोकल व्यापारी ${parsed.localOfferPerQuintal || 2550} दे रहा है`,
-            false
+            autoSpeak
           );
           return;
         }

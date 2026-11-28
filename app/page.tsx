@@ -20,7 +20,9 @@ export default function Home() {
     handlePauseSpeaking,
     handleResumeSpeaking,
     handleLanguageChange,
-  } = useKisanAssistant();
+  } = useKisanAssistant({
+    onNavigate: (path) => router.push(path),
+  });
 
   const handleNavigateTab = (tab: string) => {
     if (tab === 'dashboard') {
@@ -28,12 +30,16 @@ export default function Home() {
     }
   };
 
+  const handleSelectPrompt = (prompt: string) => {
+    processTranscript(prompt, true, undefined, undefined, true);
+  };
+
   return (
     <>
       <KisanDecisionLandingOption1
         surfaceState={surfaceState}
         onToggleMic={handleToggleMic}
-        onSelectPrompt={(prompt) => processTranscript(prompt, true)}
+        onSelectPrompt={handleSelectPrompt}
         onReplaySpeech={handleReplaySpeech}
         onPauseSpeech={handlePauseSpeaking}
         onResumeSpeech={handleResumeSpeaking}

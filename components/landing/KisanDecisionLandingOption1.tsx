@@ -6,7 +6,6 @@ import { A2UISurfaceState } from '@/lib/agent-state';
 import { getLanguageByCode } from '@/lib/languages';
 import { VoiceHeroSection } from './VoiceHeroSection';
 import { HarvestStrip } from './HarvestStrip';
-import { AdviceModal } from './AdviceModal';
 import { getLandingTranslations } from './landing-translations';
 
 interface KisanDecisionLandingOption1Props {
@@ -26,18 +25,12 @@ export const KisanDecisionLandingOption1: React.FC<KisanDecisionLandingOption1Pr
   surfaceState,
   onToggleMic,
   onSelectPrompt,
-  onReplaySpeech,
-  onPauseSpeech,
-  onResumeSpeech,
-  isAudioPaused,
   onOpenLanguageModal,
   onNavigateTab,
   activeLanguage,
 }) => {
-  const { isListening, isSpeaking, transcript, agentSpeechText, channelResults, farmerState } = surfaceState;
+  const { isListening, farmerState } = surfaceState;
   const [typedQuestion, setTypedQuestion] = useState('');
-  const [hasUserAsked, setHasUserAsked] = useState(false);
-  const [showAdviceModal, setShowAdviceModal] = useState(false);
 
   const langCode = activeLanguage.startsWith('gu') ? 'gu' : activeLanguage.startsWith('hi') ? 'hi' : 'en';
   const currentLang = getLanguageByCode(activeLanguage);
@@ -45,37 +38,9 @@ export const KisanDecisionLandingOption1: React.FC<KisanDecisionLandingOption1Pr
   const handleTextSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!typedQuestion.trim()) return;
-    setHasUserAsked(true);
-    setShowAdviceModal(true);
     onSelectPrompt(typedQuestion.trim());
     setTypedQuestion('');
   };
-
-  const handleMicClick = () => {
-    setHasUserAsked(true);
-    if (isListening) {
-      setShowAdviceModal(true);
-    }
-    onToggleMic();
-  };
-
-  const handleQuickPrompt = (prompt: string) => {
-    setHasUserAsked(true);
-    setShowAdviceModal(true);
-    onSelectPrompt(prompt);
-  };
-
-  React.useEffect(() => {
-    if (hasUserAsked && surfaceState.phase === 'RESULTS' && agentSpeechText) {
-      setShowAdviceModal(true);
-    }
-  }, [hasUserAsked, surfaceState.phase, agentSpeechText]);
-
-  const recommendedChannel = channelResults?.find((c) => c.status === 'RECOMMENDED') ||
-    channelResults?.find((c) => c.channelType !== 'local_trader') ||
-    channelResults?.[1];
-
-  const dynamicExtraProfit = recommendedChannel?.varianceVsBaseline || 742;
 
   const cropDisplayName =
     langCode === 'gu'
@@ -83,13 +48,6 @@ export const KisanDecisionLandingOption1: React.FC<KisanDecisionLandingOption1Pr
       : langCode === 'hi'
       ? farmerState?.cropNameHi || 'भिंडी'
       : farmerState?.cropName || 'Bhindi';
-
-  const recommendedMandiName =
-    langCode === 'gu'
-      ? recommendedChannel?.channelNameGu || recommendedChannel?.channelName || 'નવસારી એપીએમસી મંડી'
-      : langCode === 'hi'
-      ? recommendedChannel?.channelNameHi || recommendedChannel?.channelName || 'नवसारी एपीएमसी मंडी'
-      : recommendedChannel?.channelName || 'Navsari APMC Mandi';
 
   const t = getLandingTranslations(langCode, isListening);
 
@@ -171,11 +129,11 @@ export const KisanDecisionLandingOption1: React.FC<KisanDecisionLandingOption1Pr
       <main className="w-full max-w-4xl mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-center items-center text-center z-20 py-1 sm:py-3">
         <VoiceHeroSection
           isListening={isListening}
-          onMicClick={handleMicClick}
+          onMicClick={onToggleMic}
           typedQuestion={typedQuestion}
           setTypedQuestion={setTypedQuestion}
           onTextSubmit={handleTextSubmit}
-          onQuickPrompt={handleQuickPrompt}
+          onQuickPrompt={(prompt) => onSelectPrompt(prompt)}
           onNavigateDashboard={() => onNavigateTab('dashboard')}
           t={t}
         />
@@ -188,23 +146,6 @@ export const KisanDecisionLandingOption1: React.FC<KisanDecisionLandingOption1Pr
           quintalsSuffix={t.quintalsSuffix}
         />
       </main>
-
-      {/* Advice Modal */}
-      <AdviceModal
-        isOpen={showAdviceModal}
-        onClose={() => setShowAdviceModal(false)}
-        transcript={transcript}
-        recommendedMandiName={recommendedMandiName}
-        dynamicExtraProfit={dynamicExtraProfit}
-        agentSpeechText={agentSpeechText}
-        isSpeaking={isSpeaking}
-        isAudioPaused={isAudioPaused}
-        onReplaySpeech={onReplaySpeech}
-        onPauseSpeech={onPauseSpeech}
-        onResumeSpeech={onResumeSpeech}
-        onNavigateDashboard={() => onNavigateTab('dashboard')}
-        t={t}
-      />
 
       <div className="h-2 sm:h-3" />
     </div>

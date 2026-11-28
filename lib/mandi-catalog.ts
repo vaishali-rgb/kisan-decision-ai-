@@ -92,7 +92,7 @@ export const CROP_MARKET_DATABASE: Record<string, CropMarketProfile> = {
     nameEn: 'Banana',
     nameHi: 'केला',
     nameGu: 'કેળા',
-    hindiAliases: ['banana', 'kela', 'kele', 'केला', 'केले', 'કેળા'],
+    hindiAliases: ['banana', 'bananas', 'kela', 'kele', 'केला', 'केले', 'केलों', 'બનાના', 'बनाना', 'કેળા'],
     isPerishable: true,
     perishabilityDays: 4,
     typicalLocalTraderOffer: 1400,
