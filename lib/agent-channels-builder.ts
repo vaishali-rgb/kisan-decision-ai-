@@ -9,20 +9,22 @@ import {
   generateVoiceNarrationEn,
   generateVoiceNarrationGu,
 } from '@/lib/agent-brain';
+import { generateFarmerExplanation } from '@/lib/llm-service';
 import { FarmerHarvestState } from '@/lib/agent-state';
 
-export function buildChannelResultsAndNarration(
+export async function buildChannelResultsAndNarration(
   farmerState: FarmerHarvestState,
   cropProfile: any,
   lang: string
-): {
+): Promise<{
   channelResults: ChannelResult[];
   storageBreakEven: StorageBreakEvenResult | null;
   voiceNarration: string;
   voiceNarrationHi: string;
   voiceNarrationEn: string;
   voiceNarrationGu: string;
-} {
+  narrationProvider?: string;
+}> {
   const channelResults: ChannelResult[] = [];
 
   // Channel 1: Farmgate Local Trader (Baseline)
@@ -136,9 +138,10 @@ export function buildChannelResultsAndNarration(
   }
 
   const recommended = channelResults.find((c) => c.status === 'RECOMMENDED');
+  const baseline = channelResults.find((c) => c.status === 'FEASIBLE_BASELINE') || channelResults[0];
   const deadlineViolated = channelResults.find((c) => c.status === 'REJECTED_DEADLINE');
 
-  const voiceNarrationHi = generateVoiceNarration(
+  let voiceNarrationHi = generateVoiceNarration(
     recommended?.channelNameHi || 'खेत पर लोकल व्यापारी',
     recommended?.varianceVsBaseline || 0,
     deadlineViolated?.channelNameHi,
@@ -146,7 +149,7 @@ export function buildChannelResultsAndNarration(
     storageBreakEven?.breakEvenFuturePricePerQuintal
   );
 
-  const voiceNarrationEn = generateVoiceNarrationEn(
+  let voiceNarrationEn = generateVoiceNarrationEn(
     recommended?.channelName || 'Local Village Trader (Farmgate)',
     recommended?.varianceVsBaseline || 0,
     deadlineViolated?.channelName,
@@ -154,13 +157,44 @@ export function buildChannelResultsAndNarration(
     storageBreakEven?.breakEvenFuturePricePerQuintal
   );
 
-  const voiceNarrationGu = generateVoiceNarrationGu(
+  let voiceNarrationGu = generateVoiceNarrationGu(
     recommended?.channelNameGu || recommended?.channelNameHi || 'ગામનો સ્થાનિક વેપારી (ખેતરે)',
     recommended?.varianceVsBaseline || 0,
     deadlineViolated?.channelNameGu || deadlineViolated?.channelNameHi,
     Boolean(storageBreakEven),
     storageBreakEven?.breakEvenFuturePricePerQuintal
   );
+
+  let narrationProvider = 'deterministic-template';
+
+  try {
+    const targetLang = lang === 'gu' ? 'gu' : lang === 'en' ? 'en' : 'hi';
+    const recName = targetLang === 'gu'
+      ? (recommended?.channelNameGu || recommended?.channelNameHi || 'ગામનો સ્થાનિક વેપારી')
+      : targetLang === 'en'
+      ? (recommended?.channelName || 'Local Village Trader')
+      : (recommended?.channelNameHi || 'खेत पर लोकल व्यापारी');
+
+    const llmExp = await generateFarmerExplanation({
+      recommendedMandi: recName,
+      netRealization: recommended?.netRealization ?? (baseline?.netRealization || 0),
+      baselineNet: baseline?.netRealization || 0,
+      variance: recommended?.varianceVsBaseline || 0,
+      transportCost: recommended?.transportCostTotal || 0,
+      cropName: farmerState.cropName,
+      quantityQuintals: farmerState.quantityQuintals,
+      lang: targetLang,
+    });
+
+    narrationProvider = llmExp.provider;
+    if (llmExp.narration) {
+      if (targetLang === 'gu') voiceNarrationGu = llmExp.narration;
+      else if (targetLang === 'en') voiceNarrationEn = llmExp.narration;
+      else voiceNarrationHi = llmExp.narration;
+    }
+  } catch (err) {
+    console.warn('Farmer explanation generation error:', err);
+  }
 
   const voiceNarration =
     lang === 'gu' ? voiceNarrationGu : lang === 'en' ? voiceNarrationEn : voiceNarrationHi;
@@ -172,5 +206,6 @@ export function buildChannelResultsAndNarration(
     voiceNarrationHi,
     voiceNarrationEn,
     voiceNarrationGu,
+    narrationProvider,
   };
 }

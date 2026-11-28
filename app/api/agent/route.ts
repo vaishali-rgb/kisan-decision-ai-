@@ -22,7 +22,8 @@ export async function POST(req: NextRequest) {
       voiceNarrationHi,
       voiceNarrationEn,
       voiceNarrationGu,
-    } = buildChannelResultsAndNarration(farmerState, cropProfile, lang);
+      narrationProvider,
+    } = await buildChannelResultsAndNarration(farmerState, cropProfile, lang);
 
     // 3. Declarative Protocol Message Stream
     const a2uiComponents: A2UIComponentNode[] = [
@@ -92,6 +93,8 @@ export async function POST(req: NextRequest) {
       voiceNarrationHi,
       voiceNarrationEn,
       voiceNarrationGu,
+      narrationProvider,
+      llmProvider: extraction.provider,
       a2uiMessages,
     });
   } catch (error: any) {

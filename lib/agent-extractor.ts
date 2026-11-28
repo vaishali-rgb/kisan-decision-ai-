@@ -1,4 +1,4 @@
-import { extractFarmerIntentOffline } from '@/lib/agent-brain';
+import { extractHarvestParameters } from '@/lib/llm-service';
 import { CROP_MARKET_DATABASE, createDynamicCropProfile, identifyCropFromTranscript } from '@/lib/mandi-data';
 import { FarmerHarvestState } from '@/lib/agent-state';
 
@@ -6,67 +6,20 @@ export async function extractAndSynthesizeFarmerState(
   transcript: string,
   previousState: any
 ): Promise<{ extraction: any; cropProfile: any; farmerState: FarmerHarvestState }> {
-  // 1. Natural Language Extraction (offline first, with Groq optional upgrade)
-  let extraction = extractFarmerIntentOffline(transcript, previousState);
+  // 1. Natural Language Extraction using Gemini 3.8 Flash -> OpenAI -> Offline fallback
+  const extraction = await extractHarvestParameters(transcript, previousState);
 
-  if (process.env.GROQ_API_KEY && transcript.trim().length > 3) {
-    try {
-      const Groq = (await import('groq-sdk')).default;
-      const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-      const completion = await groq.chat.completions.create({
-        model: 'llama-3.3-70b-versatile',
-        response_format: { type: 'json_object' },
-        messages: [
-          {
-            role: 'system',
-            content: `You are an Indian agricultural voice assistant extracting structured harvest parameters from Hindi, Gujarati, English, or mixed farmer speech.
-Output valid JSON only with keys:
-- cropName: name of the crop in English, Hindi, or Gujarati (e.g. "banana", "okra", "wheat", "strawberry", "tomato", "onion", "potato", etc.) or null
-- cropKey: normalized lowercase single-word key (e.g. "banana", "okra", "wheat", "strawberry") or null
-- quantityQuintals: number or null
-- localOfferPerQuintal: number or null
-- cashDeadlineDays: number (0 for today, 1 for tomorrow, 2 for 2 days, etc.) or null`,
-          },
-          { role: 'user', content: transcript },
-        ],
-        temperature: 0.1,
-      });
-
-      const groqParsed = JSON.parse(completion.choices[0]?.message?.content || '{}');
-      const detectedName = groqParsed.cropName || groqParsed.cropKey;
-      if (detectedName) {
-        const directMatch = identifyCropFromTranscript(detectedName) || CROP_MARKET_DATABASE[detectedName.toLowerCase()];
-        if (directMatch) {
-          extraction.detectedCropKey = directMatch.cropKey;
-          extraction.detectedCropName = directMatch.nameEn;
-          extraction.detectedCropNameHi = directMatch.nameHi;
-        } else {
-          const dynamic = createDynamicCropProfile(detectedName, groqParsed.localOfferPerQuintal);
-          extraction.detectedCropKey = dynamic.cropKey;
-          extraction.detectedCropName = dynamic.nameEn;
-          extraction.detectedCropNameHi = dynamic.nameHi;
-        }
-      }
-      if (typeof groqParsed.quantityQuintals === 'number') {
-        extraction.quantityQuintals = groqParsed.quantityQuintals;
-      }
-      if (typeof groqParsed.localOfferPerQuintal === 'number') {
-        extraction.localOfferPerQuintal = groqParsed.localOfferPerQuintal;
-      }
-      if (typeof groqParsed.cashDeadlineDays === 'number') {
-        extraction.cashDeadlineDays = groqParsed.cashDeadlineDays;
-      }
-    } catch (groqErr) {
-      console.warn('Groq API call skipped, using local offline NLU engine:', groqErr);
-    }
-  }
-
-  // 2. Synthesize Active State
+  // 2. Resolve Crop Profile
+  const detectedName = extraction.detectedCropName || extraction.detectedCropKey;
   let cropProfile = null;
-  if (extraction.detectedCropKey) {
-    cropProfile = CROP_MARKET_DATABASE[extraction.detectedCropKey] || createDynamicCropProfile(extraction.detectedCropName || extraction.detectedCropKey);
-  } else if (previousState?.cropKey) {
-    cropProfile = CROP_MARKET_DATABASE[previousState.cropKey] || createDynamicCropProfile(previousState.cropName || previousState.cropKey);
+
+  if (extraction.detectedCropKey && CROP_MARKET_DATABASE[extraction.detectedCropKey]) {
+    cropProfile = CROP_MARKET_DATABASE[extraction.detectedCropKey];
+  } else if (detectedName) {
+    const directMatch = identifyCropFromTranscript(detectedName) || CROP_MARKET_DATABASE[detectedName.toLowerCase()];
+    cropProfile = directMatch || createDynamicCropProfile(detectedName, extraction.localOfferPerQuintal);
+  } else if (previousState?.cropKey && CROP_MARKET_DATABASE[previousState.cropKey]) {
+    cropProfile = CROP_MARKET_DATABASE[previousState.cropKey];
   } else {
     cropProfile = CROP_MARKET_DATABASE.okra;
   }
@@ -121,7 +74,7 @@ Output valid JSON only with keys:
     cashDeadlineLabel,
     cashDeadlineLabelHi,
     cashDeadlineLabelGu,
-    district: 'Navsari / Surat Corridor',
+    district: extraction.farmerLocation || 'Navsari / Surat Corridor',
     rawTranscript: transcript,
   };
 

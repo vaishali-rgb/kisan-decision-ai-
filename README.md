@@ -62,12 +62,18 @@ All keys are pre-configured in `.env` and `.env.local`:
 
 | Variable | Description | Default / Source |
 | :--- | :--- | :--- |
+| `GEMINI_API_KEY` | **Google Gemini 3.8 Flash** (`gemini-3.8-flash`): Primary LLM for intent extraction & grounded explanations. | [aistudio.google.com](https://aistudio.google.com) |
 | `SARVAM_API_KEY` | Powers both **Saaras v2** (Speech-to-Text) and **Bulbul v3** (Text-to-Speech) across 11 Indic languages. | [dashboard.sarvam.ai](https://dashboard.sarvam.ai) |
 | `DATA_GOV_IN_API_KEY` | Official Govt. of India data.gov.in API key for live daily AGMARKNET mandi rates. | [data.gov.in](https://data.gov.in) |
 | `DATA_GOV_IN_RESOURCE_ID` | AGMARKNET dataset resource identifier (`9ef84268-d588-465a-a308-a864a43d0070`). | Ministry of Agriculture |
-| `OPENAI_API_KEY` | Official fallback Speech-to-Text provider (`gpt-transcribe` / `whisper-1`). | [platform.openai.com](https://platform.openai.com) |
+| `OPENAI_API_KEY` | Official fallback Speech-to-Text (`gpt-transcribe`) and secondary LLM fallback (`gpt-4o-mini`). | [platform.openai.com](https://platform.openai.com) |
 | `OPENAI_STT_MODEL` | Speech model identifier for fallback transcription (`gpt-transcribe`). | OpenAI SDK |
 | `NEXT_PUBLIC_APP_URL` | Application root URL (`http://localhost:3000`). | Localhost / Production URL |
+
+### 🤖 3-Tier Multi-LLM Fallback Architecture
+1. **Tier 1 (Primary): Google Gemini 3.8 Flash** (`gemini-3.8-flash`) — Reads `GEMINI_API_KEY`. Performs structured multilingual harvesting extraction and crafts conversational explanations strictly from backend calculations.
+2. **Tier 2 (Secondary Fallback): OpenAI** (`gpt-4o-mini`) — Reads `OPENAI_API_KEY`. Automatically invoked if Gemini is unconfigured or encounters an error.
+3. **Tier 3 (Zero-Failure Fallback): Predefined Deterministic Offline NLU & Templates** — 100% offline rule-based parser and localized audio scripts. Ensures zero crashes and guaranteed uptime even with no external keys or depleted API balances.
 
 ---
 
