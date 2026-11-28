@@ -6,6 +6,7 @@ import { Sprout, Package, Calendar, MapPin, Edit3 } from 'lucide-react';
 interface MyHarvestSectionProps {
   cropName: string;
   quantity: number;
+  cropImage?: string;
   onEditHarvest: () => void;
   t: {
     myHarvest: string;
@@ -19,6 +20,7 @@ interface MyHarvestSectionProps {
 export const MyHarvestSection: React.FC<MyHarvestSectionProps> = ({
   cropName,
   quantity,
+  cropImage,
   onEditHarvest,
   t,
 }) => {
@@ -29,8 +31,8 @@ export const MyHarvestSection: React.FC<MyHarvestSectionProps> = ({
         <div className="flex items-center gap-3.5">
           <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 border border-[#E5E7EB] bg-[#F9FAFB] shadow-2xs">
             <img
-              src="/crop-okra.jpg"
-              alt="Bhindi crop harvest"
+              src={cropImage || '/crop-okra.jpg'}
+              alt={`${cropName} harvest`}
               className="w-full h-full object-cover"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = '/crop-okra.jpg';

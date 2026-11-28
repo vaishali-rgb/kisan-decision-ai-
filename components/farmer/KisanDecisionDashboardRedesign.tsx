@@ -10,13 +10,14 @@ import {
 } from 'lucide-react';
 import { A2UISurfaceState, FarmerHarvestState } from '@/lib/agent-state';
 import { getLanguageByCode } from '@/lib/languages';
+import { getCropImage } from '@/lib/images';
 import { MyHarvestSection } from './dashboard/MyHarvestSection';
 import { MarketComparisonGrid } from './dashboard/MarketComparisonGrid';
 import { RecommendationSection } from './dashboard/RecommendationSection';
 
 interface KisanDecisionDashboardRedesignProps {
   surfaceState: A2UISurfaceState;
-  farmerState?: FarmerHarvestState;
+  farmerState?: FarmerHarvestState | null;
   onEditHarvest: () => void;
   onNavigateTab: (tab: string) => void;
   onOpenLanguageModal: () => void;
@@ -66,10 +67,10 @@ export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRede
 
   const cropName =
     langCode === 'gu'
-      ? farmerState?.cropNameGu || 'ભીંડી'
+      ? effectiveFarmerState?.cropNameGu || 'ભીંડી'
       : langCode === 'hi'
-      ? farmerState?.cropNameHi || 'भिंडी'
-      : farmerState?.cropName || 'Bhindi';
+      ? effectiveFarmerState?.cropNameHi || 'भिंडी'
+      : effectiveFarmerState?.cropName || 'Bhindi';
 
   const t = {
     brandName: 'Kisan Decision AI',
@@ -206,6 +207,7 @@ export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRede
           <MyHarvestSection
             cropName={cropName}
             quantity={quantity}
+            cropImage={getCropImage(effectiveFarmerState?.cropKey)}
             onEditHarvest={onEditHarvest}
             t={t}
           />

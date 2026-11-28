@@ -34,3 +34,13 @@ export const AGRI_IMAGES = {
     'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
   farmerAvatarAlt: 'Rameshwar Patel - Verified Farmer, Navsari',
 };
+
+export function getCropImage(cropKey?: string): string {
+  if (!cropKey) return '/crop-okra.jpg';
+  const key = cropKey.toLowerCase();
+  if (key.includes('banana') || key.includes('kela') || key.includes('केला') || key.includes('કેળા')) return '/crop-banana.jpg';
+  if (key.includes('wheat') || key.includes('gehu') || key.includes('गेहूं') || key.includes('ઘઉં')) return '/crop-wheat.jpg';
+  if (key.includes('tomato') || key.includes('tamatar') || key.includes('टमाटर') || key.includes('ટમેટાં')) return '/crop-tomato.jpg';
+  if (key.includes('strawberry') || key.includes('स्ट्रॉबेरी') || key.includes('સ્ટ્રોબેરી')) return '/crop-strawberry.jpg';
+  return '/crop-okra.jpg';
+}

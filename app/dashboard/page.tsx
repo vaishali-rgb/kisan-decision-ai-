@@ -163,6 +163,7 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-[#FBFBFA] text-[#222222] flex flex-col font-sans">
       <KisanDecisionDashboardRedesign
         surfaceState={surfaceState}
+        farmerState={surfaceState.farmerState}
         onNavigateTab={handleNavigateTab}
         onEditHarvest={() => setIsEditModalOpen(true)}
         activeLanguage={speechLang}

@@ -6,6 +6,7 @@ import { Scale, MapPin } from 'lucide-react';
 interface HarvestStripProps {
   cropDisplayName: string;
   quantityQuintals: number;
+  cropImage?: string;
   district: string;
   harvestLabel: string;
   quintalsSuffix: string;
@@ -14,18 +15,19 @@ interface HarvestStripProps {
 export const HarvestStrip: React.FC<HarvestStripProps> = ({
   cropDisplayName,
   quantityQuintals,
+  cropImage,
   district,
   harvestLabel,
   quintalsSuffix,
 }) => {
   return (
     <div className="w-full max-w-xl sm:max-w-2xl mx-auto bg-[#F0F6F1]/90 backdrop-blur-xs border border-[#DFECE0] rounded-2xl px-4 py-2 sm:py-2.5 mb-2.5 flex items-center justify-between text-xs sm:text-sm text-[#1F2923] shadow-2xs">
-      {/* Left: Bhindi Okra Image + Name */}
+      {/* Left: Crop Image + Name */}
       <div className="flex items-center gap-2.5">
         <div className="w-12 h-8 sm:w-14 sm:h-9 rounded-lg overflow-hidden shrink-0 border border-[#DFECE0] bg-white">
           <img
-            src="/crop-okra.jpg"
-            alt="Bhindi okra pods"
+            src={cropImage || '/crop-okra.jpg'}
+            alt={`${cropDisplayName} harvest`}
             className="w-full h-full object-cover"
           />
         </div>

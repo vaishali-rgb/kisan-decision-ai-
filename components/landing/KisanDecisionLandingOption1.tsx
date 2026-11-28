@@ -7,6 +7,7 @@ import { getLanguageByCode } from '@/lib/languages';
 import { VoiceHeroSection } from './VoiceHeroSection';
 import { HarvestStrip } from './HarvestStrip';
 import { getLandingTranslations } from './landing-translations';
+import { getCropImage } from '@/lib/images';
 
 interface KisanDecisionLandingOption1Props {
   surfaceState: A2UISurfaceState;
@@ -141,6 +142,7 @@ export const KisanDecisionLandingOption1: React.FC<KisanDecisionLandingOption1Pr
         <HarvestStrip
           cropDisplayName={cropDisplayName}
           quantityQuintals={farmerState?.quantityQuintals || 6}
+          cropImage={getCropImage(farmerState?.cropKey)}
           district={farmerState?.district || 'Navsari'}
           harvestLabel={t.harvestLabel}
           quintalsSuffix={t.quintalsSuffix}
