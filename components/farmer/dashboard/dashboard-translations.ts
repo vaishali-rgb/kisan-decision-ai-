@@ -18,6 +18,7 @@ export function getDashboardTranslations(langCode: 'hi' | 'gu' | 'en') {
     quantity: langCode === 'gu' ? 'જથ્થો (Quantity)' : langCode === 'hi' ? 'मात्रा (Quantity)' : 'Quantity',
     harvestDate: langCode === 'gu' ? 'લણણી તારીખ' : langCode === 'hi' ? 'कटाई तारीख' : 'Harvest Date',
     location: langCode === 'gu' ? 'સ્થાન' : langCode === 'hi' ? 'स्थान' : 'Location',
+    changeCity: langCode === 'gu' ? 'શહેર બદલો' : langCode === 'hi' ? 'शहर बदलें' : 'Change City',
     editDetails: langCode === 'gu' ? 'વિગત બદલો' : langCode === 'hi' ? 'विवरण बदलें' : 'Edit Details',
     comparisonHeading:
       langCode === 'gu'
@@ -42,17 +43,23 @@ export function getDashboardTranslations(langCode: 'hi' | 'gu' | 'en') {
     ourRecommendation: langCode === 'gu' ? 'અમારી ભલામણ' : langCode === 'hi' ? 'OUR RECOMMENDATION' : 'Our Recommendation',
     estimatedNetLabel: langCode === 'gu' ? 'અંદાજિત ચોખ્ખી કમાણી' : langCode === 'hi' ? 'Estimated Net Earnings' : 'Estimated Net Earnings',
     moreThanLocal: (amt: number) =>
-      langCode === 'gu'
-        ? `સ્થાનિક વેપારી કરતાં ₹${amt.toLocaleString('en-IN')} વધુ`
+      amt > 0
+        ? langCode === 'gu'
+          ? `સ્થાનિક વેપારી કરતાં ₹${amt.toLocaleString('en-IN')} વધુ`
+          : langCode === 'hi'
+          ? `लोकल व्यापारी से ₹${amt.toLocaleString('en-IN')} अधिक`
+          : `₹${amt.toLocaleString('en-IN')} more than Local Trader`
+        : langCode === 'gu'
+        ? 'ખેતરે જ શ્રેષ્ઠ ભાવ'
         : langCode === 'hi'
-        ? `लोकल व्यापारी से ₹${amt.toLocaleString('en-IN')} अधिक`
-        : `₹${amt.toLocaleString('en-IN')} more than Local Trader`,
+        ? 'खेत पर सर्वोत्तम भाव'
+        : 'Best Farmgate Deal',
     recommendationReason:
       langCode === 'gu'
-        ? 'મંડીમાં ઊંચો ભાવ હોવાના કારણે અહીં વેચવું સૌથી ફાયદાકારક છે.'
+        ? 'ખર્ચ અને ભાડું કપાત ગણતરી મુજબ અહીં વેચવું સૌથી વધુ નફાકારક છે.'
         : langCode === 'hi'
-        ? 'मंडी में ऊंचा भाव होने के कारण यहां बेचना सबसे अधिक फायदेमंद है।'
-        : 'Recommended because the market price is higher here.',
+        ? 'खर्च और भाड़ा काटने के बाद के वास्तविक मुनाफे के आधार पर यह सबसे बेहतर विकल्प है।'
+        : 'Best selling option based on net earnings after all transport and market deductions.',
     disclaimer:
       langCode === 'gu'
         ? 'ભાવો માત્ર સંદર્ભ માટે છે. કૃપા કરીને વેચતા પહેલા મંડી સાથે ચકાસો.'

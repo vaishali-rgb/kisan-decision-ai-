@@ -30,6 +30,9 @@ interface KisanDecisionDashboardRedesignProps {
   isSpeaking?: boolean;
   onToggleMic?: () => void;
   onReplaySpeech?: () => void;
+  farmerCity?: string;
+  farmerStateName?: string;
+  onOpenCityModal?: () => void;
 }
 
 export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRedesignProps> = ({
@@ -44,6 +47,9 @@ export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRede
   isSpeaking = false,
   onToggleMic,
   onReplaySpeech,
+  farmerCity,
+  farmerStateName,
+  onOpenCityModal,
 }) => {
   const effectiveLang = activeLanguage || speechLang || 'hi-IN';
   const effectiveFarmerState = farmerState || surfaceState.farmerState;
@@ -55,25 +61,40 @@ export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRede
   const localOffer = effectiveFarmerState?.localOfferPerQuintal || 2550;
   const localNet = quantity * localOffer;
 
-  const suratChannel = channelResults?.find((c) =>
-    c.channelName.toLowerCase().includes('surat')
-  ) || channelResults?.[1];
+  const nonLocalChannels = channelResults?.filter((c) => c.channelType !== 'local_trader') || [];
+  const recommendedChannel = channelResults?.find((c) => c.status === 'RECOMMENDED') || nonLocalChannels[1] || nonLocalChannels[0];
+  const alternateChannel = nonLocalChannels.find((c) => c !== recommendedChannel) || nonLocalChannels[0];
 
-  const navsariChannel = channelResults?.find(
-    (c) => c.status === 'RECOMMENDED' || c.channelName.toLowerCase().includes('navsari')
-  ) || channelResults?.[2] || channelResults?.[1];
+  const mandi1Name = langCode === 'gu'
+    ? (alternateChannel?.channelNameGu || alternateChannel?.channelName)
+    : langCode === 'hi'
+    ? (alternateChannel?.channelNameHi || alternateChannel?.channelName)
+    : alternateChannel?.channelName || 'Nearby Mandi';
 
-  const suratPrice = suratChannel?.grossMandiRate || 2580;
-  const suratTransport = suratChannel?.transportCostTotal || 250;
-  const suratOther = (suratChannel?.mandiCessTotal || 50) + (suratChannel?.loadingUnloadingTotal || 50);
-  const suratNet = suratChannel?.netRealization || (quantity * suratPrice - suratTransport - suratOther);
+  const mandi2Name = langCode === 'gu'
+    ? (recommendedChannel?.channelNameGu || recommendedChannel?.channelName)
+    : langCode === 'hi'
+    ? (recommendedChannel?.channelNameHi || recommendedChannel?.channelName)
+    : recommendedChannel?.channelName || 'Recommended Mandi';
 
-  const navsariPrice = navsariChannel?.grossMandiRate || 2820;
-  const navsariTransport = navsariChannel?.transportCostTotal || 250;
-  const navsariOther = (navsariChannel?.mandiCessTotal || 50) + (navsariChannel?.loadingUnloadingTotal || 50);
-  const navsariNet = navsariChannel?.netRealization || (quantity * navsariPrice - navsariTransport - navsariOther);
+  const suratPrice = alternateChannel?.grossMandiRate || 2580;
+  const suratTransport = alternateChannel?.transportCostTotal || 250;
+  const suratOther = (alternateChannel?.mandiCessTotal || 50) + (alternateChannel?.loadingUnloadingTotal || 50);
+  const suratNet = alternateChannel?.netRealization || (quantity * suratPrice - suratTransport - suratOther);
 
-  const extraVsLocal = navsariNet - localNet > 0 ? navsariNet - localNet : 1170;
+  const navsariPrice = recommendedChannel?.grossMandiRate || 2820;
+  const navsariTransport = recommendedChannel?.transportCostTotal || 250;
+  const navsariOther = (recommendedChannel?.mandiCessTotal || 50) + (recommendedChannel?.loadingUnloadingTotal || 50);
+  const navsariNet = recommendedChannel?.netRealization || (quantity * navsariPrice - navsariTransport - navsariOther);
+
+  const t = getDashboardTranslations(langCode);
+
+  const isLocalBest = localNet >= Math.max(suratNet, navsariNet);
+  const bestMandiNet = Math.max(suratNet, navsariNet);
+  const bestMandiName = navsariNet >= suratNet ? mandi2Name : mandi1Name;
+  const bestName = isLocalBest ? t.localTrader : bestMandiName;
+  const bestNet = isLocalBest ? localNet : bestMandiNet;
+  const extraVsLocal = isLocalBest ? 0 : bestMandiNet - localNet;
 
   const cropName =
     langCode === 'gu'
@@ -81,8 +102,6 @@ export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRede
       : langCode === 'hi'
       ? effectiveFarmerState?.cropNameHi || 'भिंडी'
       : effectiveFarmerState?.cropName || 'Bhindi';
-
-  const t = getDashboardTranslations(langCode);
 
   return (
     <div className="min-h-screen w-full bg-[#FAF9F5] text-[#1F2923] flex flex-col font-sans selection:bg-[#E2EFE7] relative select-none">
@@ -174,16 +193,21 @@ export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRede
             quantity={quantity}
             cropImage={getCropImage(effectiveFarmerState?.cropKey)}
             onEditHarvest={onEditHarvest}
+            locationCity={farmerCity || effectiveFarmerState?.district || 'Navsari'}
+            locationState={farmerStateName || 'Gujarat'}
+            onChangeLocation={onOpenCityModal}
             t={t}
           />
 
           <MarketComparisonGrid
             localOffer={localOffer}
             localNet={localNet}
+            mandi1Name={mandi1Name}
             suratPrice={suratPrice}
             suratTransport={suratTransport}
             suratOther={suratOther}
             suratNet={suratNet}
+            mandi2Name={mandi2Name}
             navsariPrice={navsariPrice}
             navsariTransport={navsariTransport}
             navsariOther={navsariOther}
@@ -192,8 +216,8 @@ export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRede
           />
 
           <RecommendationSection
-            navsariMandiName={t.navsariMandi}
-            navsariNet={navsariNet}
+            navsariMandiName={bestName}
+            navsariNet={bestNet}
             extraVsLocal={extraVsLocal}
             t={t}
           />

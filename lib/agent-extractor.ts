@@ -4,7 +4,8 @@ import { FarmerHarvestState } from '@/lib/agent-state';
 
 export async function extractAndSynthesizeFarmerState(
   transcript: string,
-  previousState: any
+  previousState: any,
+  cityOverride?: string
 ): Promise<{ extraction: any; cropProfile: any; farmerState: FarmerHarvestState }> {
   // 1. Natural Language Extraction using Gemini 3.8 Flash -> OpenAI -> Offline fallback
   const extraction = await extractHarvestParameters(transcript, previousState);
@@ -24,10 +25,11 @@ export async function extractAndSynthesizeFarmerState(
     cropProfile = CROP_MARKET_DATABASE.okra;
   }
 
-  const quantity = extraction.quantityQuintals ?? previousState?.quantityQuintals ?? (cropProfile.cropKey === 'okra' ? 6 : 10);
+  const isDifferentCrop = Boolean(previousState?.cropKey && cropProfile.cropKey !== previousState.cropKey);
+  const quantity = extraction.quantityQuintals ?? (isDifferentCrop ? (cropProfile.cropKey === 'okra' ? 6 : 10) : previousState?.quantityQuintals) ?? 10;
   const localOffer =
     extraction.localOfferPerQuintal ??
-    previousState?.localOfferPerQuintal ??
+    (isDifferentCrop ? null : previousState?.localOfferPerQuintal) ??
     cropProfile.typicalLocalTraderOffer;
   const cashDeadlineDays =
     extraction.cashDeadlineDays !== undefined
@@ -74,7 +76,7 @@ export async function extractAndSynthesizeFarmerState(
     cashDeadlineLabel,
     cashDeadlineLabelHi,
     cashDeadlineLabelGu,
-    district: extraction.farmerLocation || 'Navsari / Surat Corridor',
+    district: cityOverride || previousState?.district || extraction.farmerLocation || 'Navsari',
     rawTranscript: transcript,
   };
 

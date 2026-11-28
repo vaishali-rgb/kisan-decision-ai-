@@ -8,12 +8,16 @@ interface MyHarvestSectionProps {
   quantity: number;
   cropImage?: string;
   onEditHarvest: () => void;
+  locationCity?: string;
+  locationState?: string;
+  onChangeLocation?: () => void;
   t: {
     myHarvest: string;
     quantity: string;
     harvestDate: string;
     location: string;
     editDetails: string;
+    changeCity?: string;
   };
 }
 
@@ -22,6 +26,9 @@ export const MyHarvestSection: React.FC<MyHarvestSectionProps> = ({
   quantity,
   cropImage,
   onEditHarvest,
+  locationCity,
+  locationState,
+  onChangeLocation,
   t,
 }) => {
   return (
@@ -68,11 +75,21 @@ export const MyHarvestSection: React.FC<MyHarvestSectionProps> = ({
               </div>
 
               <div className="flex items-center gap-1.5 font-medium">
-                <MapPin className="w-3.5 h-3.5 text-[#6B7280]" />
+                <MapPin className="w-3.5 h-3.5 text-[#2D6A4F]" />
                 <span>
                   <span className="text-[#6B7280]">{t.location}</span>{' '}
-                  <strong className="text-[#1F2923]">Navsari, Gujarat</strong>
+                  <strong className="text-[#1F2923]">{locationCity || 'Navsari'}, {locationState || 'Gujarat'}</strong>
                 </span>
+                {onChangeLocation && (
+                  <button
+                    type="button"
+                    onClick={onChangeLocation}
+                    className="ml-1 px-1.5 py-0.5 rounded text-[11px] font-bold text-[#2D6A4F] bg-[#E8F3EB] hover:bg-[#D5E7DA] cursor-pointer inline-flex items-center gap-1"
+                    aria-label="Change City Location"
+                  >
+                    <span>{t.changeCity || 'शहर बदलें'}</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>

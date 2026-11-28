@@ -20,6 +20,7 @@ interface KisanDecisionLandingOption1Props {
   onOpenLanguageModal: () => void;
   onNavigateTab: (tab: string) => void;
   activeLanguage: string;
+  onChangeLocation?: () => void;
 }
 
 export const KisanDecisionLandingOption1: React.FC<KisanDecisionLandingOption1Props> = ({
@@ -29,6 +30,7 @@ export const KisanDecisionLandingOption1: React.FC<KisanDecisionLandingOption1Pr
   onOpenLanguageModal,
   onNavigateTab,
   activeLanguage,
+  onChangeLocation,
 }) => {
   const { isListening, farmerState } = surfaceState;
   const [typedQuestion, setTypedQuestion] = useState('');
@@ -146,6 +148,7 @@ export const KisanDecisionLandingOption1: React.FC<KisanDecisionLandingOption1Pr
           district={farmerState?.district || 'Navsari'}
           harvestLabel={t.harvestLabel}
           quintalsSuffix={t.quintalsSuffix}
+          onChangeLocation={onChangeLocation}
         />
       </main>
 

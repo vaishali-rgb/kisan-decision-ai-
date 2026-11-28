@@ -6,12 +6,13 @@ import { A2UIMessage, A2UIComponentNode } from '@/lib/agent-state';
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { transcript = '', previousState = null, action = 'analyze', lang = 'hi' } = body;
+    const { transcript = '', previousState = null, action = 'analyze', lang = 'hi', city = '' } = body;
 
     // 1. Natural Language Extraction & State Synthesis
     const { extraction, cropProfile, farmerState } = await extractAndSynthesizeFarmerState(
       transcript,
-      previousState
+      previousState,
+      city
     );
 
     // 2. Deterministic Decision Engine & Narration Generation

@@ -10,6 +10,7 @@ import {
   generateVoiceNarrationGu,
 } from '@/lib/agent-brain';
 import { generateFarmerExplanation } from '@/lib/llm-service';
+import { resolveMandisForFarmerLocation } from '@/lib/mandi-resolver';
 import { FarmerHarvestState } from '@/lib/agent-state';
 
 export async function buildChannelResultsAndNarration(
@@ -56,8 +57,15 @@ export async function buildChannelResultsAndNarration(
     )
   );
 
-  // Channels 2+: APMC Mandis from Database
-  cropProfile.nearbyMandis.forEach((mandi: any) => {
+  // Channels 2+: Dynamically resolved APMC Mandis based on farmer location
+  const resolvedMandis = resolveMandisForFarmerLocation(
+    farmerState.cropKey,
+    farmerState.district || 'Navsari',
+    farmerState.localOfferPerQuintal
+  );
+  const mandisToUse = resolvedMandis && resolvedMandis.length > 0 ? resolvedMandis : cropProfile.nearbyMandis;
+
+  mandisToUse.forEach((mandi: any) => {
     channelResults.push(
       calculateChannelRealization(
         {

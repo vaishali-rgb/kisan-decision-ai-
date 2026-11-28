@@ -41,6 +41,15 @@ export function isGeminiConfigured(): boolean {
   return Boolean(process.env.GEMINI_API_KEY?.trim());
 }
 
+function withTimeout<T>(promise: Promise<T>, ms: number = 3500): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error(`Gemini request timed out after ${ms}ms`)), ms)
+    ),
+  ]);
+}
+
 /**
  * 1. Extract harvest parameters with Gemini 3.8 Flash
  */
@@ -66,14 +75,17 @@ Farmer query: "${transcript}"
 Previous harvest context: ${JSON.stringify(previousState || {})}`;
 
   try {
-    const response = await client.models.generateContent({
-      model: 'gemini-3.8-flash',
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        temperature: 0.1,
-      },
-    });
+    const response = await withTimeout(
+      client.models.generateContent({
+        model: 'gemini-3.8-flash',
+        contents: prompt,
+        config: {
+          responseMimeType: 'application/json',
+          temperature: 0.1,
+        },
+      }),
+      3500
+    );
 
     const text = response.text?.trim();
     if (!text) return null;
@@ -113,13 +125,16 @@ VERIFIED BACKEND CALCULATIONS:
 - Extra Net Profit vs Local Trader: +₹${Math.round(context.variance).toLocaleString('en-IN')}`;
 
   try {
-    const response = await client.models.generateContent({
-      model: 'gemini-3.8-flash',
-      contents: prompt,
-      config: {
-        temperature: 0.3,
-      },
-    });
+    const response = await withTimeout(
+      client.models.generateContent({
+        model: 'gemini-3.8-flash',
+        contents: prompt,
+        config: {
+          temperature: 0.3,
+        },
+      }),
+      3500
+    );
 
     const text = response.text?.trim();
     return text || null;

@@ -90,6 +90,7 @@ export function useKisanAssistant(options: UseKisanAssistantOptions = {}) {
           transcript: queryText,
           previousState: surfaceState.farmerState,
           lang: currentLangCode,
+          city: (typeof window !== 'undefined' ? localStorage.getItem('kisan_farmer_city') : null) || surfaceState.farmerState?.district || 'Navsari',
         }),
       });
 

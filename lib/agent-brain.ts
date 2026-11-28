@@ -51,17 +51,20 @@ export function extractFarmerIntentOffline(transcript: string, previousState?: F
     result.detectedCropNameHi = previousState.cropNameHi;
   }
 
-  // 2. Extract Quantity (Look for numbers followed by quintal, quintels, q, kuintal, બોરી, ગુણી, etc.)
-  const quantityRegex = /(\d+(?:\.\d+)?)\s*(?:quintals?|quintels?|qtl|q|kuintals?|kintals?|quntals?|क्विंटल|क्विन्टल|ક્વિન્ટલ|ક્વિન્વિન્ટલ)/i;
+  // 2. Extract Quantity (Look for numbers followed by quintal, quintels, q, kuintal, कस, બોરી, ગુણી, etc.)
+  const quantityRegex = /(\d+(?:\.\d+)?)\s*(?:quintals?|quintels?|qtl|q|kuintals?|kintals?|quntals?|क्विंटल|क्विन्टल|ક્વિન્ટલ|ક્વિન્વિન્ટલ|कस|kas|khas)/i;
   const generalNumRegex = /(\d+(?:\.\d+)?)\s*(?:ton|tons?|टन|ટન|બોરી|ગુણી|गुणी|bags|kg|kilo|કિલો|किलो)/i;
   const matchQty = text.match(quantityRegex) || text.match(generalNumRegex);
   if (matchQty) {
     result.quantityQuintals = parseFloat(matchQty[1]);
   } else {
-    // If just standalone numbers are spoken in a quantity context
-    const singleNum = text.match(/(?:mere paas|mere|paas|total|hamare|મારી પાસે|અમારી પાસે|કુલ)\s*(\d+)/i);
+    // If just standalone numbers are spoken in a quantity context (including "i have 10", "आई हैव 10", "10 ka banana")
+    const singleNum = text.match(/(?:mere paas|mere|paas|total|hamare|મારી પાસે|અમારી પાસે|કુલ|i have|आई हैव|have)\s*(\d+(?:\.\d+)?)/i);
+    const beforeCropNum = text.match(/(\d+(?:\.\d+)?)\s*(?:का|no|ni|nu|of)?\s*(?:banana|बनाना|केला|bhindi|भिंडी|tomato|टमाटर|wheat|गेहूं|strawberry|સ્ટ્રોબેરી)/i);
     if (singleNum) {
       result.quantityQuintals = parseFloat(singleNum[1]);
+    } else if (beforeCropNum) {
+      result.quantityQuintals = parseFloat(beforeCropNum[1]);
     } else if (previousState?.quantityQuintals) {
       result.quantityQuintals = previousState.quantityQuintals;
     }
@@ -82,7 +85,8 @@ export function extractFarmerIntentOffline(transcript: string, previousState?: F
         result.localOfferPerQuintal = candidate;
       }
     }
-    if (!result.localOfferPerQuintal && previousState?.localOfferPerQuintal) {
+    const isNewCrop = Boolean(result.detectedCropKey && previousState?.cropKey && result.detectedCropKey !== previousState.cropKey);
+    if (!result.localOfferPerQuintal && previousState?.localOfferPerQuintal && !isNewCrop) {
       result.localOfferPerQuintal = previousState.localOfferPerQuintal;
     }
   }
