@@ -55,7 +55,6 @@ export const SpeechAdvisorSection: React.FC<SpeechAdvisorSectionProps> = ({
       langCode === 'gu' ? 'નવો સવાલ બોલો' : langCode === 'en' ? 'Ask by Voice' : 'बोलकर पूछें',
     recordingActive:
       langCode === 'gu' ? 'રેકોર્ડિંગ શરૂ છે' : langCode === 'en' ? 'Listening...' : 'सुन रहे हैं...',
-    poweredBy: 'Google Gemini 3.8 Flash + Sarvam Voice',
   };
 
   const displayText =
@@ -102,7 +101,6 @@ export const SpeechAdvisorSection: React.FC<SpeechAdvisorSectionProps> = ({
                 </span>
               )}
             </div>
-            <span className="text-[10px] text-[#6B7280] font-medium">{t.poweredBy}</span>
           </div>
         </div>
 
