@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { A2UISurfaceState, FarmerHarvestState } from '@/lib/agent-state';
 import { VoiceController } from '@/lib/speech';
 import { getLanguageByCode } from '@/lib/languages';
+import { normalizeLangCode, getTranslations } from '@/lib/i18n';
 
 const initialFarmerState: FarmerHarvestState = {
   cropKey: 'okra', cropName: 'Okra (Bhindi)', cropNameHi: 'भिंडी (Okra)', cropNameGu: 'ભીંડા (Okra)',
@@ -63,7 +64,7 @@ export function useKisanAssistant(options: UseKisanAssistantOptions = {}) {
   const processTranscript = async (
     text: string,
     autoSpeak: boolean = true,
-    langCodeOverride?: 'hi' | 'en' | 'gu',
+    langCodeOverride?: string,
     speechLangOverride?: string,
     shouldNavigate: boolean = false,
     cityOverride?: string
@@ -78,9 +79,7 @@ export function useKisanAssistant(options: UseKisanAssistantOptions = {}) {
       transcript: queryText,
     }));
 
-    const currentLangCode =
-      langCodeOverride ||
-      (speechLang === 'gu-IN' ? 'gu' : speechLang === 'en-IN' ? 'en' : 'hi');
+    const currentLangCode = langCodeOverride || normalizeLangCode(speechLang);
     const currentSpeechLang = speechLangOverride || speechLang;
 
     try {
@@ -129,12 +128,7 @@ export function useKisanAssistant(options: UseKisanAssistantOptions = {}) {
       }
     } catch (err: any) {
       console.error('Error contacting agent:', err);
-      const fallbackMsg =
-        currentLangCode === 'gu'
-          ? 'ક્ષમા કરશો, અવાજ સમજવામાં સમસ્યા આવી. કૃપા કરીને ફરીથી બોલો.'
-          : currentLangCode === 'en'
-          ? 'Sorry, could not understand your voice. Please speak again.'
-          : 'क्षमा करें, आवाज़ समझने में समस्या हुई। कृपया दोबारा बोलें।';
+      const fallbackMsg = getTranslations(currentLangCode).defaultAgentAdvice;
       setSurfaceState((prev) => ({
         ...prev,
         phase: 'WELCOME',
@@ -219,8 +213,7 @@ export function useKisanAssistant(options: UseKisanAssistantOptions = {}) {
     setIsAudioPaused(false);
     setSpeechLang(newLang);
 
-    const meta = getLanguageByCode(newLang);
-    const newLangCode: 'hi' | 'en' | 'gu' = meta.shortCode === 'gu' ? 'gu' : meta.shortCode === 'en' ? 'en' : 'hi';
+    const newLangCode = normalizeLangCode(newLang);
     const prevText = surfaceState.transcript || 'मेरे पास 6 क्विंटल भिंडी है लोकल व्यापारी 2550 दे रहा है';
 
     setSurfaceState((p) => ({ ...p, activeLanguage: newLangCode, isSpeaking: false }));

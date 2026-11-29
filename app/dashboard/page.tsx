@@ -7,6 +7,7 @@ import { useFarmerLocation } from '@/lib/hooks/use-farmer-location';
 import { VoiceController } from '@/lib/speech';
 import { useRouter } from 'next/navigation';
 import { initialDashboardSurfaceState } from './dashboard-state';
+import { normalizeLangCode } from '@/lib/i18n';
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -53,16 +54,14 @@ export default function DashboardPage() {
   const processTranscript = async (
     text: string,
     autoSpeak: boolean = false,
-    langCodeOverride?: 'hi' | 'en' | 'gu',
+    langCodeOverride?: string,
     speechLangOverride?: string,
     cityOverride?: string
   ) => {
     const queryText = text?.trim() || activeTranscriptRef.current?.trim();
     if (!queryText) return;
 
-    const currentLangCode =
-      langCodeOverride ||
-      (speechLang === 'gu-IN' ? 'gu' : speechLang === 'en-IN' ? 'en' : 'hi');
+    const currentLangCode = langCodeOverride || normalizeLangCode(speechLang);
     const currentSpeechLang = speechLangOverride || speechLang;
     const activeCity = cityOverride || location.city || surfaceState.farmerState?.district || 'Navsari';
 
@@ -175,7 +174,7 @@ export default function DashboardPage() {
 
   const handleLanguageChange = (newLang: string) => {
     setSpeechLang(newLang);
-    const newLangCode = newLang.startsWith('gu') ? 'gu' : newLang.startsWith('en') ? 'en' : 'hi';
+    const newLangCode = normalizeLangCode(newLang);
     setSurfaceState((p) => ({ ...p, activeLanguage: newLangCode }));
     processTranscript(
       surfaceState.transcript || 'मेरे पास 6 क्विंटल भिंडी है',
@@ -185,7 +184,7 @@ export default function DashboardPage() {
     );
   };
 
-  const activeLangCode = (speechLang.startsWith('gu') ? 'gu' : speechLang.startsWith('en') ? 'en' : 'hi') as 'hi' | 'gu' | 'en';
+  const activeLangCode = normalizeLangCode(speechLang);
 
   return (
     <div className="min-h-screen bg-[#FBFBFA] text-[#222222] flex flex-col font-sans">

@@ -12,7 +12,7 @@ interface DashboardModalsProps {
   farmerState: FarmerHarvestState | null;
   onSaveHarvest: (updated: FarmerHarvestState) => void;
   onCloseEditModal: () => void;
-  activeLangCode: 'hi' | 'gu' | 'en';
+  activeLangCode: string;
   isLanguageModalOpen: boolean;
   speechLang: string;
   onSelectLanguage: (code: string) => void;

@@ -67,7 +67,7 @@ export class AudioSpeaker {
 
     const hasGujarati = /[\u0A80-\u0AFF]/.test(text) || lang.startsWith('gu');
     const hasDevanagari = /[\u0900-\u097F]/.test(text) || lang.startsWith('hi');
-    const targetLang = hasGujarati ? 'gu-IN' : hasDevanagari ? 'hi-IN' : (lang || 'en-IN');
+    const targetLang = lang || (hasGujarati ? 'gu-IN' : hasDevanagari ? 'hi-IN' : 'en-IN');
 
     try {
       const res = await fetch('/api/tts', {

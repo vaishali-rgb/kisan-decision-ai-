@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { X, Search, Globe, Check, Sparkles } from 'lucide-react';
 import { ALL_22_INDIAN_LANGUAGES, LanguageMeta } from '@/lib/languages';
+import { getLanguageCapability } from '@/lib/language-capabilities';
 
 interface LanguageSelectorModalProps {
   currentLanguageCode: string;
@@ -105,6 +106,7 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
               lang.code.toLowerCase() === currentLanguageCode.toLowerCase() ||
               lang.shortCode.toLowerCase() === currentLanguageCode.toLowerCase();
 
+            const cap = getLanguageCapability(lang.code);
             return (
               <button
                 key={lang.code}
@@ -130,7 +132,7 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
                   {isSelected && <Check className="w-4 h-4 text-white shrink-0 mt-0.5" />}
                 </div>
 
-                <div className="flex items-center justify-between mt-auto">
+                <div className="flex items-center justify-between mt-auto pt-1 gap-1">
                   <span
                     className={`text-xs font-semibold ${
                       isSelected ? 'text-white/90' : 'text-slate-600'
@@ -139,13 +141,17 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
                     {lang.name}
                   </span>
                   <span
-                    className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
+                    className={`text-[9px] font-bold px-1.5 py-0.5 rounded tracking-tight ${
                       isSelected
                         ? 'bg-white/20 text-white'
-                        : 'bg-[#FAF9F4] text-slate-500 border border-[#E2DFD2]'
+                        : cap.tier === 'FULL_VOICE_AI'
+                        ? 'bg-[#E8F3EB] text-[#145A3A] border border-[#299B62]/30'
+                        : cap.tier === 'AI_BROWSER_VOICE'
+                        ? 'bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B]/30'
+                        : 'bg-[#F1F5F9] text-slate-600 border border-slate-300'
                     }`}
                   >
-                    {lang.region}
+                    {cap.tierLabel}
                   </span>
                 </div>
               </button>

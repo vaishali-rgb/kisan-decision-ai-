@@ -7,6 +7,7 @@ import { LanguageSelectorModal } from '@/components/LanguageSelectorModal';
 import { CitySelectorModal } from '@/components/farmer/CitySelectorModal';
 import { useKisanAssistant } from '@/lib/hooks/use-kisan-assistant';
 import { useFarmerLocation } from '@/lib/hooks/use-farmer-location';
+import { normalizeLangCode } from '@/lib/i18n';
 
 export default function Home() {
   const router = useRouter();
@@ -38,7 +39,7 @@ export default function Home() {
     processTranscript(prompt, true, undefined, undefined, true);
   };
 
-  const activeLangCode = (speechLang.startsWith('gu') ? 'gu' : speechLang.startsWith('en') ? 'en' : 'hi') as 'hi' | 'gu' | 'en';
+  const activeLangCode = normalizeLangCode(speechLang);
 
   // Ensure district is updated with detected or selected city
   const mergedSurfaceState = {

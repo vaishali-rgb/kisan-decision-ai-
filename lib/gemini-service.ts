@@ -3,7 +3,7 @@
  * Model: gemini-3.8-flash
  * 
  * Provides:
- * 1. Multilingual agricultural intent & harvest parameter extraction
+ * 1. Multilingual agricultural intent extraction for 22 scheduled Indian languages + English
  * 2. Grounded, farmer-friendly explanation generation (strictly using backend math)
  */
 
@@ -28,8 +28,19 @@ export interface ExplanationContext {
   transportCost: number;
   cropName: string;
   quantityQuintals: number;
-  lang: 'hi' | 'gu' | 'en';
+  lang: string;
 }
+
+const INDIAN_LANG_NAMES: Record<string, string> = {
+  hi: 'Hindi (हिन्दी)', gu: 'Gujarati (ગુજરાતી)', en: 'Indian English',
+  mr: 'Marathi (मराठी)', bn: 'Bengali (বাংলা)', ta: 'Tamil (தமிழ்)',
+  te: 'Telugu (తెలుగు)', kn: 'Kannada (ಕನ್ನಡ)', ml: 'Malayalam (മലയാളം)',
+  pa: 'Punjabi (ਪੰਜਾਬੀ)', ur: 'Urdu (اردو)', ks: 'Kashmiri (کٲشُر)',
+  doi: 'Dogri (डोगरी)', ne: 'Nepali (नेपाली)', sa: 'Sanskrit (संस्कृतम्)',
+  or: 'Odia (ଓଡ଼ିଆ)', as: 'Assamese (অসমীয়া)', mai: 'Maithili (मैथिली)',
+  sat: 'Santali (ᱥᱟᱱᱛᱟᱲᱤ)', mni: 'Manipuri (মৈতৈলোন্)', brx: 'Bodo (बड़ो)',
+  sd: 'Sindhi (سنڌي)', kok: 'Konkani (कोंकणी)',
+};
 
 function getGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -51,7 +62,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number = 3500): Promise<T> {
 }
 
 /**
- * 1. Extract harvest parameters with Gemini 3.8 Flash
+ * 1. Extract harvest parameters with Gemini 3.8 Flash in all Indian languages
  */
 export async function extractWithGemini(
   transcript: string,
@@ -60,7 +71,7 @@ export async function extractWithGemini(
   const client = getGeminiClient();
   if (!client || !transcript?.trim()) return null;
 
-  const prompt = `You are an Indian agricultural voice assistant extracting structured harvest parameters from Hindi, Gujarati, English, or Hinglish farmer speech.
+  const prompt = `You are an Indian agricultural voice assistant extracting structured harvest parameters from farmer speech or text in any of India's 22 scheduled languages (Hindi, Gujarati, Marathi, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi, Urdu, Odia, Assamese, Maithili, Santali, Kashmiri, Nepali, Konkani, Dogri, Manipuri, Bodo, Sanskrit, Sindhi) or English.
 Output valid JSON only with keys:
 - cropName: string or null (e.g. "Bhindi", "Banana", "Wheat", "Tomato", "Strawberry")
 - cropKey: normalized single lowercase word or null (e.g. "okra", "banana", "wheat", "tomato", "strawberry")
@@ -69,7 +80,7 @@ Output valid JSON only with keys:
 - localOfferPerQuintal: number or null (price offered by local village trader / vyapari)
 - farmerLocation: string or null (district or town mentioned, e.g. "Navsari", "Surat")
 - marketPreference: "highest_price" | "immediate_cash" | "nearest" | null
-- cashDeadlineDays: number or null (0 for today/urgent, 1 for tomorrow, 2 for 2 days, 7 for week)
+- cashDeadlineDays: number or null (0 for urgent/today, 1 for tomorrow, 2 for 2 days, 7 for week)
 
 Farmer query: "${transcript}"
 Previous harvest context: ${JSON.stringify(previousState || {})}`;
@@ -106,8 +117,7 @@ export async function explainWithGemini(
   const client = getGeminiClient();
   if (!client) return null;
 
-  const langNames = { hi: 'Hindi (हिन्दी)', gu: 'Gujarati (ગુજરાતી)', en: 'Indian English' };
-  const targetLang = langNames[context.lang] || 'Hindi';
+  const targetLang = INDIAN_LANG_NAMES[context.lang] || 'Hindi (हिन्दी)';
 
   const prompt = `You are Kisan Decision AI, a respectful advisor for Indian farmers.
 CRITICAL RULES:

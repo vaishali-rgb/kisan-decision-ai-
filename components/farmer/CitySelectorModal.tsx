@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { MapPin, Search, Navigation, X, Check, AlertCircle } from 'lucide-react';
 import { LocationPermissionStatus } from '@/lib/hooks/use-farmer-location';
+import { getTranslations } from '@/lib/i18n';
 
 interface CitySelectorModalProps {
   currentCity: string;
@@ -12,7 +13,7 @@ interface CitySelectorModalProps {
   onSelectCity: (city: string, stateName: string) => void;
   onRequestGps: () => void;
   onClose: () => void;
-  langCode?: 'hi' | 'gu' | 'en';
+  langCode?: string;
 }
 
 interface AgriCityItem {
@@ -58,15 +59,20 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
 
+  const trans = getTranslations(langCode);
   const t = {
-    title: langCode === 'gu' ? 'તમારું શહેર / જિલ્લો પસંદ કરો' : langCode === 'en' ? 'Select Your City / District' : 'अपना शहर / जिला चुनें',
-    subtitle: langCode === 'gu' ? 'સાચી મંડી ભાવો અને પરિવહન ખર્ચ માટે' : langCode === 'en' ? 'For accurate mandi prices and transport distance' : 'सटीक मंडी भाव और भाड़ा हिसाब के लिए',
-    useGps: langCode === 'gu' ? 'લાઈવ GPS થી શોધો' : langCode === 'en' ? 'Detect via Live GPS' : 'लाइव GPS से पता लगाएं',
-    gpsSearching: langCode === 'gu' ? 'સ્થાન શોધી રહ્યા છીએ...' : langCode === 'en' ? 'Detecting location...' : 'स्थान खोज रहे हैं...',
-    searchPlaceholder: langCode === 'gu' ? 'શહેર અથવા જિલ્લાનું નામ લખો (उदा. Bangalore, Chennai)...' : langCode === 'en' ? 'Type city or district (e.g. Bangalore, Chennai)...' : 'शहर या जिले का नाम लिखें (उदा. Bangalore, Chennai)...',
-    popularCities: langCode === 'gu' ? 'મુખ્ય ખેતી અને મંડી કેન્દ્રો' : langCode === 'en' ? 'Major Agri & Mandi Hubs' : 'प्रमुख कृषि एवं मंडी केंद्र',
-    customSelect: langCode === 'gu' ? 'આ શહેર પસંદ કરો' : langCode === 'en' ? 'Use This City' : 'यह शहर चुनें',
-    deniedNotice: langCode === 'gu' ? 'સ્થાન પરવાનગી ન મળી. કૃપા કરીને નીચેથી તમારું શહેર પસંદ કરો.' : langCode === 'en' ? 'Location access was not granted. Please select your city below.' : 'स्थान अनुमति नहीं मिली। कृपया नीचे से अपना शहर चुनें।',
+    title: trans.selectCityTitle,
+    subtitle: trans.selectCitySubtitle,
+    useGps: trans.detectGpsButton,
+    gpsSearching: trans.gpsSearching,
+    searchPlaceholder: trans.searchCityPlaceholder,
+    popularCities: trans.popularCities,
+    customSelect: trans.useThisCity,
+    deniedNotice: trans.code.startsWith('gu')
+      ? 'સ્થાન પરવાનગી ન મળી. કૃપા કરીને નીચેથી તમારું શહેર પસંદ કરો.'
+      : trans.code.startsWith('en')
+      ? 'Location access was not granted. Please select your city below.'
+      : 'स्थान अनुमति नहीं मिली। कृपया नीचे से अपना शहर चुनें।',
   };
 
   const q = searchTerm.toLowerCase().trim();
@@ -83,7 +89,7 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-      <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-[#E5E7EB] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div dir={trans.direction} className="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-[#E5E7EB] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between bg-[#F8FAF9]">
           <div className="flex items-center gap-2.5">

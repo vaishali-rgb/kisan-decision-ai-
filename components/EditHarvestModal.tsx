@@ -3,12 +3,13 @@
 import React, { useState } from 'react';
 import { FarmerHarvestState } from '@/lib/agent-state';
 import { X, Sprout, Package, IndianRupee, Check } from 'lucide-react';
+import { getTranslations } from '@/lib/i18n';
 
 interface EditHarvestModalProps {
   initialState: FarmerHarvestState;
   onSave: (updatedState: FarmerHarvestState) => void;
   onClose: () => void;
-  activeLanguage?: 'gu' | 'hi' | 'en';
+  activeLanguage?: string;
 }
 
 export const EditHarvestModal: React.FC<EditHarvestModalProps> = ({
@@ -19,6 +20,7 @@ export const EditHarvestModal: React.FC<EditHarvestModalProps> = ({
 }) => {
   const [quantity, setQuantity] = useState<number>(initialState.quantityQuintals);
   const [localOffer, setLocalOffer] = useState<number>(initialState.localOfferPerQuintal);
+  const t = getTranslations(activeLanguage);
 
   const handleSave = () => {
     const updated: FarmerHarvestState = {
@@ -36,7 +38,7 @@ export const EditHarvestModal: React.FC<EditHarvestModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-[#172338]/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-up">
-      <div className="w-full max-w-md bg-[#FAF9F4] rounded-3xl p-6 shadow-2xl border border-[#D9D5C5] text-left">
+      <div dir={t.direction} className="w-full max-w-md bg-[#FAF9F4] rounded-3xl p-6 shadow-2xl border border-[#D9D5C5] text-left">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#E2DFD2] pb-3 mb-4">
           <div className="flex items-center gap-2">
@@ -45,11 +47,7 @@ export const EditHarvestModal: React.FC<EditHarvestModalProps> = ({
             </div>
             <div>
               <h3 className="font-bold text-[#172338] text-base leading-tight">
-                {activeLanguage === 'gu'
-                  ? 'પાકની વિગતો સુધારો'
-                  : activeLanguage === 'en'
-                  ? 'Edit Harvest Details'
-                  : 'फसल विवरण में बदलाव करें'}
+                {t.editHarvestTitle}
               </h3>
               <p className="text-xs text-slate-500">{initialState.cropName}</p>
             </div>
@@ -68,13 +66,7 @@ export const EditHarvestModal: React.FC<EditHarvestModalProps> = ({
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-[#145A3A] mb-1.5 flex items-center gap-1.5">
               <Package className="w-3.5 h-3.5 text-[#299B62]" />
-              <span>
-                {activeLanguage === 'gu'
-                  ? 'જથ્થો (ક્વિન્ટલ)'
-                  : activeLanguage === 'en'
-                  ? 'Harvest Quantity (Quintals)'
-                  : 'मात्रा (क्विंटल)'}
-              </span>
+              <span>{t.cropQuantityLabel}</span>
             </label>
             <div className="flex items-center gap-2">
               <button
@@ -100,7 +92,7 @@ export const EditHarvestModal: React.FC<EditHarvestModalProps> = ({
               </button>
             </div>
             <p className="text-[11px] text-slate-500 mt-1 text-center font-medium">
-              = {quantity * 100} {activeLanguage === 'gu' ? 'કિલોગ્રામ (kg)' : activeLanguage === 'en' ? 'kg' : 'किलोग्राम (kg)'}
+              = {quantity * 100} kg
             </p>
           </div>
 
@@ -108,13 +100,7 @@ export const EditHarvestModal: React.FC<EditHarvestModalProps> = ({
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-[#145A3A] mb-1.5 flex items-center gap-1.5">
               <IndianRupee className="w-3.5 h-3.5 text-[#E9A23B]" />
-              <span>
-                {activeLanguage === 'gu'
-                  ? 'સ્થાનિક વેપારીનો ભાવ (₹ / ક્વિન્ટલ)'
-                  : activeLanguage === 'en'
-                  ? 'Local Trader Offer (₹ / Quintal)'
-                  : 'लोकल व्यापारी भाव (₹ / क्विंटल)'}
-              </span>
+              <span>{t.localOfferLabel}</span>
             </label>
             <div className="relative">
               <span className="absolute left-3.5 top-2.5 text-slate-400 font-bold">₹</span>
@@ -136,7 +122,7 @@ export const EditHarvestModal: React.FC<EditHarvestModalProps> = ({
             onClick={onClose}
             className="flex-1 bg-[#F1EFE5] hover:bg-[#E2DFD2] text-slate-700 font-bold text-xs py-3 rounded-xl transition-all"
           >
-            {activeLanguage === 'gu' ? 'રદ કરો' : activeLanguage === 'en' ? 'Cancel' : 'रद्द करें'}
+            {t.cancel}
           </button>
           <button
             type="button"
@@ -144,7 +130,7 @@ export const EditHarvestModal: React.FC<EditHarvestModalProps> = ({
             className="flex-1 bg-[#145A3A] hover:bg-[#0C3D2B] text-white font-bold text-xs py-3 rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5"
           >
             <Check className="w-4 h-4" />
-            <span>{activeLanguage === 'gu' ? 'સાચવો' : activeLanguage === 'en' ? 'Save Changes' : 'बदलाव सहेजें'}</span>
+            <span>{t.saveChanges}</span>
           </button>
         </div>
       </div>

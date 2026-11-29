@@ -55,7 +55,8 @@ export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRede
   const effectiveFarmerState = farmerState || surfaceState.farmerState;
   const { channelResults } = surfaceState;
   const currentLang = getLanguageByCode(effectiveLang);
-  const langCode = (effectiveLang.startsWith('gu') ? 'gu' : effectiveLang.startsWith('en') ? 'en' : 'hi') as 'hi' | 'gu' | 'en';
+  const t = getDashboardTranslations(effectiveLang);
+  const dir = t.direction || 'ltr';
 
   const quantity = effectiveFarmerState?.quantityQuintals || 6;
   const localOffer = effectiveFarmerState?.localOfferPerQuintal || 2550;
@@ -65,17 +66,13 @@ export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRede
   const recommendedChannel = channelResults?.find((c) => c.status === 'RECOMMENDED') || nonLocalChannels[1] || nonLocalChannels[0];
   const alternateChannel = nonLocalChannels.find((c) => c !== recommendedChannel) || nonLocalChannels[0];
 
-  const mandi1Name = langCode === 'gu'
+  const mandi1Name = effectiveLang.startsWith('gu')
     ? (alternateChannel?.channelNameGu || alternateChannel?.channelName)
-    : langCode === 'hi'
-    ? (alternateChannel?.channelNameHi || alternateChannel?.channelName)
-    : alternateChannel?.channelName || 'Nearby Mandi';
+    : (alternateChannel?.channelNameHi || alternateChannel?.channelName || 'Nearby Mandi');
 
-  const mandi2Name = langCode === 'gu'
+  const mandi2Name = effectiveLang.startsWith('gu')
     ? (recommendedChannel?.channelNameGu || recommendedChannel?.channelName)
-    : langCode === 'hi'
-    ? (recommendedChannel?.channelNameHi || recommendedChannel?.channelName)
-    : recommendedChannel?.channelName || 'Recommended Mandi';
+    : (recommendedChannel?.channelNameHi || recommendedChannel?.channelName || 'Recommended Mandi');
 
   const suratPrice = alternateChannel?.grossMandiRate || 2580;
   const suratTransport = alternateChannel?.transportCostTotal || 250;
@@ -87,8 +84,6 @@ export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRede
   const navsariOther = (recommendedChannel?.mandiCessTotal || 50) + (recommendedChannel?.loadingUnloadingTotal || 50);
   const navsariNet = recommendedChannel?.netRealization || (quantity * navsariPrice - navsariTransport - navsariOther);
 
-  const t = getDashboardTranslations(langCode);
-
   const isLocalBest = localNet >= Math.max(suratNet, navsariNet);
   const bestMandiNet = Math.max(suratNet, navsariNet);
   const bestMandiName = navsariNet >= suratNet ? mandi2Name : mandi1Name;
@@ -97,14 +92,14 @@ export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRede
   const extraVsLocal = isLocalBest ? 0 : bestMandiNet - localNet;
 
   const cropName =
-    langCode === 'gu'
+    effectiveLang.startsWith('gu')
       ? effectiveFarmerState?.cropNameGu || 'ભીંડી'
-      : langCode === 'hi'
-      ? effectiveFarmerState?.cropNameHi || 'भिंडी'
-      : effectiveFarmerState?.cropName || 'Bhindi';
+      : effectiveLang.startsWith('en')
+      ? effectiveFarmerState?.cropName || 'Bhindi'
+      : effectiveFarmerState?.cropNameHi || 'भिंडी';
 
   return (
-    <div className="min-h-screen w-full bg-[#FAF9F5] text-[#1F2923] flex flex-col font-sans selection:bg-[#E2EFE7] relative select-none">
+    <div dir={dir} className="min-h-screen w-full bg-[#FAF9F5] text-[#1F2923] flex flex-col font-sans selection:bg-[#E2EFE7] relative select-none">
       {/* Top Navigation Bar */}
       <header className="w-full bg-[#FAF9F5]/95 backdrop-blur-xs border-b border-[#E5E7EB] sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
@@ -184,7 +179,7 @@ export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRede
             isSpeaking={isSpeaking || surfaceState.isSpeaking}
             onToggleMic={onToggleMic || (() => {})}
             onReplaySpeech={onReplaySpeech || (() => {})}
-            langCode={langCode}
+            langCode={effectiveLang}
           />
 
           {/* Subcomponents */}

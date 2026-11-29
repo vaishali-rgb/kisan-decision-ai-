@@ -12,6 +12,7 @@ import {
 import { generateFarmerExplanation } from '@/lib/llm-service';
 import { resolveMandisForFarmerLocation } from '@/lib/mandi-resolver';
 import { FarmerHarvestState } from '@/lib/agent-state';
+import { normalizeLangCode } from '@/lib/i18n';
 
 export async function buildChannelResultsAndNarration(
   farmerState: FarmerHarvestState,
@@ -182,9 +183,10 @@ export async function buildChannelResultsAndNarration(
   );
 
   let narrationProvider = 'deterministic-template';
+  let multilingualNarration: string | null = null;
 
   try {
-    const targetLang = lang === 'gu' ? 'gu' : lang === 'en' ? 'en' : 'hi';
+    const targetLang = normalizeLangCode(lang);
     const recName = targetLang === 'gu'
       ? (recommended?.channelNameGu || recommended?.channelNameHi || 'ગામનો સ્થાનિક વેપારી')
       : targetLang === 'en'
@@ -204,16 +206,18 @@ export async function buildChannelResultsAndNarration(
 
     narrationProvider = llmExp.provider;
     if (llmExp.narration) {
+      multilingualNarration = llmExp.narration;
       if (targetLang === 'gu') voiceNarrationGu = llmExp.narration;
       else if (targetLang === 'en') voiceNarrationEn = llmExp.narration;
-      else voiceNarrationHi = llmExp.narration;
+      else if (targetLang === 'hi') voiceNarrationHi = llmExp.narration;
     }
   } catch (err) {
     console.warn('Farmer explanation generation error:', err);
   }
 
   const voiceNarration =
-    lang === 'gu' ? voiceNarrationGu : lang === 'en' ? voiceNarrationEn : voiceNarrationHi;
+    multilingualNarration ||
+    (lang === 'gu' ? voiceNarrationGu : lang === 'en' ? voiceNarrationEn : voiceNarrationHi);
 
   return {
     channelResults,

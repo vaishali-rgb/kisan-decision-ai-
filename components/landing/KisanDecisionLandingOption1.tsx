@@ -35,8 +35,9 @@ export const KisanDecisionLandingOption1: React.FC<KisanDecisionLandingOption1Pr
   const { isListening, farmerState } = surfaceState;
   const [typedQuestion, setTypedQuestion] = useState('');
 
-  const langCode = activeLanguage.startsWith('gu') ? 'gu' : activeLanguage.startsWith('hi') ? 'hi' : 'en';
   const currentLang = getLanguageByCode(activeLanguage);
+  const t = getLandingTranslations(activeLanguage, isListening);
+  const dir = t.direction || 'ltr';
 
   const handleTextSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,16 +47,14 @@ export const KisanDecisionLandingOption1: React.FC<KisanDecisionLandingOption1Pr
   };
 
   const cropDisplayName =
-    langCode === 'gu'
+    activeLanguage.startsWith('gu')
       ? farmerState?.cropNameGu || 'ભીંડી'
-      : langCode === 'hi'
-      ? farmerState?.cropNameHi || 'भिंडी'
-      : farmerState?.cropName || 'Bhindi';
-
-  const t = getLandingTranslations(langCode, isListening);
+      : activeLanguage.startsWith('en')
+      ? farmerState?.cropName || 'Bhindi'
+      : farmerState?.cropNameHi || 'भिंडी';
 
   return (
-    <div className="min-h-screen lg:h-screen w-full bg-[#FAF9F5] text-[#1F2923] flex flex-col justify-between font-sans selection:bg-[#E2EFE7] relative overflow-x-hidden overflow-y-auto lg:overflow-hidden select-none">
+    <div dir={dir} className="min-h-screen lg:h-screen w-full bg-[#FAF9F5] text-[#1F2923] flex flex-col justify-between font-sans selection:bg-[#E2EFE7] relative overflow-x-hidden overflow-y-auto lg:overflow-hidden select-none">
       {/* Background with Tree on Left and Distant Fields */}
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="absolute top-0 left-0 right-0 h-3/5 bg-gradient-to-b from-[#FAF9F5] via-[#F4F7F1]/85 to-transparent" />

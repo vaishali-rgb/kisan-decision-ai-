@@ -9,6 +9,7 @@
 
 import { extractWithGemini, explainWithGemini, isGeminiConfigured, ExplanationContext } from './gemini-service';
 import { extractFarmerIntentOffline, generateVoiceNarration, generateVoiceNarrationEn, generateVoiceNarrationGu } from './agent-brain';
+import { getTranslations } from './i18n';
 import OpenAI from 'openai';
 
 export interface ExtractionOutput {
@@ -130,10 +131,10 @@ export async function generateFarmerExplanation(
 
   // Tier 2: OpenAI Fallback
   const openai = getOpenAIClient();
+  const t = getTranslations(context.lang);
   if (openai) {
     try {
-      const langName = context.lang === 'gu' ? 'Gujarati' : context.lang === 'en' ? 'English' : 'Hindi';
-      const prompt = `You are Kisan Decision AI. In 2-3 simple sentences in ${langName}, explain why ${context.recommendedMandi} is the best option over selling to local trader.
+      const prompt = `You are Kisan Decision AI. In 2-3 simple sentences in ${t.langName}, explain why ${context.recommendedMandi} is the best option over selling to local trader.
 Use ONLY these exact verified numbers:
 - Net Profit: ₹${Math.round(context.netRealization).toLocaleString('en-IN')}
 - Freight: ₹${Math.round(context.transportCost)}
@@ -161,8 +162,11 @@ Do NOT invent or guess any numbers.`;
     templateNarration = generateVoiceNarrationGu(context.recommendedMandi, context.variance);
   } else if (context.lang === 'en') {
     templateNarration = generateVoiceNarrationEn(context.recommendedMandi, context.variance);
-  } else {
+  } else if (context.lang === 'hi') {
     templateNarration = generateVoiceNarration(context.recommendedMandi, context.variance);
+  } else {
+    // Other 20 languages: use authentic i18n template
+    templateNarration = t.defaultAgentAdvice;
   }
 
   return {

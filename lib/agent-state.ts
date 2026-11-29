@@ -7,7 +7,11 @@
 
 import { ChannelResult, StorageBreakEvenResult } from './math-engine';
 
-export type LanguageCode = 'hi' | 'en' | 'gu';
+export type LanguageCode =
+  | 'hi' | 'gu' | 'en' | 'mr' | 'bn' | 'ta' | 'te' | 'kn' | 'ml'
+  | 'pa' | 'ur' | 'ks' | 'doi' | 'ne' | 'sa' | 'or' | 'as' | 'mai'
+  | 'sat' | 'mni' | 'brx' | 'sd' | 'kok'
+  | string;
 
 export type ConversationPhase =
   | 'WELCOME'         // Big accessible microphone + friendly Indian greeting

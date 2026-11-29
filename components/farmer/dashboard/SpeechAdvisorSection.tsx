@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Mic, Volume2, VolumeX, Sparkles, Radio } from 'lucide-react';
+import { getTranslations } from '@/lib/i18n';
 
 interface SpeechAdvisorSectionProps {
   transcript: string;
@@ -10,7 +11,7 @@ interface SpeechAdvisorSectionProps {
   isSpeaking: boolean;
   onToggleMic: () => void;
   onReplaySpeech: () => void;
-  langCode: 'hi' | 'gu' | 'en';
+  langCode: string;
 }
 
 export const SpeechAdvisorSection: React.FC<SpeechAdvisorSectionProps> = ({
@@ -22,59 +23,14 @@ export const SpeechAdvisorSection: React.FC<SpeechAdvisorSectionProps> = ({
   onReplaySpeech,
   langCode,
 }) => {
-  const t = {
-    userQueryLabel:
-      langCode === 'gu'
-        ? 'તમારો સવાલ (Speech-to-Text)'
-        : langCode === 'en'
-        ? 'Your Spoken Query (STT)'
-        : 'आपका सवाल (Speech-to-Text)',
-    listeningPrompt:
-      langCode === 'gu'
-        ? 'તમારો અવાજ સાંભળી રહ્યા છીએ... કૃપા કરીને બોલો'
-        : langCode === 'en'
-        ? 'Listening to your voice... please speak'
-        : 'आपकी आवाज़ सुन रहे हैं... कृपया बोलें',
-    agentAdviceLabel:
-      langCode === 'gu'
-        ? 'કિસાન સહાયક સલાહ (AI Advice)'
-        : langCode === 'en'
-        ? 'Kisan AI Decision Advice'
-        : 'किसान सहायक सलाह (AI Advice)',
-    speakingBadge:
-      langCode === 'gu'
-        ? 'અવાજ ચાલી રહ્યો છે...'
-        : langCode === 'en'
-        ? 'Agent Speaking...'
-        : 'सहायक बोल रहे हैं...',
-    listenButton:
-      langCode === 'gu' ? 'સલાહ સાંભળો' : langCode === 'en' ? 'Listen Advice' : 'सलाह सुनें',
-    stopButton:
-      langCode === 'gu' ? 'અવાજ રોકો' : langCode === 'en' ? 'Stop Audio' : 'रोकें',
-    speakButton:
-      langCode === 'gu' ? 'નવો સવાલ બોલો' : langCode === 'en' ? 'Ask by Voice' : 'बोलकर पूछें',
-    recordingActive:
-      langCode === 'gu' ? 'રેકોર્ડિંગ શરૂ છે' : langCode === 'en' ? 'Listening...' : 'सुन रहे हैं...',
-  };
+  const t = getTranslations(langCode);
 
-  const displayText =
-    transcript ||
-    (langCode === 'gu'
-      ? 'મારી પાસે 6 ક્વિન્ટલ ભીંડા છે, સ્થાનિક વેપારી 2550 આપે છે, ક્યાં વેચવું?'
-      : langCode === 'en'
-      ? 'I have 6 quintals of okra, local trader is offering 2550, where should I sell?'
-      : 'मेरे पास 6 क्विंटल भिंडी है लोकल व्यापारी 2550 दे रहा है पैसा आज ही चाहिए');
-
-  const adviceText =
-    agentSpeechText ||
-    (langCode === 'gu'
-      ? 'કિસાન મિત્ર, ગણતરી મુજબ તમારા માટે નવસારી એપીએમસી શ્રેષ્ઠ વિકલ્પ છે.'
-      : langCode === 'en'
-      ? 'Farmer friend, based on verified freight and cess calculations, Navsari APMC Mandi yields maximum net profit.'
-      : 'किसान भाई, हमने हिसाब लगा लिया है। आपके लिए सबसे अच्छा विकल्प नवसारी सब्जी मंडी है।');
+  const displayText = transcript || t.defaultFarmerQuery;
+  const adviceText = agentSpeechText || t.defaultAgentAdvice;
 
   return (
     <div
+      dir={t.direction}
       className={`rounded-2xl border transition-all duration-300 p-4 sm:p-5 mb-5 shadow-xs ${
         isSpeaking
           ? 'bg-[#F2F8F4] border-[#2D6A4F] ring-2 ring-[#2D6A4F]/20 shadow-md'
@@ -138,7 +94,7 @@ export const SpeechAdvisorSection: React.FC<SpeechAdvisorSectionProps> = ({
             }`}
           >
             <Mic className={`w-3.5 h-3.5 ${isListening ? 'animate-bounce' : ''}`} />
-            <span>{isListening ? t.recordingActive : t.speakButton}</span>
+            <span>{isListening ? (t.listeningPrompt || 'Listening...') : t.speakButton}</span>
           </button>
         </div>
       </div>
