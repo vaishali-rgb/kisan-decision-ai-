@@ -54,7 +54,7 @@ export function calculateChannelRealization(
 
   const freight = input.customFreightTotal ?? input.freightCostTotal ?? 250;
   const mandiCess = Math.round(grossRealization * ((input.mandiCessPercent ?? 0) / 100));
-  const loading = Math.round((input.loadingUnloadingCost ?? (input.loadingUnloadingPerQuintal ?? 0)) * quantity);
+  const loading = Math.round(input.loadingUnloadingCost ?? ((input.loadingUnloadingPerQuintal ?? 0) * quantity));
   const totalExpenses = freight + mandiCess + loading;
 
   const netRealization = grossRealization - totalExpenses;

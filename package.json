@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "tsx test-agent.ts"
+    "test": "npx tsx test-agent.ts"
   },
   "dependencies": {
     "@google/genai": "^2.32.0",
