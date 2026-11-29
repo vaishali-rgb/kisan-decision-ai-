@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { FarmerHarvestState } from '@/lib/agent-state';
-import { X, Sprout, Package, IndianRupee, Clock, Check } from 'lucide-react';
+import { X, Sprout, Package, IndianRupee, Check } from 'lucide-react';
 
 interface EditHarvestModalProps {
   initialState: FarmerHarvestState;
@@ -19,17 +19,16 @@ export const EditHarvestModal: React.FC<EditHarvestModalProps> = ({
 }) => {
   const [quantity, setQuantity] = useState<number>(initialState.quantityQuintals);
   const [localOffer, setLocalOffer] = useState<number>(initialState.localOfferPerQuintal);
-  const [isUrgentToday, setIsUrgentToday] = useState<boolean>(initialState.cashDeadlineDays === 0);
 
   const handleSave = () => {
     const updated: FarmerHarvestState = {
       ...initialState,
       quantityQuintals: Math.max(1, quantity),
       localOfferPerQuintal: Math.max(100, localOffer),
-      cashDeadlineDays: isUrgentToday ? 0 : null,
-      cashDeadlineLabel: isUrgentToday ? 'Today (Immediate Cash)' : 'Flexible (No Urgency)',
-      cashDeadlineLabelHi: isUrgentToday ? 'आज ही (अति आवश्यक)' : 'कोई जल्दी नहीं (लचीला)',
-      cashDeadlineLabelGu: isUrgentToday ? 'આજે જ (તાત્કાલિક રોકડ)' : 'સામાન્ય (કોઈ ઉતાવળ નથી)',
+      cashDeadlineDays: null,
+      cashDeadlineLabel: 'Flexible',
+      cashDeadlineLabelHi: 'लचीला',
+      cashDeadlineLabelGu: 'સામાન્ય',
     };
     onSave(updated);
     onClose();
@@ -126,52 +125,6 @@ export const EditHarvestModal: React.FC<EditHarvestModalProps> = ({
                 onChange={(e) => setLocalOffer(Number(e.target.value))}
                 className="w-full bg-white border border-[#D9D5C5] rounded-xl pl-8 pr-4 py-2 font-black text-base text-[#172338] focus:outline-none focus:ring-2 focus:ring-[#145A3A]"
               />
-            </div>
-          </div>
-
-          {/* Cash Deadline Toggle */}
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#145A3A] mb-1.5 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#D9534F]" />
-              <span>
-                {activeLanguage === 'gu'
-                  ? 'રોકડ જરૂરિયાત'
-                  : activeLanguage === 'en'
-                  ? 'Cash Urgency Deadline'
-                  : 'नकद भुगतान ज़रूरत'}
-              </span>
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setIsUrgentToday(false)}
-                className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
-                  !isUrgentToday
-                    ? 'bg-[#145A3A] text-white border-[#145A3A] shadow-xs'
-                    : 'bg-white text-slate-700 border-[#D9D5C5] hover:bg-[#F1EFE5]'
-                }`}
-              >
-                {activeLanguage === 'gu'
-                  ? 'કોઈ ઉતાવળ નથી (લચીલું)'
-                  : activeLanguage === 'en'
-                  ? 'Flexible (No Urgency)'
-                  : 'कोई जल्दी नहीं (लचीला)'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsUrgentToday(true)}
-                className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
-                  isUrgentToday
-                    ? 'bg-[#D9534F] text-white border-[#D9534F] shadow-xs'
-                    : 'bg-white text-slate-700 border-[#D9D5C5] hover:bg-[#F1EFE5]'
-                }`}
-              >
-                {activeLanguage === 'gu'
-                  ? 'આજે જ રોકડ જોઈએ'
-                  : activeLanguage === 'en'
-                  ? 'Today (Immediate Cash)'
-                  : 'आज ही नकद चाहिए'}
-              </button>
             </div>
           </div>
         </div>

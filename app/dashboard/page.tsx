@@ -42,7 +42,7 @@ export default function DashboardPage() {
       }
     }
 
-    processTranscript('मेरे पास 6 क्विंटल भिंडी है लोकल व्यापारी 2550 दे रहा है पैसा आज ही चाहिए', false);
+    processTranscript('मेरे पास 6 क्विंटल भिंडी है लोकल व्यापारी 2550 दे रहा है', false);
 
     return () => {
       voiceControllerRef.current?.stopListening();

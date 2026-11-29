@@ -31,6 +31,11 @@ export const MyHarvestSection: React.FC<MyHarvestSectionProps> = ({
   onChangeLocation,
   t,
 }) => {
+  const currentDateFormatted = new Date().toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
   return (
     <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs p-3.5 sm:p-4 mb-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -70,7 +75,7 @@ export const MyHarvestSection: React.FC<MyHarvestSectionProps> = ({
                 <Calendar className="w-3.5 h-3.5 text-[#6B7280]" />
                 <span>
                   <span className="text-[#6B7280]">{t.harvestDate}</span>{' '}
-                  <strong className="text-[#1F2923]">28 Nov 2026</strong>
+                  <strong className="text-[#1F2923]">{currentDateFormatted}</strong>
                 </span>
               </div>
 

@@ -7,10 +7,10 @@ import { getLanguageByCode } from '@/lib/languages';
 
 const initialFarmerState: FarmerHarvestState = {
   cropKey: 'okra', cropName: 'Okra (Bhindi)', cropNameHi: 'भिंडी (Okra)', cropNameGu: 'ભીંડા (Okra)',
-  quantityQuintals: 6, localOfferPerQuintal: 2550, cashDeadlineDays: 0,
-  cashDeadlineLabel: 'Today (Immediate Cash)', cashDeadlineLabelHi: 'आज ही (अति आवश्यक)',
-  cashDeadlineLabelGu: 'આજે જ (તાત્કાલિક રોકડ)', district: 'Navsari',
-  rawTranscript: 'मेरे पास 6 क्विंटल भिंडी है लोकल व्यापारी 2550 दे रहा है पैसा आज ही चाहिए',
+  quantityQuintals: 6, localOfferPerQuintal: 2550, cashDeadlineDays: null,
+  cashDeadlineLabel: 'Flexible', cashDeadlineLabelHi: 'लचीला',
+  cashDeadlineLabelGu: 'સામાન્ય', district: 'Navsari',
+  rawTranscript: 'मेरे पास 6 क्विंटल भिंडी है लोकल व्यापारी 2550 दे रहा है',
 };
 
 interface UseKisanAssistantOptions {
@@ -52,7 +52,7 @@ export function useKisanAssistant(options: UseKisanAssistantOptions = {}) {
         console.warn('Failed to parse localStorage farmer state:', e);
       }
     }
-    processTranscript('मेरे पास 6 क्विंटल भिंडी है लोकल व्यापारी 2550 दे रहा है पैसा आज ही चाहिए', false);
+    processTranscript('मेरे पास 6 क्विंटल भिंडी है लोकल व्यापारी 2550 दे रहा है', false);
 
     return () => {
       voiceControllerRef.current?.stopListening();
