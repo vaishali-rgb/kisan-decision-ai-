@@ -20,6 +20,33 @@ export interface ResolvedNearbyMandi {
   settlementDays: number;
 }
 
+function makeMandi(
+  mandiName: string,
+  mandiNameHi: string,
+  mandiNameGu: string,
+  distanceKm: number,
+  priceMult: number,
+  baseOffer: number,
+  soloFreight: number,
+  fpoFreight: number,
+  handling: number = 40,
+  shrinkage: number = 0.5
+): ResolvedNearbyMandi {
+  return {
+    mandiName,
+    mandiNameHi,
+    mandiNameGu,
+    distanceKm,
+    modalPricePerQuintal: Math.round(baseOffer * priceMult),
+    transitShrinkagePercent: shrinkage,
+    soloDedicatedFreight: soloFreight,
+    pooledFpoFreight: fpoFreight,
+    handlingCostPerQuintal: handling,
+    mandiCessPercent: 1.0,
+    settlementDays: 0,
+  };
+}
+
 export function resolveMandisForFarmerLocation(
   cropKey: string,
   farmerCity: string = 'Navsari',
@@ -29,184 +56,85 @@ export function resolveMandisForFarmerLocation(
   const defaultCropProfile = CROP_MARKET_DATABASE[cropKey] || CROP_MARKET_DATABASE.okra;
   const baseOffer = localOffer > 100 ? localOffer : defaultCropProfile.typicalLocalTraderOffer;
 
-  // 1. If farmer is in Surat
+  // 1. Bengaluru / Bangalore
+  if (normCity.includes('bengaluru') || normCity.includes('bangalore') || normCity.includes('banglore')) {
+    return [
+      makeMandi('Yeshwanthpur APMC Market', 'यशवंतपुर एपीएमसी मंडी', 'યશવંતપુર એપીએમસી', 14, 1.08, baseOffer, 220, 100, 38),
+      makeMandi('Binny Mill APMC Market', 'बिन्नी मिल एपीएमसी मंडी', 'બિન્ની મિલ એપીએમસી', 26, 1.14, baseOffer, 260, 120, 42, 0.7),
+      makeMandi('K.R. Market APMC Yard', 'के.आर. मार्केट एपीएमसी यार्ड', 'કે.આર. માર્કેટ યાર્ડ', 34, 1.16, baseOffer, 290, 135, 45, 0.8),
+    ];
+  }
+
+  // 2. Chennai
+  if (normCity.includes('chennai') || normCity.includes('madras')) {
+    return [
+      makeMandi('Koyambedu Wholesale APMC', 'कोयम्बेडु थोक मंडी', 'કોયમ્બેડુ જથ્થાબંધ મંડી', 12, 1.09, baseOffer, 210, 95, 38),
+      makeMandi('Madhavaram APMC Market', 'माधवराम एपीएमसी मार्केट', 'માધવરમ એપીએમસી', 25, 1.13, baseOffer, 250, 115, 42, 0.7),
+    ];
+  }
+
+  // 3. Hyderabad
+  if (normCity.includes('hyderabad') || normCity.includes('secunderabad')) {
+    return [
+      makeMandi('Bowenpally APMC Market', 'बोवेनपल्ली एपीएमसी मंडी', 'બોવેનપલ્લી એપીએમસી', 15, 1.07, baseOffer, 220, 100, 40),
+      makeMandi('Gudimalkapur APMC Yard', 'गुडीमलकापुर एपीएमसी यार्ड', 'ગુડીમલકાપુર યાર્ડ', 28, 1.13, baseOffer, 260, 120, 42, 0.7),
+    ];
+  }
+
+  // 4. Delhi NCR
+  if (normCity.includes('delhi') || normCity.includes('azadpur')) {
+    return [
+      makeMandi('Azadpur Wholesale Mandi', 'आजादपुर थोक मंडी', 'આઝાદપુર જથ્થાબંધ મંડી', 16, 1.10, baseOffer, 230, 105, 40),
+      makeMandi('Ghazipur APMC Market', 'गाजीपुर एपीएमसी मार्केट', 'ગાઝીપુર એપીએમસી', 30, 1.15, baseOffer, 270, 125, 45, 0.7),
+    ];
+  }
+
+  // 5. Surat & South Gujarat Corridor
   if (normCity.includes('surat')) {
     return [
-      {
-        mandiName: 'Surat APMC Mandi',
-        mandiNameHi: 'सूरत एपीएमसी मंडी',
-        mandiNameGu: 'સુરત એપીએમસી મંડી',
-        distanceKm: 12,
-        modalPricePerQuintal: Math.round(baseOffer * 1.05),
-        transitShrinkagePercent: 0.5,
-        soloDedicatedFreight: 200,
-        pooledFpoFreight: 90,
-        handlingCostPerQuintal: 40,
-        mandiCessPercent: 1.0,
-        settlementDays: 0,
-      },
-      {
-        mandiName: 'Bardoli APMC Mandi',
-        mandiNameHi: 'बारडोली एपीएमसी मंडी',
-        mandiNameGu: 'બારડોલી એપીએમસી મંડી',
-        distanceKm: 28,
-        modalPricePerQuintal: Math.round(baseOffer * 1.10),
-        transitShrinkagePercent: 0.7,
-        soloDedicatedFreight: 240,
-        pooledFpoFreight: 110,
-        handlingCostPerQuintal: 45,
-        mandiCessPercent: 1.0,
-        settlementDays: 0,
-      },
-      {
-        mandiName: 'Navsari APMC Mandi',
-        mandiNameHi: 'नवसारी एपीएमसी मंडी',
-        mandiNameGu: 'નવસારી એપીએમસી મંડી',
-        distanceKm: 38,
-        modalPricePerQuintal: Math.round(baseOffer * 1.14),
-        transitShrinkagePercent: 0.8,
-        soloDedicatedFreight: 280,
-        pooledFpoFreight: 130,
-        handlingCostPerQuintal: 40,
-        mandiCessPercent: 1.0,
-        settlementDays: 0,
-      },
+      makeMandi('Surat APMC Mandi', 'सूरत एपीएमसी मंडी', 'સુરત એપીએમસી મંડી', 12, 1.05, baseOffer, 200, 90, 40),
+      makeMandi('Bardoli APMC Mandi', 'बारडोली एपीएमसी मंडी', 'બારડોલી એપીએમસી મંડી', 28, 1.10, baseOffer, 240, 110, 45, 0.7),
+      makeMandi('Navsari APMC Mandi', 'नवसारी एपीएमसी मंडी', 'નવસારી એપીએમસી મંડી', 38, 1.14, baseOffer, 280, 130, 40, 0.8),
     ];
   }
 
-  // 2. If farmer is in Valsad / Bilimora
+  // 6. Valsad / Bilimora
   if (normCity.includes('valsad') || normCity.includes('bilimora')) {
     return [
-      {
-        mandiName: 'Valsad APMC Yard',
-        mandiNameHi: 'वलसाड एपीएमसी मंडी',
-        mandiNameGu: 'વલસાડ એપીએમસી યાર્ડ',
-        distanceKm: 14,
-        modalPricePerQuintal: Math.round(baseOffer * 1.08),
-        transitShrinkagePercent: 0.5,
-        soloDedicatedFreight: 210,
-        pooledFpoFreight: 95,
-        handlingCostPerQuintal: 35,
-        mandiCessPercent: 1.0,
-        settlementDays: 0,
-      },
-      {
-        mandiName: 'Navsari APMC Mandi',
-        mandiNameHi: 'नवसारी एपीएमसी मंडी',
-        mandiNameGu: 'નવસારી એપીએમસી મંડી',
-        distanceKm: 32,
-        modalPricePerQuintal: Math.round(baseOffer * 1.12),
-        transitShrinkagePercent: 0.7,
-        soloDedicatedFreight: 260,
-        pooledFpoFreight: 120,
-        handlingCostPerQuintal: 40,
-        mandiCessPercent: 1.0,
-        settlementDays: 0,
-      },
+      makeMandi('Valsad APMC Yard', 'वलसाड एपीएमसी मंडी', 'વલસાડ એપીએમસી યાર્ડ', 14, 1.08, baseOffer, 210, 95, 35),
+      makeMandi('Navsari APMC Mandi', 'नवसारी एपीएमसी मंडी', 'નવસારી એપીએમસી મંડી', 32, 1.12, baseOffer, 260, 120, 40, 0.7),
     ];
   }
 
-  // 3. If farmer is in Rajkot / Saurashtra
+  // 7. Rajkot / Saurashtra
   if (normCity.includes('rajkot') || normCity.includes('gondal') || normCity.includes('junagadh')) {
     return [
-      {
-        mandiName: 'Rajkot Main APMC',
-        mandiNameHi: 'राजकोट मुख्य एपीएमसी मंडी',
-        mandiNameGu: 'રાજકોટ મુખ્ય એપીએમસી યાર્ડ',
-        distanceKm: 15,
-        modalPricePerQuintal: Math.round(baseOffer * 1.07),
-        transitShrinkagePercent: 0.5,
-        soloDedicatedFreight: 220,
-        pooledFpoFreight: 100,
-        handlingCostPerQuintal: 40,
-        mandiCessPercent: 1.0,
-        settlementDays: 0,
-      },
-      {
-        mandiName: 'Gondal APMC Market',
-        mandiNameHi: 'गोंडल एपीएमसी मार्केट',
-        mandiNameGu: 'ગોંડલ એપીએમસી માર્કેટ',
-        distanceKm: 36,
-        modalPricePerQuintal: Math.round(baseOffer * 1.13),
-        transitShrinkagePercent: 0.7,
-        soloDedicatedFreight: 270,
-        pooledFpoFreight: 125,
-        handlingCostPerQuintal: 45,
-        mandiCessPercent: 1.0,
-        settlementDays: 0,
-      },
+      makeMandi('Rajkot Main APMC', 'राजकोट मुख्य एपीएमसी मंडी', 'રાજકોટ મુખ્ય એપીએમસી યાર્ડ', 15, 1.07, baseOffer, 220, 100, 40),
+      makeMandi('Gondal APMC Market', 'गोंडल एपीएमसी मार्केट', 'ગોંડલ એપીએમસી માર્કેટ', 36, 1.13, baseOffer, 270, 125, 45, 0.7),
     ];
   }
 
-  // 4. If farmer is in Nashik / Maharashtra
-  if (normCity.includes('nashik') || normCity.includes('pune') || normCity.includes('nagpur')) {
+  // 8. Nashik / Maharashtra
+  if (normCity.includes('nashik') || normCity.includes('pune') || normCity.includes('nagpur') || normCity.includes('mumbai')) {
     const cityNameCap = farmerCity.charAt(0).toUpperCase() + farmerCity.slice(1);
     return [
-      {
-        mandiName: `${cityNameCap} Central APMC`,
-        mandiNameHi: `${cityNameCap} केंद्रीय कृषि मंडी`,
-        mandiNameGu: `${cityNameCap} કેન્દ્રીય એપીએમસી`,
-        distanceKm: 14,
-        modalPricePerQuintal: Math.round(baseOffer * 1.06),
-        transitShrinkagePercent: 0.5,
-        soloDedicatedFreight: 220,
-        pooledFpoFreight: 100,
-        handlingCostPerQuintal: 40,
-        mandiCessPercent: 1.0,
-        settlementDays: 0,
-      },
-      {
-        mandiName: 'Pimpalgaon Baswant APMC',
-        mandiNameHi: 'पिंपलगांव बसवंत मंडी',
-        mandiNameGu: 'પિંપલગાંવ બસવંત મંડી',
-        distanceKm: 32,
-        modalPricePerQuintal: Math.round(baseOffer * 1.12),
-        transitShrinkagePercent: 0.7,
-        soloDedicatedFreight: 260,
-        pooledFpoFreight: 115,
-        handlingCostPerQuintal: 42,
-        mandiCessPercent: 1.0,
-        settlementDays: 0,
-      },
+      makeMandi(`${cityNameCap} Central APMC`, `${cityNameCap} केंद्रीय कृषि मंडी`, `${cityNameCap} કેન્દ્રીય એપીએમસી`, 14, 1.06, baseOffer, 220, 100, 40),
+      makeMandi('Pimpalgaon Baswant APMC', 'पिंपलगांव बसवंत मंडी', 'પિંપલગાંવ બસવંત મંડી', 32, 1.12, baseOffer, 260, 115, 42, 0.7),
     ];
   }
 
-  // 5. Default: Navsari Corridor or generic City
-  const titleCity = farmerCity && farmerCity.length > 2
-    ? farmerCity.charAt(0).toUpperCase() + farmerCity.slice(1)
-    : 'Navsari';
-
+  // 9. Default Navsari Corridor
   if (normCity.includes('navsari') || normCity.includes('corridor')) {
     return defaultCropProfile.nearbyMandis;
   }
 
-  // Generic dynamic mandis for any custom selected city
+  // 10. Generic dynamic mandis for any custom selected city
+  const titleCity = farmerCity && farmerCity.length > 2
+    ? farmerCity.charAt(0).toUpperCase() + farmerCity.slice(1)
+    : 'Navsari';
+
   return [
-    {
-      mandiName: `${titleCity} District APMC`,
-      mandiNameHi: `${titleCity} जिला एपीएमसी मंडी`,
-      mandiNameGu: `${titleCity} જિલ્લા એપીએમસી`,
-      distanceKm: 16,
-      modalPricePerQuintal: Math.round(baseOffer * 1.06),
-      transitShrinkagePercent: 0.5,
-      soloDedicatedFreight: 230,
-      pooledFpoFreight: 105,
-      handlingCostPerQuintal: 38,
-      mandiCessPercent: 1.0,
-      settlementDays: 0,
-    },
-    {
-      mandiName: `${titleCity} Regional Agri Hub`,
-      mandiNameHi: `${titleCity} क्षेत्रीय कृषि मंडी`,
-      mandiNameGu: `${titleCity} પ્રાદેશિક કૃષિ હબ`,
-      distanceKm: 35,
-      modalPricePerQuintal: Math.round(baseOffer * 1.12),
-      transitShrinkagePercent: 0.8,
-      soloDedicatedFreight: 280,
-      pooledFpoFreight: 125,
-      handlingCostPerQuintal: 42,
-      mandiCessPercent: 1.0,
-      settlementDays: 0,
-    },
+    makeMandi(`${titleCity} District APMC`, `${titleCity} जिला एपीएमसी मंडी`, `${titleCity} જિલ્લા એપીએમસી`, 16, 1.06, baseOffer, 230, 105, 38),
+    makeMandi(`${titleCity} Regional Agri Hub`, `${titleCity} क्षेत्रीय कृषि मंडी`, `${titleCity} પ્રાદેશિક કૃષિ હબ`, 35, 1.12, baseOffer, 280, 125, 42, 0.8),
   ];
 }

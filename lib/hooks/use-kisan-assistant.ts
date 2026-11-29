@@ -65,7 +65,8 @@ export function useKisanAssistant(options: UseKisanAssistantOptions = {}) {
     autoSpeak: boolean = true,
     langCodeOverride?: 'hi' | 'en' | 'gu',
     speechLangOverride?: string,
-    shouldNavigate: boolean = false
+    shouldNavigate: boolean = false,
+    cityOverride?: string
   ) => {
     const queryText = text?.trim() || activeTranscriptRef.current?.trim();
     if (!queryText) return;
@@ -90,7 +91,7 @@ export function useKisanAssistant(options: UseKisanAssistantOptions = {}) {
           transcript: queryText,
           previousState: surfaceState.farmerState,
           lang: currentLangCode,
-          city: (typeof window !== 'undefined' ? localStorage.getItem('kisan_farmer_city') : null) || surfaceState.farmerState?.district || 'Navsari',
+          city: cityOverride || (typeof window !== 'undefined' ? localStorage.getItem('kisan_farmer_city') : null) || surfaceState.farmerState?.district || 'Navsari',
         }),
       });
 

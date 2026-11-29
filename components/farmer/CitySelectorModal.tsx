@@ -15,7 +15,20 @@ interface CitySelectorModalProps {
   langCode?: 'hi' | 'gu' | 'en';
 }
 
-const POPULAR_AGRI_CITIES = [
+interface AgriCityItem {
+  city: string;
+  state: string;
+  labelHi: string;
+  labelGu: string;
+  aliases?: string[];
+}
+
+const POPULAR_AGRI_CITIES: AgriCityItem[] = [
+  { city: 'Bengaluru', state: 'Karnataka', labelHi: 'बेंगलुरु / बैंगलोर (Bengaluru)', labelGu: 'બેંગલુરુ (બેંગલોર)', aliases: ['bangalore', 'banglore', 'bengaluru', 'karnataka'] },
+  { city: 'Chennai', state: 'Tamil Nadu', labelHi: 'चेन्नई (Chennai)', labelGu: 'ચેન્નાઈ', aliases: ['chennai', 'madras', 'tamil nadu'] },
+  { city: 'Hyderabad', state: 'Telangana', labelHi: 'हैदराबाद (Hyderabad)', labelGu: 'હૈદરાબાદ', aliases: ['hyderabad', 'secunderabad', 'telangana'] },
+  { city: 'Delhi', state: 'Delhi NCR', labelHi: 'दिल्ली / आज़ादपुर (Delhi)', labelGu: 'દિલ્હી', aliases: ['delhi', 'new delhi', 'azadpur', 'ncr'] },
+  { city: 'Mumbai', state: 'Maharashtra', labelHi: 'मुंबई (Mumbai)', labelGu: 'મુંબઈ', aliases: ['mumbai', 'bombay', 'vashi'] },
   { city: 'Navsari', state: 'Gujarat', labelHi: 'नवसारी (Navsari)', labelGu: 'નવસારી' },
   { city: 'Surat', state: 'Gujarat', labelHi: 'सूरत (Surat)', labelGu: 'સુરત' },
   { city: 'Valsad', state: 'Gujarat', labelHi: 'वलसाड (Valsad)', labelGu: 'વલસાડ' },
@@ -23,12 +36,13 @@ const POPULAR_AGRI_CITIES = [
   { city: 'Rajkot', state: 'Gujarat', labelHi: 'राजकोट (Rajkot)', labelGu: 'રાજકોટ' },
   { city: 'Ahmedabad', state: 'Gujarat', labelHi: 'अहमदाबाद (Ahmedabad)', labelGu: 'અમદાવાદ' },
   { city: 'Vadodara', state: 'Gujarat', labelHi: 'वडोदरा (Vadodara)', labelGu: 'વડોદરા' },
-  { city: 'Junagadh', state: 'Gujarat', labelHi: 'जूनागढ़ (Junagadh)', labelGu: 'જૂનાગઢ' },
   { city: 'Nashik', state: 'Maharashtra', labelHi: 'नासिक (Nashik)', labelGu: 'નાસિક' },
-  { city: 'Pune', state: 'Maharashtra', labelHi: 'पुणे (Pune)', labelGu: 'પુણે' },
+  { city: 'Pune', state: 'Maharashtra', labelHi: 'पुणे (Pune)', labelGu: 'પુણે', aliases: ['pune', 'poona'] },
   { city: 'Nagpur', state: 'Maharashtra', labelHi: 'नागपुर (Nagpur)', labelGu: 'નાગપુર' },
   { city: 'Indore', state: 'Madhya Pradesh', labelHi: 'इंदौर (Indore)', labelGu: 'ઈન્દોર' },
   { city: 'Jaipur', state: 'Rajasthan', labelHi: 'जयपुर (Jaipur)', labelGu: 'જયપુર' },
+  { city: 'Kolkata', state: 'West Bengal', labelHi: 'कोलकाता (Kolkata)', labelGu: 'કોલકાતા', aliases: ['kolkata', 'calcutta'] },
+  { city: 'Coimbatore', state: 'Tamil Nadu', labelHi: 'कोयंबटूर (Coimbatore)', labelGu: 'કોયમ્બતૂર', aliases: ['coimbatore', 'kovai'] },
   { city: 'Karnal', state: 'Haryana', labelHi: 'करनाल (Karnal)', labelGu: 'કરનાલ' },
 ];
 
@@ -49,17 +63,23 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
     subtitle: langCode === 'gu' ? 'સાચી મંડી ભાવો અને પરિવહન ખર્ચ માટે' : langCode === 'en' ? 'For accurate mandi prices and transport distance' : 'सटीक मंडी भाव और भाड़ा हिसाब के लिए',
     useGps: langCode === 'gu' ? 'લાઈવ GPS થી શોધો' : langCode === 'en' ? 'Detect via Live GPS' : 'लाइव GPS से पता लगाएं',
     gpsSearching: langCode === 'gu' ? 'સ્થાન શોધી રહ્યા છીએ...' : langCode === 'en' ? 'Detecting location...' : 'स्थान खोज रहे हैं...',
-    searchPlaceholder: langCode === 'gu' ? 'શહેર અથવા જિલ્લાનું નામ લખો...' : langCode === 'en' ? 'Type city or district name...' : 'शहर या जिले का नाम लिखें...',
-    popularCities: langCode === 'gu' ? 'મુખ્ય ખેતી જિલ્લાઓ' : langCode === 'en' ? 'Popular Agri Hubs' : 'प्रमुख कृषि जिले',
+    searchPlaceholder: langCode === 'gu' ? 'શહેર અથવા જિલ્લાનું નામ લખો (उदा. Bangalore, Chennai)...' : langCode === 'en' ? 'Type city or district (e.g. Bangalore, Chennai)...' : 'शहर या जिले का नाम लिखें (उदा. Bangalore, Chennai)...',
+    popularCities: langCode === 'gu' ? 'મુખ્ય ખેતી અને મંડી કેન્દ્રો' : langCode === 'en' ? 'Major Agri & Mandi Hubs' : 'प्रमुख कृषि एवं मंडी केंद्र',
     customSelect: langCode === 'gu' ? 'આ શહેર પસંદ કરો' : langCode === 'en' ? 'Use This City' : 'यह शहर चुनें',
     deniedNotice: langCode === 'gu' ? 'સ્થાન પરવાનગી ન મળી. કૃપા કરીને નીચેથી તમારું શહેર પસંદ કરો.' : langCode === 'en' ? 'Location access was not granted. Please select your city below.' : 'स्थान अनुमति नहीं मिली। कृपया नीचे से अपना शहर चुनें।',
   };
 
-  const filtered = POPULAR_AGRI_CITIES.filter((item) =>
-    item.city.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.state.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.labelHi.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const q = searchTerm.toLowerCase().trim();
+  const filtered = POPULAR_AGRI_CITIES.filter((item) => {
+    if (!q) return true;
+    return (
+      item.city.toLowerCase().includes(q) ||
+      item.state.toLowerCase().includes(q) ||
+      item.labelHi.toLowerCase().includes(q) ||
+      item.labelGu.toLowerCase().includes(q) ||
+      (item.aliases && item.aliases.some((a) => a.toLowerCase().includes(q)))
+    );
+  });
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">

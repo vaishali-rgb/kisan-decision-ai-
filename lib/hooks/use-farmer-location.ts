@@ -99,7 +99,7 @@ export function useFarmerLocation(defaultCity: string = '') {
     );
   }, []);
 
-  const setManualLocation = useCallback((newCity: string, newState: string = 'Gujarat') => {
+  const setManualLocation = useCallback((newCity: string, newState: string = 'India') => {
     const cleanCity = newCity.trim();
     if (!cleanCity) return;
 

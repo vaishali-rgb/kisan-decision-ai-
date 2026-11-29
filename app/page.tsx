@@ -88,7 +88,11 @@ export default function Home() {
             location.setIsModalOpen(false);
             processTranscript(
               surfaceState.transcript || 'मेरे पास 6 क्विंटल भिंडी है',
-              false
+              false,
+              undefined,
+              undefined,
+              false,
+              newCity
             );
           }}
           onRequestGps={location.requestBrowserLocation}
