@@ -115,7 +115,7 @@ export function resolveMandisForFarmerLocation(
   }
 
   // 8. Nashik / Maharashtra
-  if (normCity.includes('nashik') || normCity.includes('pune') || normCity.includes('nagpur') || normCity.includes('mumbai')) {
+  if (normCity.includes('nashik') || normCity.includes('pune') || normCity.includes('nagpur') || normCity.includes('mumbai') || normCity.includes('maharashtra')) {
     const cityNameCap = farmerCity.charAt(0).toUpperCase() + farmerCity.slice(1);
     return [
       makeMandi(`${cityNameCap} Central APMC`, `${cityNameCap} केंद्रीय कृषि मंडी`, `${cityNameCap} કેન્દ્રીય એપીએમસી`, 14, 1.06, baseOffer, 220, 100, 40),
@@ -123,12 +123,68 @@ export function resolveMandisForFarmerLocation(
     ];
   }
 
-  // 9. Default Navsari Corridor
+  // 9. Punjab Corridor (Khanna - Asia's largest grain market, Ludhiana)
+  if (normCity.includes('punjab') || normCity.includes('ludhiana') || normCity.includes('amritsar') || normCity.includes('bathinda') || normCity.includes('khanna')) {
+    return [
+      makeMandi('Khanna APMC Grain Market', 'खन्ना एशिया मुख्य अनाज मंडी', 'ખન્ના મુખ્ય અનાજ માર્કેટ', 18, 1.09, baseOffer, 230, 105, 38),
+      makeMandi('Ludhiana Wholesale APMC Yard', 'लुधियाना थोक कृषि मंडी', 'લુધિયાણા કૃષિ માર્કેટ', 32, 1.14, baseOffer, 270, 125, 42, 0.7),
+    ];
+  }
+
+  // 10. Haryana Corridor (Karnal, Sirsa)
+  if (normCity.includes('haryana') || normCity.includes('karnal') || normCity.includes('sirsa') || normCity.includes('rohtak')) {
+    return [
+      makeMandi('Karnal Central APMC Mandi', 'करनाल मुख्य अनाज मंडी', 'કરનાલ અનાજ માર્કેટ', 15, 1.08, baseOffer, 220, 100, 38),
+      makeMandi('Sirsa Wholesale Agri Market', 'सिरसा थोक कृषि मंडी', 'સિરસા કૃષિ માર્કેટ', 34, 1.13, baseOffer, 270, 120, 42, 0.7),
+    ];
+  }
+
+  // 11. Uttar Pradesh Corridor (Lucknow, Agra, Varanasi)
+  if (normCity.includes('uttar pradesh') || normCity.includes('lucknow') || normCity.includes('agra') || normCity.includes('kanpur') || normCity.includes('varanasi') || normCity.includes('up')) {
+    return [
+      makeMandi('Lucknow Naveen APMC Mandi', 'लखनऊ नवीन गल्ला मंडी', 'લખનૌ નવીન ગલ્લા મંડી', 16, 1.07, baseOffer, 220, 100, 40),
+      makeMandi('Agra Fruit & Grain APMC', 'आगरा थोक कृषि मंडी', 'આગ્રા કૃષિ માર્કેટ', 35, 1.13, baseOffer, 280, 125, 45, 0.7),
+    ];
+  }
+
+  // 12. Bihar Corridor (Patna, Muzaffarpur)
+  if (normCity.includes('bihar') || normCity.includes('patna') || normCity.includes('muzaffarpur')) {
+    return [
+      makeMandi('Patna APMC Wholesale Market', 'पटना मुख्य कृषि मंडी', 'પટના મુખ્ય કૃષિ માર્કેટ', 14, 1.08, baseOffer, 210, 95, 38),
+      makeMandi('Muzaffarpur Agri Yard', 'मुजफ्फरपुर कृषि मंडी', 'મુઝફ્ફરપુર માર્કેટ', 30, 1.14, baseOffer, 260, 120, 42, 0.7),
+    ];
+  }
+
+  // 13. Madhya Pradesh Corridor (Indore, Bhopal, Ujjain)
+  if (normCity.includes('madhya pradesh') || normCity.includes('indore') || normCity.includes('bhopal') || normCity.includes('ujjain') || normCity.includes('mp')) {
+    return [
+      makeMandi('Indore Choithram APMC', 'इंदौर चोइथराम मंडी', 'ઈન્દોર ચોઈથરામ માર્કેટ', 15, 1.08, baseOffer, 220, 100, 40),
+      makeMandi('Ujjain Agri Yard', 'उज्जैन कृषि मंडी', 'ઉજ્જૈન કૃષિ માર્કેટ', 32, 1.13, baseOffer, 270, 120, 42, 0.7),
+    ];
+  }
+
+  // 14. Rajasthan Corridor (Jaipur, Kota, Jodhpur)
+  if (normCity.includes('rajasthan') || normCity.includes('jaipur') || normCity.includes('kota') || normCity.includes('jodhpur')) {
+    return [
+      makeMandi('Jaipur Muhana APMC Terminal', 'जयपुर मुहाना थोक मंडी', 'જયપુર મુહાના માર્કેટ', 16, 1.08, baseOffer, 230, 105, 40),
+      makeMandi('Kota Bhamashah APMC Yard', 'कोटा भामाशाह कृषि मंडी', 'કોટા ભામાશાહ માર્કેટ', 34, 1.14, baseOffer, 270, 125, 42, 0.7),
+    ];
+  }
+
+  // 15. Andhra Pradesh & Kerala
+  if (normCity.includes('andhra') || normCity.includes('guntur') || normCity.includes('vijayawada')) {
+    return [
+      makeMandi('Guntur Mirchi Yard APMC', 'गुंटूर मुख्य कृषि यार्ड', 'ગુંટુર મિર્ચી યાર્ડ', 12, 1.09, baseOffer, 210, 95, 38),
+      makeMandi('Vijayawada Wholesale APMC', 'विजयवाड़ा थोक मंडी', 'વિજયવાડા માર્કેટ', 28, 1.14, baseOffer, 260, 120, 42, 0.7),
+    ];
+  }
+
+  // 16. Default Navsari Corridor
   if (normCity.includes('navsari') || normCity.includes('corridor')) {
     return defaultCropProfile.nearbyMandis;
   }
 
-  // 10. Generic dynamic mandis for any custom selected city
+  // 17. Generic dynamic mandis for any custom selected city/state in India
   const titleCity = farmerCity && farmerCity.length > 2
     ? farmerCity.charAt(0).toUpperCase() + farmerCity.slice(1)
     : 'Navsari';

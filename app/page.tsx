@@ -11,7 +11,7 @@ import { normalizeLangCode } from '@/lib/i18n';
 
 export default function Home() {
   const router = useRouter();
-  const location = useFarmerLocation('Navsari');
+  const location = useFarmerLocation('');
 
   const {
     speechLang,

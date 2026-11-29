@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { MapPin, Search, Navigation, X, Check, AlertCircle } from 'lucide-react';
 import { LocationPermissionStatus } from '@/lib/hooks/use-farmer-location';
 import { getTranslations } from '@/lib/i18n';
+import { ALL_INDIA_AGRI_CITIES, AgriCityItem } from '@/lib/all-india-cities';
 
 interface CitySelectorModalProps {
   currentCity: string;
@@ -15,37 +16,6 @@ interface CitySelectorModalProps {
   onClose: () => void;
   langCode?: string;
 }
-
-interface AgriCityItem {
-  city: string;
-  state: string;
-  labelHi: string;
-  labelGu: string;
-  aliases?: string[];
-}
-
-const POPULAR_AGRI_CITIES: AgriCityItem[] = [
-  { city: 'Bengaluru', state: 'Karnataka', labelHi: 'बेंगलुरु / बैंगलोर (Bengaluru)', labelGu: 'બેંગલુરુ (બેંગલોર)', aliases: ['bangalore', 'banglore', 'bengaluru', 'karnataka'] },
-  { city: 'Chennai', state: 'Tamil Nadu', labelHi: 'चेन्नई (Chennai)', labelGu: 'ચેન્નાઈ', aliases: ['chennai', 'madras', 'tamil nadu'] },
-  { city: 'Hyderabad', state: 'Telangana', labelHi: 'हैदराबाद (Hyderabad)', labelGu: 'હૈદરાબાદ', aliases: ['hyderabad', 'secunderabad', 'telangana'] },
-  { city: 'Delhi', state: 'Delhi NCR', labelHi: 'दिल्ली / आज़ादपुर (Delhi)', labelGu: 'દિલ્હી', aliases: ['delhi', 'new delhi', 'azadpur', 'ncr'] },
-  { city: 'Mumbai', state: 'Maharashtra', labelHi: 'मुंबई (Mumbai)', labelGu: 'મુંબઈ', aliases: ['mumbai', 'bombay', 'vashi'] },
-  { city: 'Navsari', state: 'Gujarat', labelHi: 'नवसारी (Navsari)', labelGu: 'નવસારી' },
-  { city: 'Surat', state: 'Gujarat', labelHi: 'सूरत (Surat)', labelGu: 'સુરત' },
-  { city: 'Valsad', state: 'Gujarat', labelHi: 'वलसाड (Valsad)', labelGu: 'વલસાડ' },
-  { city: 'Bardoli', state: 'Gujarat', labelHi: 'बारडोली (Bardoli)', labelGu: 'બારડોલી' },
-  { city: 'Rajkot', state: 'Gujarat', labelHi: 'राजकोट (Rajkot)', labelGu: 'રાજકોટ' },
-  { city: 'Ahmedabad', state: 'Gujarat', labelHi: 'अहमदाबाद (Ahmedabad)', labelGu: 'અમદાવાદ' },
-  { city: 'Vadodara', state: 'Gujarat', labelHi: 'वडोदरा (Vadodara)', labelGu: 'વડોદરા' },
-  { city: 'Nashik', state: 'Maharashtra', labelHi: 'नासिक (Nashik)', labelGu: 'નાસિક' },
-  { city: 'Pune', state: 'Maharashtra', labelHi: 'पुणे (Pune)', labelGu: 'પુણે', aliases: ['pune', 'poona'] },
-  { city: 'Nagpur', state: 'Maharashtra', labelHi: 'नागपुर (Nagpur)', labelGu: 'નાગપુર' },
-  { city: 'Indore', state: 'Madhya Pradesh', labelHi: 'इंदौर (Indore)', labelGu: 'ઈન્દોર' },
-  { city: 'Jaipur', state: 'Rajasthan', labelHi: 'जयपुर (Jaipur)', labelGu: 'જયપુર' },
-  { city: 'Kolkata', state: 'West Bengal', labelHi: 'कोलकाता (Kolkata)', labelGu: 'કોલકાતા', aliases: ['kolkata', 'calcutta'] },
-  { city: 'Coimbatore', state: 'Tamil Nadu', labelHi: 'कोयंबटूर (Coimbatore)', labelGu: 'કોયમ્બતૂર', aliases: ['coimbatore', 'kovai'] },
-  { city: 'Karnal', state: 'Haryana', labelHi: 'करनाल (Karnal)', labelGu: 'કરનાલ' },
-];
 
 export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
   currentCity,
@@ -76,7 +46,7 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
   };
 
   const q = searchTerm.toLowerCase().trim();
-  const filtered = POPULAR_AGRI_CITIES.filter((item) => {
+  const filtered = ALL_INDIA_AGRI_CITIES.filter((item) => {
     if (!q) return true;
     return (
       item.city.toLowerCase().includes(q) ||
@@ -145,23 +115,28 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
             />
           </div>
 
-          {/* Custom typed city fallback if not in list */}
-          {searchTerm.trim().length > 2 && filtered.length === 0 && (
+          {/* Custom typed city selection option */}
+          {searchTerm.trim().length > 2 && (
             <button
               type="button"
               onClick={() => onSelectCity(searchTerm.trim(), 'India')}
-              className="w-full p-3 rounded-2xl bg-[#F0FDF4] border border-[#86EFAC] text-left flex items-center justify-between text-xs sm:text-sm text-[#15803D] font-bold cursor-pointer hover:bg-[#DCFCE7]"
+              className="w-full p-2.5 rounded-2xl bg-[#F0FDF4] border border-[#86EFAC] text-left flex items-center justify-between text-xs sm:text-sm text-[#15803D] font-bold cursor-pointer hover:bg-[#DCFCE7]"
             >
               <span>{t.customSelect}: &quot;{searchTerm.trim()}&quot;</span>
               <Check className="w-4 h-4" />
             </button>
           )}
 
-          {/* Popular Cities Grid */}
+          {/* All-India Cities Grid */}
           <div className="text-left">
             <div className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] mb-2.5">
-              {t.popularCities}
+              {q ? `परिणाम (${filtered.length})` : t.popularCities}
             </div>
+            {filtered.length === 0 && (
+              <p className="text-xs text-[#6B7280] py-2">
+                कोई पूर्व-परिभाषित शहर नहीं मिला। ऊपर दिया गया हरा बटन दबाकर &quot;{searchTerm.trim()}&quot; चुनें।
+              </p>
+            )}
             <div className="grid grid-cols-2 gap-2">
               {filtered.map((item) => {
                 const isSelected = currentCity.toLowerCase() === item.city.toLowerCase();
