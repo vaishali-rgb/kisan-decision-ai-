@@ -9,7 +9,7 @@
 
 import { extractWithGemini, explainWithGemini, isGeminiConfigured, ExplanationContext } from './gemini-service';
 import { extractFarmerIntentOffline, generateVoiceNarration, generateVoiceNarrationEn, generateVoiceNarrationGu } from './agent-brain';
-import { getTranslations } from './i18n';
+import { getTranslations, normalizeLangCode } from './i18n';
 import OpenAI from 'openai';
 
 export interface ExtractionOutput {
@@ -157,12 +157,13 @@ Do NOT invent or guess any numbers.`;
   }
 
   // Tier 3: Predefined Deterministic Templates
+  const normLang = normalizeLangCode(context.lang);
   let templateNarration = '';
-  if (context.lang === 'gu') {
+  if (normLang === 'gu') {
     templateNarration = generateVoiceNarrationGu(context.recommendedMandi, context.variance);
-  } else if (context.lang === 'en') {
+  } else if (normLang === 'en') {
     templateNarration = generateVoiceNarrationEn(context.recommendedMandi, context.variance);
-  } else if (context.lang === 'hi') {
+  } else if (normLang === 'hi') {
     templateNarration = generateVoiceNarration(context.recommendedMandi, context.variance);
   } else {
     // Other 20 languages: use authentic i18n template

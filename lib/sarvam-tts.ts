@@ -49,11 +49,14 @@ export async function resilientTextToSpeech(
     };
   }
 
+  const isEn = normalizedLang.startsWith('en');
+  const isGu = normalizedLang.startsWith('gu');
+
   const cleanText = text
     .replace(/[#*_`~\[\]\(\)\{\}]/g, '')
-    .replace(/₹\s*([\d,]+)/g, '$1 रुपये ')
-    .replace(/qtl|quintal/gi, ' क्विंटल ')
-    .replace(/APMC/gi, ' एपीएमसी ')
+    .replace(/₹\s*([\d,]+)/g, isEn ? '$1 rupees ' : isGu ? '$1 રૂપિયા ' : '$1 रुपये ')
+    .replace(/qtl|quintal/gi, isEn ? ' quintals ' : isGu ? ' ક્વિન્ટલ ' : ' क्विंटल ')
+    .replace(/APMC/gi, isEn ? ' APMC ' : isGu ? ' એપીએમસી ' : ' एपीएमसी ')
     .replace(/\s+/g, ' ')
     .trim();
 

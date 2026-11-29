@@ -41,7 +41,7 @@ export const ALL_22_INDIAN_LANGUAGES: LanguageMeta[] = [
   { code: 'sat-IN', shortCode: 'sat', name: 'Santali', nativeName: 'ᱥᱟᱱᱛᱟᱲᱤ', greeting: 'ᱡᱚᱦᱟᱨ', region: 'East', scheduleStatus: '8th Schedule', direction: 'ltr' },
 
   // North-Eastern India
-  { code: 'as-IN', shortCode: 'as', name: 'Assamese', nativeName: 'অসমীয়া', greeting: 'নমস্কাৰ', region: 'North-East', scheduleStatus: '8th Schedule', direction: 'ltr' },
+  { code: 'as-IN', shortCode: 'as', name: 'Assamese', nativeName: 'অসমীয়া', greeting: 'নমસ્કાৰ', region: 'North-East', scheduleStatus: '8th Schedule', direction: 'ltr' },
   { code: 'mni-IN', shortCode: 'mni', name: 'Manipuri', nativeName: 'মৈতৈলোন্', greeting: 'খুরুমজরি', region: 'North-East', scheduleStatus: '8th Schedule', direction: 'ltr' },
   { code: 'brx-IN', shortCode: 'brx', name: 'Bodo', nativeName: 'बड़ो', greeting: 'खुलुमबाय', region: 'North-East', scheduleStatus: '8th Schedule', direction: 'ltr' },
 ];

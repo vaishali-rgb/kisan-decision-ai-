@@ -20,10 +20,22 @@ export interface FarmerLocationState {
 }
 
 export function useFarmerLocation(defaultCity: string = '') {
-  const [city, setCity] = useState<string>(defaultCity);
-  const [stateName, setStateName] = useState<string>('Gujarat');
-  const [district, setDistrict] = useState<string>(defaultCity);
-  const [status, setStatus] = useState<LocationPermissionStatus>('idle');
+  const [city, setCity] = useState<string>(() => {
+    if (typeof window !== 'undefined') return localStorage.getItem('kisan_farmer_city') || defaultCity || '';
+    return defaultCity || '';
+  });
+  const [stateName, setStateName] = useState<string>(() => {
+    if (typeof window !== 'undefined') return localStorage.getItem('kisan_farmer_state_name') || 'India';
+    return 'India';
+  });
+  const [district, setDistrict] = useState<string>(() => {
+    if (typeof window !== 'undefined') return localStorage.getItem('kisan_farmer_district') || defaultCity || '';
+    return defaultCity || '';
+  });
+  const [status, setStatus] = useState<LocationPermissionStatus>(() => {
+    if (typeof window !== 'undefined' && localStorage.getItem('kisan_farmer_city')) return 'manual';
+    return 'idle';
+  });
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 

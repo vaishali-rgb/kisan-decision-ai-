@@ -144,9 +144,8 @@ export function useKisanAssistant(options: UseKisanAssistantOptions = {}) {
     if (surfaceState.isListening) {
       vc.stopListening();
       setSurfaceState((prev) => ({ ...prev, isListening: false }));
-      const currentText = activeTranscriptRef.current || surfaceState.transcript;
-      if (currentText) {
-        processTranscript(currentText, true, undefined, undefined, true);
+      if (activeTranscriptRef.current?.trim()) {
+        processTranscript(activeTranscriptRef.current.trim(), true, undefined, undefined, true);
       }
     } else {
       vc.stopSpeaking();
@@ -214,10 +213,9 @@ export function useKisanAssistant(options: UseKisanAssistantOptions = {}) {
     setSpeechLang(newLang);
 
     const newLangCode = normalizeLangCode(newLang);
-    const prevText = surfaceState.transcript || 'मेरे पास 6 क्विंटल भिंडी है लोकल व्यापारी 2550 दे रहा है';
-
+    const t = getTranslations(newLangCode);
     setSurfaceState((p) => ({ ...p, activeLanguage: newLangCode, isSpeaking: false }));
-    processTranscript(prevText, false, newLangCode, newLang, false);
+    processTranscript(t.defaultFarmerQuery, false, newLangCode, newLang, false);
   };
 
   return {

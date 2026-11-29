@@ -184,9 +184,9 @@ export async function buildChannelResultsAndNarration(
 
   let narrationProvider = 'deterministic-template';
   let multilingualNarration: string | null = null;
+  const targetLang = normalizeLangCode(lang);
 
   try {
-    const targetLang = normalizeLangCode(lang);
     const recName = targetLang === 'gu'
       ? (recommended?.channelNameGu || recommended?.channelNameHi || 'ગામનો સ્થાનિક વેપારી')
       : targetLang === 'en'
@@ -217,7 +217,7 @@ export async function buildChannelResultsAndNarration(
 
   const voiceNarration =
     multilingualNarration ||
-    (lang === 'gu' ? voiceNarrationGu : lang === 'en' ? voiceNarrationEn : voiceNarrationHi);
+    (targetLang === 'gu' ? voiceNarrationGu : targetLang === 'en' ? voiceNarrationEn : voiceNarrationHi);
 
   return {
     channelResults,

@@ -87,12 +87,19 @@ export function identifyCropFromTranscript(
     }
   }
 
+  const skipWords = new Set([
+    'fresh', 'organic', 'green', 'red', 'desi', 'hybrid', 'good', 'fine', 'taza', 'taaza',
+    'today', 'cash', 'money', 'urgent', 'rate', 'price', 'aaj', 'kal', 'available', 'and', 'local',
+    'trader', 'merchant', 'vyapari', 'આજે', 'કાલે', 'પૈસા', 'ભાવ'
+  ]);
+
   const ofCropMatch = normalized.match(
-    /(?:\d+(?:\.\d+)?)\s*(?:quintals?|quintels?|qtl|q|kuintals?|क्विंटल|क्विन्टल|ક્વિન્ટલ|kg|kilo|કિલો|किलो|tons?|टन|બોરી|bags)\s*(?:of\s+|की\s+|का\s+|નો\s+|ની\s+|નું\s+)?([a-z\u0900-\u097F\u0A80-\u0AFF]+)/i
+    /(?:\d+(?:\.\d+)?)\s*(?:quintals?|quintels?|qtl|q|kuintals?|क्विंटल|क्विन्टल|ક્વિન્ટલ|kg|kilo|કિલો|किलो|tons?|टन|બોરી|bags)\s*(?:of\s+|की\s+|का\s+|નો\s+|ની\s+|નું\s+)?([a-z\u0900-\u097F\u0A80-\u0AFF\s]{2,30})/i
   );
   if (ofCropMatch && ofCropMatch[1]) {
-    const candidate = ofCropMatch[1].trim();
-    if (!['today', 'cash', 'money', 'urgent', 'rate', 'price', 'aaj', 'kal', 'available', 'આજે', 'કાલે', 'પૈસા', 'ભાવ'].includes(candidate)) {
+    const words = ofCropMatch[1].trim().split(/\s+/);
+    const candidate = words.find((w) => !skipWords.has(w) && w.length > 2);
+    if (candidate) {
       return database[candidate] || createDynamicCropProfile(candidate);
     }
   }
@@ -107,10 +114,11 @@ export function identifyCropFromTranscript(
     }
   }
 
-  const englishCropMatch = normalized.match(/(?:i have|selling|harvest of|about|rate for|price of)\s+(?:a\s+|some\s+)?([a-z\u0900-\u097F\u0A80-\u0AFF]+)/i);
+  const englishCropMatch = normalized.match(/(?:i have|selling|harvest of|about|rate for|price of)\s+(?:a\s+|some\s+)?([a-z\u0900-\u097F\u0A80-\u0AFF\s]{2,30})/i);
   if (englishCropMatch && englishCropMatch[1]) {
-    const candidate = englishCropMatch[1].trim();
-    if (!['quintal', 'quintals', 'today', 'cash', 'money', 'urgent'].includes(candidate)) {
+    const words = englishCropMatch[1].trim().split(/\s+/);
+    const candidate = words.find((w) => !skipWords.has(w) && !['quintal', 'quintals', 'today', 'cash', 'money', 'urgent'].includes(w) && w.length > 2);
+    if (candidate) {
       return database[candidate] || createDynamicCropProfile(candidate);
     }
   }

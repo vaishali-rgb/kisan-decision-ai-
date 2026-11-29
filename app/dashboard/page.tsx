@@ -7,7 +7,7 @@ import { useFarmerLocation } from '@/lib/hooks/use-farmer-location';
 import { VoiceController } from '@/lib/speech';
 import { useRouter } from 'next/navigation';
 import { initialDashboardSurfaceState } from './dashboard-state';
-import { normalizeLangCode } from '@/lib/i18n';
+import { normalizeLangCode, getTranslations } from '@/lib/i18n';
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -15,7 +15,7 @@ export default function DashboardPage() {
   const [isLanguageModalOpen, setIsLanguageModalOpen] = useState<boolean>(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
 
-  const location = useFarmerLocation('Navsari');
+  const location = useFarmerLocation('');
   const [surfaceState, setSurfaceState] = useState(initialDashboardSurfaceState);
 
   const voiceControllerRef = useRef<VoiceController | null>(null);
@@ -23,6 +23,13 @@ export default function DashboardPage() {
 
   useEffect(() => {
     voiceControllerRef.current = new VoiceController();
+
+    const savedLang = typeof window !== 'undefined' ? localStorage.getItem('kisan_speech_lang') : null;
+    const curLang = savedLang || 'hi-IN';
+    if (savedLang) setSpeechLang(savedLang);
+    const curCode = normalizeLangCode(curLang);
+    const curT = getTranslations(curCode);
+    const savedCity = typeof window !== 'undefined' ? localStorage.getItem('kisan_farmer_city') : null;
 
     if (typeof window !== 'undefined') {
       try {
@@ -32,10 +39,8 @@ export default function DashboardPage() {
         if (autoSpeak) localStorage.removeItem('kisan_auto_speak');
         if (saved) {
           const parsed = JSON.parse(saved);
-          processTranscript(
-            savedTranscript || `मेरे पास ${parsed.quantityQuintals || 6} क्विंटल ${parsed.cropNameHi || 'भिंडी'} है`,
-            autoSpeak
-          );
+          const initialCity = savedCity || parsed?.district || 'Navsari';
+          processTranscript(savedTranscript || curT.defaultFarmerQuery, autoSpeak, curCode, curLang, initialCity);
           return;
         }
       } catch (e) {
@@ -43,7 +48,7 @@ export default function DashboardPage() {
       }
     }
 
-    processTranscript('मेरे पास 6 क्विंटल भिंडी है लोकल व्यापारी 2550 दे रहा है', false);
+    processTranscript(curT.defaultFarmerQuery, false, curCode, curLang, savedCity || 'Navsari');
 
     return () => {
       voiceControllerRef.current?.stopListening();
@@ -63,7 +68,7 @@ export default function DashboardPage() {
 
     const currentLangCode = langCodeOverride || normalizeLangCode(speechLang);
     const currentSpeechLang = speechLangOverride || speechLang;
-    const activeCity = cityOverride || location.city || surfaceState.farmerState?.district || 'Navsari';
+    const activeCity = cityOverride || location.city || (typeof window !== 'undefined' ? localStorage.getItem('kisan_farmer_city') : null) || surfaceState.farmerState?.district || 'Navsari';
 
     try {
       const res = await fetch('/api/agent', {
@@ -116,8 +121,9 @@ export default function DashboardPage() {
     if (surfaceState.isListening) {
       vc.stopListening();
       setSurfaceState((prev) => ({ ...prev, isListening: false }));
-      const currentText = activeTranscriptRef.current || surfaceState.transcript;
-      if (currentText) processTranscript(currentText, true);
+      if (activeTranscriptRef.current?.trim()) {
+        processTranscript(activeTranscriptRef.current.trim(), true);
+      }
     } else {
       vc.stopSpeaking();
       activeTranscriptRef.current = '';
@@ -150,7 +156,9 @@ export default function DashboardPage() {
         },
         onEnd: () => {
           setSurfaceState((p) => ({ ...p, isListening: false }));
-          if (activeTranscriptRef.current) processTranscript(activeTranscriptRef.current, true);
+          if (activeTranscriptRef.current?.trim()) {
+            processTranscript(activeTranscriptRef.current.trim(), true);
+          }
         },
       });
     }
@@ -164,9 +172,7 @@ export default function DashboardPage() {
       setSurfaceState((prev) => ({ ...prev, isSpeaking: false }));
       return;
     }
-    vc.speak(
-      surfaceState.agentSpeechText,
-      speechLang,
+    vc.speak(surfaceState.agentSpeechText, speechLang,
       () => setSurfaceState((prev) => ({ ...prev, isSpeaking: true })),
       () => setSurfaceState((prev) => ({ ...prev, isSpeaking: false }))
     );
@@ -174,14 +180,11 @@ export default function DashboardPage() {
 
   const handleLanguageChange = (newLang: string) => {
     setSpeechLang(newLang);
+    if (typeof window !== 'undefined') localStorage.setItem('kisan_speech_lang', newLang);
     const newLangCode = normalizeLangCode(newLang);
-    setSurfaceState((p) => ({ ...p, activeLanguage: newLangCode }));
-    processTranscript(
-      surfaceState.transcript || 'मेरे पास 6 क्विंटल भिंडी है',
-      false,
-      newLangCode,
-      newLang
-    );
+    const t = getTranslations(newLangCode);
+    setSurfaceState((p) => ({ ...p, activeLanguage: newLangCode, transcript: t.defaultFarmerQuery }));
+    processTranscript(t.defaultFarmerQuery, false, newLangCode, newLang);
   };
 
   const activeLangCode = normalizeLangCode(speechLang);
@@ -211,13 +214,7 @@ export default function DashboardPage() {
         onSaveHarvest={(updated) => {
           setSurfaceState((p) => ({ ...p, farmerState: updated }));
           if (updated.district) location.setManualLocation(updated.district);
-          processTranscript(
-            `मेरे पास ${updated.quantityQuintals} क्विंटल ${updated.cropName} है लोकल व्यापारी ${updated.localOfferPerQuintal} दे रहा है`,
-            false,
-            undefined,
-            undefined,
-            updated.district
-          );
+          processTranscript(`मेरे पास ${updated.quantityQuintals} क्विंटल ${updated.cropName} है लोकल व्यापारी ${updated.localOfferPerQuintal} दे रहा है`, false, undefined, undefined, updated.district);
           setIsEditModalOpen(false);
         }}
         onCloseEditModal={() => setIsEditModalOpen(false)}

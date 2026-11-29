@@ -151,27 +151,62 @@ export const CROP_MARKET_DATABASE: Record<string, CropMarketProfile> = {
     ],
   },
   tomato: {
-    cropKey: 'tomato',
-    nameEn: 'Tomato',
-    nameHi: 'टमाटर',
-    nameGu: 'ટમેટાં',
-    hindiAliases: ['tomato', 'tamatar', 'टमाटर', 'ટમેટાં'],
-    isPerishable: true,
-    perishabilityDays: 5,
-    typicalLocalTraderOffer: 1500,
+    cropKey: 'tomato', nameEn: 'Tomato', nameHi: 'टमाटर', nameGu: 'ટમેટાં',
+    hindiAliases: ['tomato', 'tomatoes', 'tamatar', 'टमाटर', 'ટમેટાં'],
+    isPerishable: true, perishabilityDays: 5, typicalLocalTraderOffer: 1500,
     nearbyMandis: [
       {
-        mandiName: 'Navsari Vegetable APMC',
-        mandiNameHi: 'नवसारी सब्जी मंडी',
-        mandiNameGu: 'નવસારી શાકભાજી માર્કેટ',
-        distanceKm: 18,
-        modalPricePerQuintal: 1850,
-        transitShrinkagePercent: 1.0,
-        soloDedicatedFreight: 500,
-        pooledFpoFreight: 200,
-        handlingCostPerQuintal: 30,
-        mandiCessPercent: 1.0,
-        settlementDays: 0,
+        mandiName: 'Navsari Vegetable APMC', mandiNameHi: 'नवसारी सब्जी मंडी', mandiNameGu: 'નવસારી શાકભાજી માર્કેટ',
+        distanceKm: 18, modalPricePerQuintal: 1850, transitShrinkagePercent: 1.0, soloDedicatedFreight: 500,
+        pooledFpoFreight: 200, handlingCostPerQuintal: 30, mandiCessPercent: 1.0, settlementDays: 0,
+      },
+    ],
+  },
+  potato: {
+    cropKey: 'potato', nameEn: 'Potato', nameHi: 'आलू', nameGu: 'બટાકા',
+    hindiAliases: ['potato', 'potatoes', 'aloo', 'alu', 'आलू', 'બટાકા', 'બટાટા'],
+    isPerishable: false, perishabilityDays: 60, typicalLocalTraderOffer: 1400,
+    nearbyMandis: [
+      {
+        mandiName: 'Surat APMC Mandi', mandiNameHi: 'सूरत एपीएमसी मंडी', mandiNameGu: 'સુરત એપીએમસી',
+        distanceKm: 38, modalPricePerQuintal: 1680, transitShrinkagePercent: 0.5, soloDedicatedFreight: 600,
+        pooledFpoFreight: 250, handlingCostPerQuintal: 30, mandiCessPercent: 1.0, settlementDays: 0,
+      },
+    ],
+  },
+  onion: {
+    cropKey: 'onion', nameEn: 'Onion', nameHi: 'प्याज', nameGu: 'ડુંગળી',
+    hindiAliases: ['onion', 'onions', 'pyaz', 'pyaaz', 'kanda', 'प्याज', 'कांदा', 'ડુંગળી'],
+    isPerishable: false, perishabilityDays: 45, typicalLocalTraderOffer: 1800,
+    nearbyMandis: [
+      {
+        mandiName: 'Surat Grain & Veg Yard', mandiNameHi: 'सूरत सब्जी यार्ड', mandiNameGu: 'સુરત શાકભાજી માર્કેટ',
+        distanceKm: 38, modalPricePerQuintal: 2150, transitShrinkagePercent: 0.8, soloDedicatedFreight: 700,
+        pooledFpoFreight: 300, handlingCostPerQuintal: 35, mandiCessPercent: 1.0, settlementDays: 0,
+      },
+    ],
+  },
+  mango: {
+    cropKey: 'mango', nameEn: 'Mango', nameHi: 'आम', nameGu: 'કેરી',
+    hindiAliases: ['mango', 'mangoes', 'aam', 'aamra', 'आम', 'કેરી'],
+    isPerishable: true, perishabilityDays: 7, typicalLocalTraderOffer: 3500,
+    nearbyMandis: [
+      {
+        mandiName: 'Navsari Fruit Yard', mandiNameHi: 'नवसारी फल मंडी', mandiNameGu: 'નવસારી ફળ માર્કેટ',
+        distanceKm: 18, modalPricePerQuintal: 4200, transitShrinkagePercent: 1.2, soloDedicatedFreight: 600,
+        pooledFpoFreight: 250, handlingCostPerQuintal: 35, mandiCessPercent: 1.0, settlementDays: 0,
+      },
+    ],
+  },
+  apple: {
+    cropKey: 'apple', nameEn: 'Apple', nameHi: 'सेब', nameGu: 'સફરજન',
+    hindiAliases: ['apple', 'apples', 'seb', 'सेब', 'સફરજન'],
+    isPerishable: true, perishabilityDays: 14, typicalLocalTraderOffer: 7000,
+    nearbyMandis: [
+      {
+        mandiName: 'Surat Premium Fruit Yard', mandiNameHi: 'सूरत फल मंडी', mandiNameGu: 'સુરત ફ્રુટ માર્કેટ',
+        distanceKm: 38, modalPricePerQuintal: 8400, transitShrinkagePercent: 1.0, soloDedicatedFreight: 900,
+        pooledFpoFreight: 400, handlingCostPerQuintal: 40, mandiCessPercent: 1.0, settlementDays: 0,
       },
     ],
   },
