@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { resolveCityAndState } from '@/lib/all-india-cities';
 
 export type LocationPermissionStatus =
   | 'idle'
@@ -21,16 +22,25 @@ export interface FarmerLocationState {
 
 export function useFarmerLocation(defaultCity: string = '') {
   const [city, setCity] = useState<string>(() => {
-    if (typeof window !== 'undefined') return localStorage.getItem('kisan_farmer_city') || defaultCity || '';
-    return defaultCity || '';
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('kisan_farmer_city');
+      return resolveCityAndState(saved || defaultCity).city;
+    }
+    return resolveCityAndState(defaultCity).city;
   });
   const [stateName, setStateName] = useState<string>(() => {
-    if (typeof window !== 'undefined') return localStorage.getItem('kisan_farmer_state_name') || 'India';
-    return 'India';
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('kisan_farmer_city');
+      return resolveCityAndState(saved || defaultCity).state;
+    }
+    return resolveCityAndState(defaultCity).state;
   });
   const [district, setDistrict] = useState<string>(() => {
-    if (typeof window !== 'undefined') return localStorage.getItem('kisan_farmer_district') || defaultCity || '';
-    return defaultCity || '';
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('kisan_farmer_city');
+      return resolveCityAndState(saved || defaultCity).city;
+    }
+    return resolveCityAndState(defaultCity).city;
   });
   const [status, setStatus] = useState<LocationPermissionStatus>(() => {
     if (typeof window !== 'undefined' && localStorage.getItem('kisan_farmer_city')) return 'manual';
@@ -42,13 +52,14 @@ export function useFarmerLocation(defaultCity: string = '') {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const savedCity = localStorage.getItem('kisan_farmer_city');
-      const savedState = localStorage.getItem('kisan_farmer_state_name');
-      const savedDistrict = localStorage.getItem('kisan_farmer_district');
-
       if (savedCity) {
-        setCity(savedCity);
-        if (savedState) setStateName(savedState);
-        if (savedDistrict) setDistrict(savedDistrict);
+        const resolved = resolveCityAndState(savedCity);
+        setCity(resolved.city);
+        setStateName(resolved.state);
+        setDistrict(resolved.city);
+        localStorage.setItem('kisan_farmer_city', resolved.city);
+        localStorage.setItem('kisan_farmer_state_name', resolved.state);
+        localStorage.setItem('kisan_farmer_district', resolved.city);
         setStatus('manual');
       }
     }
@@ -111,20 +122,21 @@ export function useFarmerLocation(defaultCity: string = '') {
     );
   }, []);
 
-  const setManualLocation = useCallback((newCity: string, newState: string = 'India') => {
-    const cleanCity = newCity.trim();
-    if (!cleanCity) return;
+  const setManualLocation = useCallback((newCity: string, newState?: string) => {
+    const resolved = resolveCityAndState(newCity);
+    const targetCity = resolved.city;
+    const targetState = (newState && newState !== 'India') ? newState : resolved.state;
 
-    setCity(cleanCity);
-    setStateName(newState);
-    setDistrict(cleanCity);
+    setCity(targetCity);
+    setStateName(targetState);
+    setDistrict(targetCity);
     setStatus('manual');
     setIsModalOpen(false);
 
     if (typeof window !== 'undefined') {
-      localStorage.setItem('kisan_farmer_city', cleanCity);
-      localStorage.setItem('kisan_farmer_state_name', newState);
-      localStorage.setItem('kisan_farmer_district', cleanCity);
+      localStorage.setItem('kisan_farmer_city', targetCity);
+      localStorage.setItem('kisan_farmer_state_name', targetState);
+      localStorage.setItem('kisan_farmer_district', targetCity);
     }
   }, []);
 

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Sprout, Package, Calendar, MapPin, Edit3 } from 'lucide-react';
+import { resolveCityAndState } from '@/lib/all-india-cities';
 
 interface MyHarvestSectionProps {
   cropName: string;
@@ -36,31 +37,20 @@ export const MyHarvestSection: React.FC<MyHarvestSectionProps> = ({
     month: 'short',
     year: 'numeric',
   });
+  const resolvedLoc = resolveCityAndState(locationCity || locationState);
   return (
     <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs p-3.5 sm:p-4 mb-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        {/* Left: Crop Image & Info */}
-        <div className="flex items-center gap-3.5">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 border border-[#E5E7EB] bg-[#F9FAFB] shadow-2xs">
-            <img
-              src={cropImage || '/crop-okra.jpg'}
-              alt={`${cropName} harvest`}
-              className="w-full h-full object-cover"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = '/crop-okra.jpg';
-              }}
-            />
+        {/* Left: Crop Text Info (Photo removed as requested) */}
+        <div className="text-left">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#2D6A4F] mb-0.5">
+            <Sprout className="w-3.5 h-3.5 text-[#2D6A4F]" />
+            <span>{t.myHarvest}</span>
           </div>
 
-          <div className="text-left">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#2D6A4F] mb-0.5">
-              <Sprout className="w-3.5 h-3.5 text-[#2D6A4F]" />
-              <span>{t.myHarvest}</span>
-            </div>
-
-            <h2 className="text-xl sm:text-2xl font-black text-[#1F2923] leading-tight mb-1.5">
-              {cropName}
-            </h2>
+          <h2 className="text-xl sm:text-2xl font-black text-[#1F2923] leading-tight mb-1.5">
+            {cropName}
+          </h2>
 
             <div className="flex flex-wrap items-center gap-4 text-xs text-[#4B5563]">
               <div className="flex items-center gap-1.5 font-medium">
@@ -83,7 +73,7 @@ export const MyHarvestSection: React.FC<MyHarvestSectionProps> = ({
                 <MapPin className="w-3.5 h-3.5 text-[#2D6A4F]" />
                 <span>
                   <span className="text-[#6B7280]">{t.location}</span>{' '}
-                  <strong className="text-[#1F2923]">{locationCity || 'Navsari'}, {locationState || 'Gujarat'}</strong>
+                  <strong className="text-[#1F2923]">{resolvedLoc.formatted}</strong>
                 </span>
                 {onChangeLocation && (
                   <button
@@ -98,7 +88,6 @@ export const MyHarvestSection: React.FC<MyHarvestSectionProps> = ({
               </div>
             </div>
           </div>
-        </div>
 
         {/* Right: Edit Details Button */}
         <div className="self-end sm:self-center shrink-0">

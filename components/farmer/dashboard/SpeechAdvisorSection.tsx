@@ -109,7 +109,7 @@ export const SpeechAdvisorSection: React.FC<SpeechAdvisorSectionProps> = ({
           {isListening ? (
             <span className="text-[#DC2626] font-semibold flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#DC2626] animate-ping" />
-              {t.listeningPrompt}
+              {transcript ? `"${transcript}"` : t.listeningPrompt}
             </span>
           ) : (
             `"${displayText}"`

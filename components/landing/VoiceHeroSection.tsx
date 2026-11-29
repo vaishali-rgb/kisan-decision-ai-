@@ -5,6 +5,7 @@ import { Mic, Send } from 'lucide-react';
 
 interface VoiceHeroSectionProps {
   isListening: boolean;
+  transcript?: string;
   onMicClick: () => void;
   typedQuestion: string;
   setTypedQuestion: (q: string) => void;
@@ -27,6 +28,7 @@ interface VoiceHeroSectionProps {
 
 export const VoiceHeroSection: React.FC<VoiceHeroSectionProps> = ({
   isListening,
+  transcript,
   onMicClick,
   typedQuestion,
   setTypedQuestion,
@@ -69,9 +71,16 @@ export const VoiceHeroSection: React.FC<VoiceHeroSectionProps> = ({
           </div>
         </div>
 
-        <div className="mt-2.5 px-4 py-1.5 rounded-full bg-[#E8F3EB] text-[#1E4630] font-bold text-xs sm:text-sm shadow-2xs">
-          {t.tapToSpeak}
+        <div className={`mt-2.5 px-4 py-1.5 rounded-full font-bold text-xs sm:text-sm shadow-2xs max-w-md truncate text-center ${
+          isListening ? 'bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]' : 'bg-[#E8F3EB] text-[#1E4630]'
+        }`}>
+          {isListening ? (transcript ? `"${transcript}"` : t.tapToSpeak || 'Listening... Speak now') : t.tapToSpeak}
         </div>
+        {isListening && (
+          <span className="text-[11px] text-[#2D6A4F] mt-1 font-semibold animate-pulse">
+            बोलने के बाद रुकें या दोबारा दबाएं • Listening... (Tap when done)
+          </span>
+        )}
       </div>
 
       {/* Manual Rounded Text Input */}

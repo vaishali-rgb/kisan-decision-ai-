@@ -16,6 +16,7 @@ export interface ExtractionResult {
   quantityQuintals?: number;
   localOfferPerQuintal?: number;
   cashDeadlineDays?: number | null;
+  farmerLocation?: string;
   missingParameters: ('crop' | 'quantity' | 'local_offer' | 'cash_deadline')[];
   suggestedVoicePromptHi: string;
   suggestedVoicePromptEn: string;
@@ -52,14 +53,14 @@ export function extractFarmerIntentOffline(transcript: string, previousState?: F
   }
 
   // 2. Extract Quantity (Look for numbers followed by quintal, quintels, q, kuintal, कस, બોરી, ગુણી, etc.)
-  const quantityRegex = /(\d+(?:\.\d+)?)\s*(?:quintals?|quintels?|qtl|q|kuintals?|kintals?|quntals?|क्विंटल|क्विन्टल|ક્વિન્ટલ|ક્વિન્વિન્ટલ|कस|kas|khas)/i;
+  const quantityRegex = /(\d+(?:\.\d+)?)\s*(?:quintals?|quintels?|quantiles?|quantils?|quantals?|qtl|q|kuintals?|kintals?|quntals?|क्विंटल|क्विन्टल|ક્વિન્ટલ|ક્વિન્વિન્ટલ|कस|kas|khas)/i;
   const generalNumRegex = /(\d+(?:\.\d+)?)\s*(?:ton|tons?|टन|ટન|બોરી|ગુણી|गुणी|bags|kg|kilo|કિલો|किलो)/i;
   const matchQty = text.match(quantityRegex) || text.match(generalNumRegex);
   if (matchQty) {
     result.quantityQuintals = parseFloat(matchQty[1]);
   } else {
-    // If just standalone numbers are spoken in a quantity context (including "i have 10", "आई हैव 10", "10 ka banana")
-    const singleNum = text.match(/(?:mere paas|mere|paas|total|hamare|મારી પાસે|અમારી પાસે|કુલ|i have|आई हैव|have)\s*(\d+(?:\.\d+)?)/i);
+    // If just standalone numbers are spoken in a quantity context (including "when i have 20", "i have 10", "आई हैव 10", "10 ka banana")
+    const singleNum = text.match(/(?:mere paas|mere|paas|total|hamare|મારી પાસે|અમારી પાસે|કુલ|when i have|i have|आई हैव|have)\s*(\d+(?:\.\d+)?)/i);
     const beforeCropNum = text.match(/(\d+(?:\.\d+)?)\s*(?:का|no|ni|nu|of)?\s*(?:banana|बनाना|केला|bhindi|भिंडी|tomato|टमाटर|wheat|गेहूं|strawberry|સ્ટ્રોબેરી)/i);
     if (singleNum) {
       result.quantityQuintals = parseFloat(singleNum[1]);
@@ -145,6 +146,38 @@ export function extractFarmerIntentOffline(transcript: string, previousState?: F
     result.cashDeadlineDays = 7;
   } else if (previousState?.cashDeadlineDays !== undefined) {
     result.cashDeadlineDays = previousState.cashDeadlineDays;
+  }
+
+  // 5. Extract Spoken Farmer Location / State / City
+  const knownPlaces: Record<string, string> = {
+    rajasthan: 'Rajasthan', jaipur: 'Jaipur', kota: 'Kota', jodhpur: 'Jodhpur', 'राजस्थान': 'Rajasthan',
+    punjab: 'Punjab', ludhiana: 'Ludhiana', khanna: 'Khanna', amritsar: 'Amritsar', 'पंजाब': 'Punjab',
+    haryana: 'Haryana', karnal: 'Karnal', sirsa: 'Sirsa', 'हरियाणा': 'Haryana',
+    delhi: 'Delhi', azadpur: 'Delhi', 'दिल्ली': 'Delhi',
+    'uttar pradesh': 'Uttar Pradesh', lucknow: 'Lucknow', agra: 'Agra', 'उत्तर प्रदेश': 'Uttar Pradesh',
+    'madhya pradesh': 'Madhya Pradesh', indore: 'Indore', bhopal: 'Bhopal', 'मध्य प्रदेश': 'Madhya Pradesh',
+    gujarat: 'Gujarat', surat: 'Surat', navsari: 'Navsari', valsad: 'Valsad', rajkot: 'Rajkot', 'ગુજરાત': 'Gujarat',
+    maharashtra: 'Maharashtra', mumbai: 'Mumbai', pune: 'Pune', nashik: 'Nashik', 'महाराष्ट्र': 'Maharashtra',
+    karnataka: 'Karnataka', bengaluru: 'Bengaluru', bangalore: 'Bengaluru', 'कर्नाटक': 'Karnataka',
+    'tamil nadu': 'Tamil Nadu', chennai: 'Chennai', 'तमिलनाडु': 'Tamil Nadu',
+    hyderabad: 'Hyderabad', bihar: 'Bihar', patna: 'Patna', 'बिहार': 'Bihar',
+  };
+
+  for (const [key, val] of Object.entries(knownPlaces)) {
+    if (text.includes(key)) {
+      result.farmerLocation = val;
+      break;
+    }
+  }
+
+  if (!result.farmerLocation) {
+    const locMatch = text.match(/(?:in|at|near|from|में|મા|ના)\s+([a-zA-Z\u0900-\u097F\u0A80-\u0AFF]+)/i);
+    if (locMatch && locMatch[1]) {
+      const cand = locMatch[1].trim().toLowerCase();
+      if (!['today', 'cash', 'quintals', 'quintal', 'quintills', 'rupay', 'rate', 'price', 'aaj', 'kal', 'पैसा', 'भाव'].includes(cand)) {
+        result.farmerLocation = cand.charAt(0).toUpperCase() + cand.slice(1);
+      }
+    }
   }
 
   // Check what is still missing

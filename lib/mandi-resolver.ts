@@ -59,7 +59,7 @@ export function resolveMandisForFarmerLocation(
   // 1. Bengaluru / Bangalore
   if (normCity.includes('bengaluru') || normCity.includes('bangalore') || normCity.includes('banglore')) {
     return [
-      makeMandi('Yeshwanthpur APMC Market', 'यशवंतपुर एपीएमसी मंडी', 'યશવંતપુર એપીએમસી', 14, 1.08, baseOffer, 220, 100, 38),
+      makeMandi('Bengaluru Central APMC Market', 'बेंगलुरु केंद्रीय एपीएमसी मंडी', 'બેંગલુરુ કેન્દ્રીય એપીએમસી', 14, 1.08, baseOffer, 220, 100, 38),
       makeMandi('Binny Mill APMC Market', 'बिन्नी मिल एपीएमसी मंडी', 'બિન્ની મિલ એપીએમસી', 26, 1.14, baseOffer, 260, 120, 42, 0.7),
       makeMandi('K.R. Market APMC Yard', 'के.आर. मार्केट एपीएमसी यार्ड', 'કે.આર. માર્કેટ યાર્ડ', 34, 1.16, baseOffer, 290, 135, 45, 0.8),
     ];

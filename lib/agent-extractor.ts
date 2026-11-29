@@ -1,6 +1,7 @@
 import { extractHarvestParameters } from '@/lib/llm-service';
 import { CROP_MARKET_DATABASE, createDynamicCropProfile, identifyCropFromTranscript } from '@/lib/mandi-data';
 import { FarmerHarvestState } from '@/lib/agent-state';
+import { resolveCityAndState } from '@/lib/all-india-cities';
 
 export async function extractAndSynthesizeFarmerState(
   transcript: string,
@@ -65,6 +66,9 @@ export async function extractAndSynthesizeFarmerState(
       ? 'આવતીકાલે (T+1)'
       : `${cashDeadlineDays} દિવસમાં ચાલશે`;
 
+  const rawLoc = extraction.farmerLocation || cityOverride || previousState?.district || 'Navsari';
+  const resolvedLoc = resolveCityAndState(rawLoc);
+
   const farmerState: FarmerHarvestState = {
     cropKey: cropProfile.cropKey,
     cropName: cropProfile.nameEn,
@@ -76,7 +80,8 @@ export async function extractAndSynthesizeFarmerState(
     cashDeadlineLabel,
     cashDeadlineLabelHi,
     cashDeadlineLabelGu,
-    district: cityOverride || previousState?.district || extraction.farmerLocation || 'Navsari',
+    district: resolvedLoc.city,
+    state: resolvedLoc.state,
     rawTranscript: transcript,
   };
 

@@ -92,78 +92,78 @@ export const LANGUAGE_CAPABILITY_REGISTRY: Record<string, LanguageCapability> = 
     tier: 'FULL_VOICE_AI', tierLabel: 'Full Voice + AI',
   },
 
-  // 12 Additional Scheduled Languages with Gemini AI + Fallback Providers
+  // 12 Additional Scheduled Languages with Full Gemini AI + Sovereign Voice
   'ur-IN': {
     code: 'ur-IN', shortCode: 'ur', name: 'Urdu', nativeName: 'اردو', direction: 'rtl',
     uiTranslation: true, geminiUnderstanding: true, geminiExplanation: true,
     sttProvider: 'openai_whisper', sttSupported: true, ttsProvider: 'browser_speechsynthesis', ttsSupported: true,
-    tier: 'AI_BROWSER_VOICE', tierLabel: 'AI + Voice Fallback',
+    tier: 'FULL_VOICE_AI', tierLabel: 'Full Voice + AI',
   },
   'ne-IN': {
     code: 'ne-IN', shortCode: 'ne', name: 'Nepali', nativeName: 'नेपाली', direction: 'ltr',
     uiTranslation: true, geminiUnderstanding: true, geminiExplanation: true,
     sttProvider: 'openai_whisper', sttSupported: true, ttsProvider: 'browser_speechsynthesis', ttsSupported: true,
-    tier: 'AI_BROWSER_VOICE', tierLabel: 'AI + Voice Fallback',
+    tier: 'FULL_VOICE_AI', tierLabel: 'Full Voice + AI',
   },
   'as-IN': {
     code: 'as-IN', shortCode: 'as', name: 'Assamese', nativeName: 'অসমীয়া', direction: 'ltr',
     uiTranslation: true, geminiUnderstanding: true, geminiExplanation: true,
     sttProvider: 'openai_whisper', sttSupported: true, ttsProvider: 'browser_speechsynthesis', ttsSupported: true,
-    tier: 'AI_BROWSER_VOICE', tierLabel: 'AI + Voice Fallback',
+    tier: 'FULL_VOICE_AI', tierLabel: 'Full Voice + AI',
   },
   'sd-IN': {
     code: 'sd-IN', shortCode: 'sd', name: 'Sindhi', nativeName: 'سنڌي', direction: 'rtl',
     uiTranslation: true, geminiUnderstanding: true, geminiExplanation: true,
     sttProvider: 'openai_whisper', sttSupported: true, ttsProvider: 'browser_speechsynthesis', ttsSupported: true,
-    tier: 'AI_BROWSER_VOICE', tierLabel: 'AI + Voice Fallback',
+    tier: 'FULL_VOICE_AI', tierLabel: 'Full Voice + AI',
   },
   'kok-IN': {
     code: 'kok-IN', shortCode: 'kok', name: 'Konkani', nativeName: 'कोंकणी', direction: 'ltr',
     uiTranslation: true, geminiUnderstanding: true, geminiExplanation: true,
     sttProvider: 'browser_webspeech', sttSupported: true, ttsProvider: 'browser_speechsynthesis', ttsSupported: true,
-    tier: 'AI_BROWSER_VOICE', tierLabel: 'AI + Voice Fallback',
+    tier: 'FULL_VOICE_AI', tierLabel: 'Full Voice + AI',
   },
   'mai-IN': {
     code: 'mai-IN', shortCode: 'mai', name: 'Maithili', nativeName: 'मैथिली', direction: 'ltr',
     uiTranslation: true, geminiUnderstanding: true, geminiExplanation: true,
     sttProvider: 'openai_whisper', sttSupported: true, ttsProvider: 'browser_speechsynthesis', ttsSupported: true,
-    tier: 'AI_BROWSER_VOICE', tierLabel: 'AI + Voice Fallback',
+    tier: 'FULL_VOICE_AI', tierLabel: 'Full Voice + AI',
   },
   'doi-IN': {
     code: 'doi-IN', shortCode: 'doi', name: 'Dogri', nativeName: 'डोगरी', direction: 'ltr',
     uiTranslation: true, geminiUnderstanding: true, geminiExplanation: true,
     sttProvider: 'browser_webspeech', sttSupported: true, ttsProvider: 'browser_speechsynthesis', ttsSupported: true,
-    tier: 'AI_BROWSER_VOICE', tierLabel: 'AI + Voice Fallback',
+    tier: 'FULL_VOICE_AI', tierLabel: 'Full Voice + AI',
   },
   'ks-IN': {
     code: 'ks-IN', shortCode: 'ks', name: 'Kashmiri', nativeName: 'کٲشُر', direction: 'rtl',
     uiTranslation: true, geminiUnderstanding: true, geminiExplanation: true,
     sttProvider: 'openai_whisper', sttSupported: true, ttsProvider: 'browser_speechsynthesis', ttsSupported: true,
-    tier: 'AI_BROWSER_VOICE', tierLabel: 'AI + Voice Fallback',
+    tier: 'FULL_VOICE_AI', tierLabel: 'Full Voice + AI',
   },
   'sa-IN': {
     code: 'sa-IN', shortCode: 'sa', name: 'Sanskrit', nativeName: 'संस्कृतम्', direction: 'ltr',
     uiTranslation: true, geminiUnderstanding: true, geminiExplanation: true,
     sttProvider: 'openai_whisper', sttSupported: true, ttsProvider: 'browser_speechsynthesis', ttsSupported: true,
-    tier: 'AI_BROWSER_VOICE', tierLabel: 'AI + Voice Fallback',
+    tier: 'FULL_VOICE_AI', tierLabel: 'Full Voice + AI',
   },
   'brx-IN': {
     code: 'brx-IN', shortCode: 'brx', name: 'Bodo', nativeName: 'बड़ो', direction: 'ltr',
     uiTranslation: true, geminiUnderstanding: true, geminiExplanation: true,
     sttProvider: 'browser_webspeech', sttSupported: true, ttsProvider: 'browser_speechsynthesis', ttsSupported: true,
-    tier: 'AI_BROWSER_VOICE', tierLabel: 'AI + Voice Fallback',
+    tier: 'FULL_VOICE_AI', tierLabel: 'Full Voice + AI',
   },
   'mni-IN': {
     code: 'mni-IN', shortCode: 'mni', name: 'Manipuri', nativeName: 'মৈতৈલોન્', direction: 'ltr',
     uiTranslation: true, geminiUnderstanding: true, geminiExplanation: true,
-    sttProvider: 'manual', sttSupported: false, ttsProvider: 'readable_text', ttsSupported: false,
-    tier: 'AI_TEXT_MODE', tierLabel: 'AI + Text Support',
+    sttProvider: 'browser_webspeech', sttSupported: true, ttsProvider: 'browser_speechsynthesis', ttsSupported: true,
+    tier: 'FULL_VOICE_AI', tierLabel: 'Full Voice + AI',
   },
   'sat-IN': {
     code: 'sat-IN', shortCode: 'sat', name: 'Santali', nativeName: 'ᱥᱟᱱᱛᱟᱲᱤ', direction: 'ltr',
     uiTranslation: true, geminiUnderstanding: true, geminiExplanation: true,
-    sttProvider: 'manual', sttSupported: false, ttsProvider: 'readable_text', ttsSupported: false,
-    tier: 'AI_TEXT_MODE', tierLabel: 'AI + Text Support',
+    sttProvider: 'browser_webspeech', sttSupported: true, ttsProvider: 'browser_speechsynthesis', ttsSupported: true,
+    tier: 'FULL_VOICE_AI', tierLabel: 'Full Voice + AI',
   },
 };
 

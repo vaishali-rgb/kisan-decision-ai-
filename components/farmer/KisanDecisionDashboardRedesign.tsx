@@ -68,10 +68,14 @@ export const KisanDecisionDashboardRedesign: React.FC<KisanDecisionDashboardRede
 
   const mandi1Name = effectiveLang.startsWith('gu')
     ? (alternateChannel?.channelNameGu || alternateChannel?.channelName)
+    : effectiveLang.startsWith('en')
+    ? (alternateChannel?.channelName || alternateChannel?.channelNameHi || 'Nearby Mandi')
     : (alternateChannel?.channelNameHi || alternateChannel?.channelName || 'Nearby Mandi');
 
   const mandi2Name = effectiveLang.startsWith('gu')
     ? (recommendedChannel?.channelNameGu || recommendedChannel?.channelName)
+    : effectiveLang.startsWith('en')
+    ? (recommendedChannel?.channelName || recommendedChannel?.channelNameHi || 'Recommended Mandi')
     : (recommendedChannel?.channelNameHi || recommendedChannel?.channelName || 'Recommended Mandi');
 
   const suratPrice = alternateChannel?.grossMandiRate || 2580;

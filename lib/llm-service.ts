@@ -57,7 +57,7 @@ export async function extractHarvestParameters(
           quantityQuintals: geminiResult.quantityQuintals ?? offline.quantityQuintals,
           localOfferPerQuintal: geminiResult.localOfferPerQuintal ?? offline.localOfferPerQuintal,
           cashDeadlineDays: geminiResult.cashDeadlineDays ?? offline.cashDeadlineDays,
-          farmerLocation: geminiResult.farmerLocation,
+          farmerLocation: geminiResult.farmerLocation || offline.farmerLocation,
           marketPreference: geminiResult.marketPreference,
           provider: 'gemini-3.8-flash',
         };
@@ -94,7 +94,7 @@ cropName, cropKey, quantityQuintals, localOfferPerQuintal, cashDeadlineDays, far
           quantityQuintals: parsed.quantityQuintals ?? offline.quantityQuintals,
           localOfferPerQuintal: parsed.localOfferPerQuintal ?? offline.localOfferPerQuintal,
           cashDeadlineDays: parsed.cashDeadlineDays ?? offline.cashDeadlineDays,
-          farmerLocation: parsed.farmerLocation,
+          farmerLocation: parsed.farmerLocation || offline.farmerLocation,
           marketPreference: parsed.marketPreference,
           provider: 'openai',
         };

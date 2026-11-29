@@ -158,12 +158,15 @@ export async function buildChannelResultsAndNarration(
   const baseline = channelResults.find((c) => c.status === 'FEASIBLE_BASELINE') || channelResults[0];
   const deadlineViolated = channelResults.find((c) => c.status === 'REJECTED_DEADLINE');
 
+  const locFormatted = farmerState.state ? `${farmerState.district}, ${farmerState.state}` : (farmerState.district || 'Navsari, Gujarat');
+
   let voiceNarrationHi = generateVoiceNarration(
     recommended?.channelNameHi || 'खेत पर लोकल व्यापारी',
     recommended?.varianceVsBaseline || 0,
     deadlineViolated?.channelNameHi,
     Boolean(storageBreakEven),
-    storageBreakEven?.breakEvenFuturePricePerQuintal
+    storageBreakEven?.breakEvenFuturePricePerQuintal,
+    locFormatted
   );
 
   let voiceNarrationEn = generateVoiceNarrationEn(
@@ -171,7 +174,8 @@ export async function buildChannelResultsAndNarration(
     recommended?.varianceVsBaseline || 0,
     deadlineViolated?.channelName,
     Boolean(storageBreakEven),
-    storageBreakEven?.breakEvenFuturePricePerQuintal
+    storageBreakEven?.breakEvenFuturePricePerQuintal,
+    locFormatted
   );
 
   let voiceNarrationGu = generateVoiceNarrationGu(
@@ -179,7 +183,8 @@ export async function buildChannelResultsAndNarration(
     recommended?.varianceVsBaseline || 0,
     deadlineViolated?.channelNameGu || deadlineViolated?.channelNameHi,
     Boolean(storageBreakEven),
-    storageBreakEven?.breakEvenFuturePricePerQuintal
+    storageBreakEven?.breakEvenFuturePricePerQuintal,
+    locFormatted
   );
 
   let narrationProvider = 'deterministic-template';

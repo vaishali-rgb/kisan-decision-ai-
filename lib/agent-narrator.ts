@@ -8,9 +8,12 @@ export function generateVoiceNarration(
   varianceVsBaseline: number,
   deadlineViolatedRouteName?: string,
   isStorageViable?: boolean,
-  storageBreakEvenPrice?: number
+  storageBreakEvenPrice?: number,
+  locationName?: string
 ): string {
-  let narration = `किसान भाई, हमने हिसाब लगा लिया है। `;
+  let narration = locationName
+    ? `किसान भाई, आपके स्थान ${locationName} के अनुसार, हमने हिसाब लगा लिया है। `
+    : `किसान भाई, हमने हिसाब लगा लिया है। `;
 
   if (varianceVsBaseline > 0) {
     narration += `आपके लिए सबसे अच्छा विकल्प ${recommendedChannelNameHi} है। `;
@@ -31,9 +34,12 @@ export function generateVoiceNarrationEn(
   varianceVsBaseline: number,
   deadlineViolatedRouteName?: string,
   isStorageViable?: boolean,
-  storageBreakEvenPrice?: number
+  storageBreakEvenPrice?: number,
+  locationName?: string
 ): string {
-  let narration = `Farmer friend, we have calculated your selling options. `;
+  let narration = locationName
+    ? `Farmer friend, based on your location in ${locationName}, we have calculated your selling options. `
+    : `Farmer friend, we have calculated your selling options. `;
 
   if (varianceVsBaseline > 0) {
     narration += `Your best option is ${recommendedChannelNameEn}. `;
@@ -54,9 +60,12 @@ export function generateVoiceNarrationGu(
   varianceVsBaseline: number,
   deadlineViolatedRouteName?: string,
   isStorageViable?: boolean,
-  storageBreakEvenPrice?: number
+  storageBreakEvenPrice?: number,
+  locationName?: string
 ): string {
-  let narration = `ખેડૂત મિત્ર, અમે પૂરો હિસાબ કરી લીધો છે. `;
+  let narration = locationName
+    ? `ખેડૂત મિત્ર, તમારા વિસ્તાર ${locationName} અનુસાર, અમે પૂરો હિસાબ કરી લીધો છે. `
+    : `ખેડૂત મિત્ર, અમે પૂરો હિસાબ કરી લીધો છે. `;
 
   if (varianceVsBaseline > 0) {
     narration += `તમારા માટે સૌથી સારો અને નફાકારક વિકલ્પ ${recommendedChannelNameGu} છે. `;

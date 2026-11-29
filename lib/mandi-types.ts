@@ -94,18 +94,21 @@ export function identifyCropFromTranscript(
   ]);
 
   const ofCropMatch = normalized.match(
-    /(?:\d+(?:\.\d+)?)\s*(?:quintals?|quintels?|qtl|q|kuintals?|क्विंटल|क्विन्टल|ક્વિન્ટલ|kg|kilo|કિલો|किलो|tons?|टन|બોરી|bags)\s*(?:of\s+|की\s+|का\s+|નો\s+|ની\s+|નું\s+)?([a-z\u0900-\u097F\u0A80-\u0AFF\s]{2,30})/i
+    /(?:\d+(?:\.\d+)?)\s*(?:quintals?|quintels?|quantiles?|quantils?|quantals?|qtl|q|kuintals?|क्विंटल|क्विन्टल|ક્વિન્ટલ|kg|kilo|કિલો|किलो|tons?|टन|બોરી|bags)\s*(?:of\s+|की\s+|का\s+|નો\s+|ની\s+|નું\s+)?([a-z\u0900-\u097F\u0A80-\u0AFF\s]{2,30})/i
   );
   if (ofCropMatch && ofCropMatch[1]) {
     const words = ofCropMatch[1].trim().split(/\s+/);
-    const candidate = words.find((w) => !skipWords.has(w) && w.length > 2);
-    if (candidate) {
-      return database[candidate] || createDynamicCropProfile(candidate);
+    const rawCandidate = words.find((w) => !skipWords.has(w) && w.length > 2);
+    if (rawCandidate) {
+      const candidate = rawCandidate.replace(/[^a-z0-9\u0900-\u097F\u0A80-\u0AFF]/gi, '').toLowerCase();
+      if (candidate && !skipWords.has(candidate)) {
+        return database[candidate] || createDynamicCropProfile(candidate);
+      }
     }
   }
 
   const cropBeforeQtyMatch = normalized.match(
-    /([a-z\u0900-\u097F\u0A80-\u0AFF]+)\s+(?:\d+(?:\.\d+)?)\s*(?:quintals?|quintels?|qtl|q|kuintals?|क्विंटल|क्विन्टल|ક્વિન્ટલ|kg|kilo|કિલો|किलो|tons?|टन|બોરી|bags)/i
+    /([a-z\u0900-\u097F\u0A80-\u0AFF]+)\s+(?:\d+(?:\.\d+)?)\s*(?:quintals?|quintels?|quantiles?|quantils?|quantals?|qtl|q|kuintals?|क्विंटल|क्विन्टल|ક્વિન્ટલ|kg|kilo|કિલો|किलो|tons?|टन|બોરી|bags)/i
   );
   if (cropBeforeQtyMatch && cropBeforeQtyMatch[1]) {
     const candidate = cropBeforeQtyMatch[1].trim();

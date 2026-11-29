@@ -128,6 +128,14 @@ export class VoiceController {
           }
         };
 
+        this.recognition.onend = () => {
+          if (this.isListening) {
+            try {
+              this.recognition.start();
+            } catch {}
+          }
+        };
+
         this.recognition.start();
       } catch {}
     }

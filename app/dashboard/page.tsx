@@ -6,51 +6,35 @@ import { DashboardModals } from '@/components/farmer/dashboard/DashboardModals';
 import { useFarmerLocation } from '@/lib/hooks/use-farmer-location';
 import { VoiceController } from '@/lib/speech';
 import { useRouter } from 'next/navigation';
-import { initialDashboardSurfaceState } from './dashboard-state';
+import { getInitialDashboardSurfaceState, persistDashboardStorage, initDashboardOnMount } from './dashboard-state';
 import { normalizeLangCode, getTranslations } from '@/lib/i18n';
 
 export default function DashboardPage() {
   const router = useRouter();
-  const [speechLang, setSpeechLang] = useState<string>('hi-IN');
-  const [isLanguageModalOpen, setIsLanguageModalOpen] = useState<boolean>(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
+  const [speechLang, setSpeechLang] = useState<string>(() => (typeof window !== 'undefined' ? localStorage.getItem('kisan_speech_lang') || 'hi-IN' : 'hi-IN'));
+  const [isLanguageModalOpen, setIsLanguageModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   const location = useFarmerLocation('');
-  const [surfaceState, setSurfaceState] = useState(initialDashboardSurfaceState);
+  const [surfaceState, setSurfaceState] = useState(getInitialDashboardSurfaceState);
 
   const voiceControllerRef = useRef<VoiceController | null>(null);
-  const activeTranscriptRef = useRef<string>('');
+  const activeTranscriptRef = useRef('');
+  const silenceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const maxSilenceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     voiceControllerRef.current = new VoiceController();
-
-    const savedLang = typeof window !== 'undefined' ? localStorage.getItem('kisan_speech_lang') : null;
-    const curLang = savedLang || 'hi-IN';
-    if (savedLang) setSpeechLang(savedLang);
-    const curCode = normalizeLangCode(curLang);
-    const curT = getTranslations(curCode);
-    const savedCity = typeof window !== 'undefined' ? localStorage.getItem('kisan_farmer_city') : null;
-
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('kisan_farmer_state');
-        const savedTranscript = localStorage.getItem('kisan_transcript');
-        const autoSpeak = localStorage.getItem('kisan_auto_speak') === 'true';
-        if (autoSpeak) localStorage.removeItem('kisan_auto_speak');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          const initialCity = savedCity || parsed?.district || 'Navsari';
-          processTranscript(savedTranscript || curT.defaultFarmerQuery, autoSpeak, curCode, curLang, initialCity);
-          return;
-        }
-      } catch (e) {
-        console.warn('Error reading localStorage:', e);
-      }
-    }
-
-    processTranscript(curT.defaultFarmerQuery, false, curCode, curLang, savedCity || 'Navsari');
+    initDashboardOnMount(
+      voiceControllerRef.current,
+      setSpeechLang,
+      setSurfaceState,
+      (text, auto, code, lang, city) => processTranscript(text, auto, code, lang, city)
+    );
 
     return () => {
+      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+      if (maxSilenceTimeoutRef.current) clearTimeout(maxSilenceTimeoutRef.current);
       voiceControllerRef.current?.stopListening();
       voiceControllerRef.current?.stopSpeaking();
     };
@@ -84,28 +68,26 @@ export default function DashboardPage() {
 
       const data = await res.json();
       if (data.success) {
-        setSurfaceState((prev) => ({
-          ...prev,
+        const resolvedDistrict = data.farmerState?.district || activeCity;
+        setSurfaceState((p) => ({
+          ...p,
           phase: 'RESULTS',
           activeLanguage: currentLangCode,
           transcript: queryText,
-          farmerState: { ...data.farmerState, rawTranscript: queryText, district: activeCity },
+          farmerState: { ...data.farmerState, rawTranscript: queryText, district: resolvedDistrict },
           channelResults: data.channelResults,
           storageBreakEven: data.storageBreakEven,
           agentSpeechText: data.voiceNarration,
         }));
 
-        if (typeof window !== 'undefined' && data.farmerState) {
-          localStorage.setItem('kisan_farmer_state', JSON.stringify({ ...data.farmerState, district: activeCity }));
-          localStorage.setItem('kisan_transcript', queryText);
-        }
+        persistDashboardStorage(data, queryText, currentSpeechLang, resolvedDistrict);
 
         if (autoSpeak && voiceControllerRef.current && data.voiceNarration) {
           voiceControllerRef.current.speak(
             data.voiceNarration,
             currentSpeechLang,
-            () => setSurfaceState((prev) => ({ ...prev, isSpeaking: true })),
-            () => setSurfaceState((prev) => ({ ...prev, isSpeaking: false }))
+            () => setSurfaceState((p) => ({ ...p, isSpeaking: true })),
+            () => setSurfaceState((p) => ({ ...p, isSpeaking: false }))
           );
         }
       }
@@ -118,37 +100,61 @@ export default function DashboardPage() {
     const vc = voiceControllerRef.current;
     if (!vc) return;
 
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+    if (maxSilenceTimeoutRef.current) {
+      clearTimeout(maxSilenceTimeoutRef.current);
+      maxSilenceTimeoutRef.current = null;
+    }
+
     if (surfaceState.isListening) {
       vc.stopListening();
-      setSurfaceState((prev) => ({ ...prev, isListening: false }));
+      setSurfaceState((p) => ({ ...p, isListening: false }));
       if (activeTranscriptRef.current?.trim()) {
         processTranscript(activeTranscriptRef.current.trim(), true);
       }
     } else {
       vc.stopSpeaking();
       activeTranscriptRef.current = '';
-      setSurfaceState((prev) => ({
-        ...prev,
+      setSurfaceState((p) => ({
+        ...p,
         isListening: true,
         isSpeaking: false,
         sttStatus: { state: 'recording', message: 'Listening...' },
       }));
 
+      maxSilenceTimeoutRef.current = setTimeout(() => {
+        if (!activeTranscriptRef.current?.trim()) {
+          vc.stopListening();
+          setSurfaceState((p) => ({ ...p, isListening: false }));
+        }
+      }, 12000);
+
       vc.startListening({
         lang: speechLang,
         onStatusChange: (status, message, provider) => {
-          setSurfaceState((prev) => ({
-            ...prev,
-            sttStatus: { state: status, message: message || '', provider },
-          }));
+          setSurfaceState((p) => ({ ...p, sttStatus: { state: status, message: message || '', provider } }));
         },
-        onResult: (transcriptText, isFinal) => {
-          activeTranscriptRef.current = transcriptText;
-          setSurfaceState((prev) => ({ ...prev, transcript: transcriptText }));
-          if (isFinal) {
-            vc.stopListening();
-            processTranscript(transcriptText, true);
+        onResult: (transcriptText) => {
+          if (!transcriptText?.trim()) return;
+          activeTranscriptRef.current = transcriptText.trim();
+          setSurfaceState((p) => ({ ...p, transcript: transcriptText.trim() }));
+
+          if (maxSilenceTimeoutRef.current) {
+            clearTimeout(maxSilenceTimeoutRef.current);
+            maxSilenceTimeoutRef.current = null;
           }
+
+          if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+          silenceTimerRef.current = setTimeout(() => {
+            if (activeTranscriptRef.current?.trim()) {
+              vc.stopListening();
+              setSurfaceState((p) => ({ ...p, isListening: false }));
+              processTranscript(activeTranscriptRef.current.trim(), true);
+            }
+          }, 2800);
         },
         onError: (err) => {
           console.warn('Dashboard voice error:', err);
@@ -156,9 +162,6 @@ export default function DashboardPage() {
         },
         onEnd: () => {
           setSurfaceState((p) => ({ ...p, isListening: false }));
-          if (activeTranscriptRef.current?.trim()) {
-            processTranscript(activeTranscriptRef.current.trim(), true);
-          }
         },
       });
     }
@@ -169,12 +172,12 @@ export default function DashboardPage() {
     if (!surfaceState.agentSpeechText || !vc) return;
     if (surfaceState.isSpeaking) {
       vc.stopSpeaking();
-      setSurfaceState((prev) => ({ ...prev, isSpeaking: false }));
+      setSurfaceState((p) => ({ ...p, isSpeaking: false }));
       return;
     }
     vc.speak(surfaceState.agentSpeechText, speechLang,
-      () => setSurfaceState((prev) => ({ ...prev, isSpeaking: true })),
-      () => setSurfaceState((prev) => ({ ...prev, isSpeaking: false }))
+      () => setSurfaceState((p) => ({ ...p, isSpeaking: true })),
+      () => setSurfaceState((p) => ({ ...p, isSpeaking: false }))
     );
   };
 

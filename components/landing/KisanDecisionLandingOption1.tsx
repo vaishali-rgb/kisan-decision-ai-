@@ -131,6 +131,7 @@ export const KisanDecisionLandingOption1: React.FC<KisanDecisionLandingOption1Pr
       <main className="w-full max-w-4xl mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-center items-center text-center z-20 py-1 sm:py-3">
         <VoiceHeroSection
           isListening={isListening}
+          transcript={surfaceState.transcript}
           onMicClick={onToggleMic}
           typedQuestion={typedQuestion}
           setTypedQuestion={setTypedQuestion}

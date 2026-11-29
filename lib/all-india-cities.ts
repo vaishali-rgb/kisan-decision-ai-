@@ -127,3 +127,43 @@ export const ALL_INDIA_AGRI_CITIES: AgriCityItem[] = [
   { city: 'Jammu', state: 'Jammu & Kashmir', labelHi: 'जम्मू (Jammu)', labelGu: 'જમ્મુ', aliases: ['jammu and kashmir', 'jk', 'jammu'] },
   { city: 'Chandigarh', state: 'Chandigarh UT', labelHi: 'चंडीगढ़ (Chandigarh)', labelGu: 'ચંદીગઢ', aliases: ['chandigarh', 'ch'] },
 ];
+
+export interface ResolvedLocation {
+  city: string;
+  state: string;
+  formatted: string;
+}
+
+export function resolveCityAndState(input?: string | null): ResolvedLocation {
+  if (!input || !input.trim()) {
+    return { city: 'Navsari', state: 'Gujarat', formatted: 'Navsari, Gujarat' };
+  }
+
+  const raw = input.trim().replace(/^in\s+/i, '').replace(/,/g, ' ');
+  const tokens = raw.toLowerCase().split(/\s+/).filter(Boolean);
+
+  // 1. Direct match with city in ALL_INDIA_AGRI_CITIES
+  for (const item of ALL_INDIA_AGRI_CITIES) {
+    if (tokens.includes(item.city.toLowerCase())) {
+      return { city: item.city, state: item.state, formatted: `${item.city}, ${item.state}` };
+    }
+  }
+
+  // 2. Direct match with state name in ALL_INDIA_AGRI_CITIES
+  for (const item of ALL_INDIA_AGRI_CITIES) {
+    const sLower = item.state.toLowerCase();
+    if (tokens.some((t) => sLower.includes(t)) || item.aliases.some((a) => tokens.includes(a))) {
+      return { city: item.city, state: item.state, formatted: `${item.city}, ${item.state}` };
+    }
+  }
+
+  // 3. Match across any alias
+  for (const item of ALL_INDIA_AGRI_CITIES) {
+    if (item.aliases.some((a) => raw.toLowerCase().includes(a))) {
+      return { city: item.city, state: item.state, formatted: `${item.city}, ${item.state}` };
+    }
+  }
+
+  const cap = raw.charAt(0).toUpperCase() + raw.slice(1);
+  return { city: cap, state: 'India', formatted: `${cap}, India` };
+}
